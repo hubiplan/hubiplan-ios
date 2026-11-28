@@ -339,3 +339,30 @@ extension AdminClient {
         return value
     }
 }
+
+/// Zuletzt geladener Stand des Kassenbuchs einer Einheit. Nur im Arbeitsspeicher: Ohne Netz
+/// bleibt nach dem Entsperren die letzte Liste stehen, statt einer leeren Ansicht.
+public struct KassenStand: Equatable, Sendable {
+    public var unit: String
+    public var accounts: [FinanceAccount]
+    public var bookings: [BookingItem]
+    public var count: Int
+    public var page: Int
+    public var more: Bool
+    public var withoutReceipt: Bool
+
+    public init(unit: AdminUnit, accounts: [FinanceAccount], bookings: [BookingItem], count: Int, page: Int, more: Bool, withoutReceipt: Bool) {
+        self.unit = unit.key
+        self.accounts = accounts
+        self.bookings = bookings
+        self.count = count
+        self.page = page
+        self.more = more
+        self.withoutReceipt = withoutReceipt
+    }
+
+    /// Der Stand gilt nur für dieselbe Einheit und denselben Filter.
+    public func fuer(_ unit: AdminUnit, withoutReceipt: Bool) -> KassenStand? {
+        self.unit == unit.key && self.withoutReceipt == withoutReceipt ? self : nil
+    }
+}

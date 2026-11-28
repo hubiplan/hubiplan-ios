@@ -91,6 +91,8 @@ final class AppModel: ObservableObject {
     /// Status der letzten fehlgeschlagenen Verwaltungsanfrage (0 = keine); 409 heißt „inzwischen
     /// geändert“, dann lädt die Ansicht neu.
     private(set) var adminStatus = 0
+    /// Letzter Stand des Kassenbuchs, nur im Arbeitsspeicher (ohne Netz bleibt die Liste stehen)
+    var kassenStand: KassenStand?
     /// Hinweis nach einer Änderung in der Verwaltung und das Paket für „Rückgängig“
     @Published var adminNotice: String?
     @Published private(set) var adminUndo: AdminUndo?
@@ -268,6 +270,7 @@ final class AppModel: ObservableObject {
         scores = nil
         sheetCache = [:]
         adminOverview = nil
+        kassenStand = nil
         adminLoaded = false
         adminSealed = false
         adminOpen = false
