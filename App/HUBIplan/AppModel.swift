@@ -960,6 +960,12 @@ final class AppModel: ObservableObject {
         backgroundSince = nil
         checkAdminIdle()
         Task { await recheckAdmin() }
+        // Mitgliederbereich: Termine, Neues und „Ich“ still neu laden, wenn der Stand alt ist.
+        // Die Listen der Verwaltung laden nach dem Entsperren ohnehin frisch.
+        if !Demo.active, session != nil, !loading, let stand = loadedAt,
+           Rueckkehr.standAlt(sekundenSeitStand: Date.now.timeIntervalSince(stand)) {
+            Task { await refresh() }
+        }
     }
 
     /// Verwaltung auf diesem Gerät sperren (das Gerät bleibt angemeldet).
