@@ -745,6 +745,7 @@ struct MitgliedView: View {
     @State private var pending: UIImage?
     @State private var busy = false
     @State private var editing = false
+    @State private var veraltet = false
     @State private var vorgang: MitgliedVorgang?
     @State private var daten = AkteDaten()
     @State private var blatt: AkteBlatt?
@@ -860,10 +861,16 @@ struct MitgliedView: View {
                 }
                 .verwaltungsBlatt()
             }
-            .sheet(isPresented: $editing) {
+            // Nach „inzwischen geändert“ beim Schließen neu laden; solange das Blatt offen ist,
+            // bleibt der Stand stehen, sonst gälte die neue Fassung für die alten Eingaben.
+            .sheet(isPresented: $editing, onDismiss: {
+                guard veraltet else { return }
+                veraltet = false
+                Task { await load() }
+            }) {
                 Group {
                     if let member {
-                        StammdatenBlatt(unit: unit, member: member) { updated in self.member = updated }
+                        StammdatenBlatt(unit: unit, member: member, veraltet: { veraltet = true }) { updated in self.member = updated }
                     }
                 }
                 .verwaltungsBlatt()
@@ -1154,6 +1161,8 @@ private struct StammdatenBlatt: View {
     @Environment(\.dismiss) private var dismiss
     let unit: AdminUnit
     let member: MemberDetail
+    /// Der Server hat abgelehnt, weil die Akte inzwischen geändert wurde
+    let veraltet: () -> Void
     let saved: (MemberDetail) -> Void
     @State private var values: [String: String] = [:]
     @State private var error: String?
@@ -1228,8 +1237,10 @@ private struct StammdatenBlatt: View {
         saving = true
         defer { saving = false }
         let id = member.id
-        guard let result = await model.verwaltung(unit, { try await $0.update(member: id, values: changes) }) else {
+        let version = member.version
+        guard let result = await model.verwaltung(unit, { try await $0.update(member: id, values: changes, version: version) }) else {
             error = model.adminError
+            if model.adminStatus == 409 { veraltet() }
             return
         }
         model.adminChanged(unit, text: tr("Gespeichert"), change: result.change)
