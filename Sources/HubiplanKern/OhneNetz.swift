@@ -94,6 +94,29 @@ public struct OfflineBox: Sendable {
     }
 
     /// Zuletzt gespeicherter Stand irgendeines Zugangs (Kaltstart ohne Netz, Zugang noch unbekannt).
+    private struct StoredAdmin: Decodable {
+        var zugaenge: Int
+        var overview: AdminOverview
+    }
+
+    /// Zuletzt gelesene Übersicht der Verwaltung (Antwort des Servers unverändert) mit der Zahl der
+    /// Zugänge zum Mitgliederbereich: Ein Konto nur mit Verwaltung (z. B. Kassenbuch) kommt damit
+    /// auch beim Start ohne Netz in seine Verwaltung.
+    public func saveVerwaltung(overviewJson: Data, zugaenge: Int) {
+        var plain = Data("{\"zugaenge\":\(zugaenge),\"overview\":".utf8)
+        plain.append(overviewJson)
+        plain.append(Data("}".utf8))
+        guard (try? JSONDecoder().decode(StoredAdmin.self, from: plain)) != nil else { return }
+        seal(plain, "verwaltung.bin")
+    }
+
+    public func verwaltung() -> (overview: AdminOverview, zugaenge: Int)? {
+        guard let plain = unseal("verwaltung.bin"),
+              let stored = try? JSONDecoder().decode(StoredAdmin.self, from: plain)
+        else { return nil }
+        return (stored.overview, stored.zugaenge)
+    }
+
     public func latest() -> (id: Int, snapshot: OfflineSnapshot)? {
         let candidates = files.names().reversed().compactMap { name -> Int? in
             guard name.hasPrefix("stand-"), name.hasSuffix(".bin") else { return nil }
@@ -148,6 +171,15 @@ extension Api {
             throw ApiError(status: response.status, code: "format")
         }
         return (list.items, response.body)
+    }
+
+    /// Übersicht der Verwaltung wie `adminOverview`, dazu die unveränderte Antwort für den Start ohne Netz.
+    public func adminOverviewWithJson() async throws -> (AdminOverview, Data) {
+        let response = try await checked("GET", "/api/app/v1/admin/")
+        guard let overview = try? JSONDecoder().decode(AdminOverview.self, from: response.body) else {
+            throw ApiError(status: response.status, code: "format")
+        }
+        return (overview, response.body)
     }
 
     /// Mitteilungen wie `circulars`, dazu die unveränderte Antwort für den Offline-Stand.

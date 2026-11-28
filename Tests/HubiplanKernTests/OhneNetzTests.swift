@@ -86,4 +86,22 @@ extension OhneNetzTests {
         XCTAssertEqual(latest.id, 5)
         XCTAssertEqual(latest.snapshot.circulars.map(\.id), [17])
     }
+
+    func testVerwaltungFuerDenStartOhneNetz() throws {
+        let files = MemoryFiles()
+        let box = OfflineBox(files: files, secrets: MemoryStore())
+        XCTAssertNil(box.verwaltung())
+        let json = #"{"units":[{"id":4,"name":"Förderverein Musterstadt","permissions":["finance.view","finance.edit"]}],"two_factor":true,"unlocked":true}"#
+        box.saveVerwaltung(overviewJson: Data(json.utf8), zugaenge: 0)
+        let saved = try XCTUnwrap(box.verwaltung())
+        XCTAssertEqual(saved.zugaenge, 0)
+        XCTAssertEqual(saved.overview.allUnits.map(\.name), ["Förderverein Musterstadt"])
+        XCTAssertTrue(saved.overview.unlocked)
+        // Verschlüsselt abgelegt: der Name steht nicht im Klartext in der Datei
+        let raw = try XCTUnwrap(files.read("verwaltung.bin"))
+        XCTAssertNil(raw.range(of: Data("Musterstadt".utf8)))
+        // Unlesbare Antwort wird nicht abgelegt und überschreibt den Stand nicht
+        box.saveVerwaltung(overviewJson: Data("kaputt".utf8), zugaenge: 3)
+        XCTAssertEqual(box.verwaltung()?.zugaenge, 0)
+    }
 }
