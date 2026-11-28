@@ -53,6 +53,8 @@ struct VerwaltungView: View {
         }
         .navigationTitle(reiter?.titel ?? tr("Verwaltung"))
         .navigationBarTitleDisplayMode(.inline)
+        // Geschlossene Verwaltung: beim Öffnen des Reiters neu lesen
+        .task { await model.recheckAdmin() }
         .task {
             // Auch bei offener Ansicht nach fünf Minuten Pause sperren
             while !Task.isCancelled {

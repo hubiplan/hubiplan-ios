@@ -82,6 +82,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var adminOverview: AdminOverview?
     /// Die Übersicht wurde für dieses Konto schon einmal abgefragt (vorher: Ladeanzeige)
     @Published private(set) var adminLoaded = false
+    /// Wann die Übersicht der Verwaltung zuletzt gelesen wurde (für `recheckAdmin`)
+    private var adminChecked: Date?
     @Published private(set) var adminSealed = false
     @Published private(set) var adminOpen = false
     @Published private(set) var adminBusy = false
@@ -745,6 +747,27 @@ final class AppModel: ObservableObject {
         return VerwaltungTresor(account: account.id)
     }
 
+    /// Solange die Verwaltung zu ist (Hinweis, Freischalten, Entsperren), fragt sonst nichts den
+    /// Server: Ein Rollenentzug oder die inzwischen eingerichtete Zwei-Faktor-Anmeldung fiele erst
+    /// beim nächsten Start auf. Beim Öffnen des Reiters und bei der Rückkehr in die App darum die
+    /// Übersicht neu lesen, höchstens einmal je Minute (wie Android `recheckAdmin`).
+    func recheckAdmin() async {
+        guard let session, adminLoaded, !adminOpen, !adminBusy, !Demo.active else { return }
+        if let last = adminChecked, Date.now.timeIntervalSince(last) < 60 { return }
+        adminChecked = .now
+        let epoch = self.epoch
+        do {
+            let fresh = try await session.api().adminOverview()
+            guard epoch == self.epoch, !adminOpen, !adminBusy else { return }
+            if AdminOverview.geaendert(adminOverview, fresh) { await loadAdmin() }
+        } catch let failure as ApiError where failure.status == 401 || failure.status == 403 {
+            // Gerät abgemeldet oder ohne Recht: die ganze Aktualisierung räumt auf
+            if epoch == self.epoch { await refresh() }
+        } catch {
+            // Ohne Netz oder bei einem Serverfehler bleibt alles, wie es ist
+        }
+    }
+
     /// Einheiten mit Verwaltungsrechten und ob dieses Gerät freigeschaltet ist.
     func loadAdmin() async {
         guard let session else {
@@ -752,6 +775,7 @@ final class AppModel: ObservableObject {
             return
         }
         let epoch = self.epoch
+        adminChecked = .now
         let overview = try? await session.api().adminOverview()
         guard epoch == self.epoch else { return }
         adminLoaded = true
@@ -932,6 +956,7 @@ final class AppModel: ObservableObject {
         }
         backgroundSince = nil
         checkAdminIdle()
+        Task { await recheckAdmin() }
     }
 
     /// Verwaltung auf diesem Gerät sperren (das Gerät bleibt angemeldet).
