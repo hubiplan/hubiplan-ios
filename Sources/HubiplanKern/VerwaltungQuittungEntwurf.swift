@@ -108,6 +108,18 @@ extension DraftBox {
     public func saveChoices(_ choices: ReceiptChoices, unit: Int) {
         _ = seal(choices, choicesName(unit))
     }
+
+    private func bookingChoicesName(_ unit: Int) -> String { "konten-\(unit).dat" }
+
+    /// Zuletzt geladene Konten und Kategorien dieser Einheit (alle Konten, nicht nur Barkassen):
+    /// Damit lässt sich eine Buchung auch ohne Verbindung als Entwurf erfassen.
+    public func bookingChoices(unit: Int) -> ReceiptChoices? {
+        unseal(ReceiptChoices.self, bookingChoicesName(unit))
+    }
+
+    public func saveBookingChoices(accounts: [FinanceAccount], categories: [FinanceCategory], unit: Int) {
+        _ = seal(ReceiptChoices(accounts: accounts, categories: categories), bookingChoicesName(unit))
+    }
 }
 
 /// Ergebnis von „Quittung abschließen“.

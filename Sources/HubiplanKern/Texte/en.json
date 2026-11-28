@@ -813,6 +813,7 @@
  "Die Quittung und beide Unterschriften werden von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.": "The receipt and both signatures will be deleted from this device. This cannot be undone.",
  "Ohne Netz und ohne gespeicherte Auswahl. Bitte einmal mit Netz öffnen.": "Offline and no saved choices. Please open this once with a connection.",
  "Ohne Netz: Die Quittung wird gespeichert und später abgeschlossen.": "Offline: the receipt will be saved and finalised later.",
+ "Ohne Netz: Die Buchung wird als Entwurf gespeichert und später gesendet.": "Offline: the booking will be saved as a draft and sent later.",
  "Ohne Verbindung: Quittung gespeichert, wird später abgeschlossen": "No connection: receipt saved, will be finalised later",
  "Quittung verwerfen?": "Discard receipt?",
  "Adresse von HUBIplan": "HUBIplan address",
