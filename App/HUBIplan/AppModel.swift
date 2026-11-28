@@ -750,10 +750,10 @@ final class AppModel: ObservableObject {
     /// Solange die Verwaltung zu ist (Hinweis, Freischalten, Entsperren), fragt sonst nichts den
     /// Server: Ein Rollenentzug oder die inzwischen eingerichtete Zwei-Faktor-Anmeldung fiele erst
     /// beim nächsten Start auf. Beim Öffnen des Reiters und bei der Rückkehr in die App darum die
-    /// Übersicht neu lesen, höchstens alle paar Sekunden (wie Android `recheckAdmin`).
+    /// Übersicht neu lesen, höchstens einmal je Minute (wie Android `recheckAdmin`).
     func recheckAdmin() async {
         guard let session, adminLoaded, !adminOpen, !adminBusy, !Demo.active else { return }
-        if let last = adminChecked, Date.now.timeIntervalSince(last) < 5 { return }
+        if let last = adminChecked, Date.now.timeIntervalSince(last) < 60 { return }
         adminChecked = .now
         let epoch = self.epoch
         do {
