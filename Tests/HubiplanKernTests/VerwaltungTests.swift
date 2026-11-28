@@ -307,6 +307,34 @@ final class VerwaltungTests: XCTestCase {
         XCTAssertEqual(MasterData.label("last_name", organization: false), "Nachname")
     }
 
+    /// Gleichzeitiges Bearbeiten: Die Fassung der geladenen Akte geht mit; 409 bleibt ein Fehler.
+    func testStammdatenSendenDieGeladeneFassung() async throws {
+        let net = FakeTransport([
+            FakeTransport.json(200, #"{"id":5,"version":3,"last_name":"Muster"}"#),
+            FakeTransport.json(200, #"{"id":5,"version":4,"last_name":"Muster"}"#),
+            FakeTransport.json(409, #"{"detail":"Die Mitgliedsdaten wurden inzwischen geändert. Bitte neu laden."}"#),
+            FakeTransport.json(200, #"{"id":5,"last_name":"Muster"}"#),
+        ])
+        let client = verwaltung(net)
+        let geladen = try await client.member(5)
+        XCTAssertEqual(geladen.version, 3)
+        let result = try await client.update(member: 5, values: ["city": "Musterdorf"], version: geladen.version)
+        XCTAssertEqual(result.member.version, 4)
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(net.seen[1].body)) as? [String: Any])
+        XCTAssertEqual(body["version"] as? Int, 3)
+        XCTAssertEqual(body["city"] as? String, "Musterdorf")
+        do {
+            _ = try await client.update(member: 5, values: ["phone": "01234 5678"], version: 3)
+            XCTFail("409 erwartet")
+        } catch let error as ApiError {
+            XCTAssertEqual(error.status, 409)
+            XCTAssertEqual(error.message, "Die Mitgliedsdaten wurden inzwischen geändert. Bitte neu laden.")
+        }
+        // Ältere Server kennen keine Fassung: dann geht auch keine mit
+        let alt = try await client.member(5)
+        XCTAssertEqual(alt.version, 0)
+    }
+
     func testStammdatenSpeichern() async throws {
         let net = FakeTransport([
             .success(HttpResponse(status: 200, body: Data(#"{"id":5,"first_name":"Erika","last_name":"Musterfrau","contact":{"phone":"01234 99999"}}"#.utf8), headers: ["X-Change-Set": "ab12", "X-Change-Undoable": "1"])),

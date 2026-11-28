@@ -377,6 +377,8 @@ public struct MemberDepartment: Decodable, Equatable, Sendable {
 /// Mitgliedsakte, soweit die App sie zeigt.
 public struct MemberDetail: Decodable, Equatable, Sendable {
     public var id: Int
+    /// Fassung gegen gleichzeitiges Bearbeiten; 0 = Server kennt sie noch nicht
+    public var version: Int
     public var kind: String
     public var lastName: String
     public var firstName: String
@@ -403,7 +405,7 @@ public struct MemberDetail: Decodable, Equatable, Sendable {
     var displayName: String
 
     enum CodingKeys: String, CodingKey {
-        case id, kind, title, status, contact, departments, periods, organization, photo, gender
+        case id, version, kind, title, status, contact, departments, periods, organization, photo, gender
         case memberType = "member_type"
         case entryDate = "entry_date"
         case displayName = "display_name"
@@ -449,6 +451,7 @@ public struct MemberDetail: Decodable, Equatable, Sendable {
         clubNumber = try c.decodeIfPresent(String.self, forKey: .clubNumber) ?? ""
         status = try c.decodeIfPresent(String.self, forKey: .status) ?? ""
         gender = try c.decodeIfPresent(String.self, forKey: .gender) ?? ""
+        version = (try? c.decodeIfPresent(Int.self, forKey: .version)) ?? 0
         // Einheit: laufende Mitgliedsart als Objekt; Untereinheit (Zugführung): nur der Name
         let type = try c.decodeIfPresent(TypeName.self, forKey: .currentType)
         currentType = type?.member_type
@@ -649,8 +652,12 @@ public struct AdminClient: Sendable {
     }
 
     /// Stammdaten und Kontakt ändern (nur geänderte Felder, siehe `MasterData.changes`).
-    public func update(member id: Int, values: [String: String]) async throws -> (member: MemberDetail, change: AdminChange) {
-        try await memberChange("PATCH", "members/\(id)/", values)
+    /// `version`: Fassung der geladenen Akte; der Server lehnt mit 409 ab, wenn inzwischen
+    /// jemand anderes gespeichert hat. 0 = ohne Prüfung (ältere Server).
+    public func update(member id: Int, values: [String: String], version: Int = 0) async throws -> (member: MemberDetail, change: AdminChange) {
+        var body: [String: Any] = values
+        if version > 0 { body["version"] = version }
+        return try await memberChange("PATCH", "members/\(id)/", body)
     }
 
     /// Änderung an einem Mitglied; die Antwort ist die neue Akte.

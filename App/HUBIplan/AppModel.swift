@@ -86,6 +86,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var adminOpen = false
     @Published private(set) var adminBusy = false
     @Published var adminError: String?
+    /// Status der letzten fehlgeschlagenen Verwaltungsanfrage (0 = keine); 409 heißt „inzwischen
+    /// geändert“, dann lädt die Ansicht neu.
+    private(set) var adminStatus = 0
     /// Hinweis nach einer Änderung in der Verwaltung und das Paket für „Rückgängig“
     @Published var adminNotice: String?
     @Published private(set) var adminUndo: AdminUndo?
@@ -957,9 +960,11 @@ final class AppModel: ObservableObject {
             let value = try await work(AdminClient(api: session.api().verwaltung(access), unit: unit))
             guard epoch == self.epoch else { return nil }
             adminError = nil
+            adminStatus = 0
             return value
         } catch let failure as ApiError {
             guard epoch == self.epoch else { return nil }
+            adminStatus = failure.status
             if failure.mustReconnect {
                 await disconnect(revoked: true)
                 linkError = failure.text
