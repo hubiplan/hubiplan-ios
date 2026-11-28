@@ -12,6 +12,21 @@ final class VerwaltungReiterTests: XCTestCase {
         XCTAssertFalse(VerwaltungReiter.nurVerwaltung(geladen: false, zugaenge: 0, verwaltet: true))
     }
 
+    func testKontoOhneInhaltZeigtNurStartUndKonto() {
+        // Rolle entzogen, kein Mitgliederbereich: keine Reiter „Termine“ und „Neues“
+        XCTAssertTrue(VerwaltungReiter.ohneInhalt(geladen: true, zugaenge: 0, verwaltet: false))
+        // Solange die Übersicht der Verwaltung fehlt (z. B. ohne Netz), steht noch nichts fest
+        XCTAssertFalse(VerwaltungReiter.ohneInhalt(geladen: false, zugaenge: 0, verwaltet: false))
+        XCTAssertFalse(VerwaltungReiter.ohneInhalt(geladen: true, zugaenge: 0, verwaltet: true))
+        XCTAssertFalse(VerwaltungReiter.ohneInhalt(geladen: true, zugaenge: 1, verwaltet: false))
+    }
+
+    func testZuErledigenNenntImKassenbuchKeineTermineUndFotos() {
+        XCTAssertEqual(AdminSection.tasksHinweis([.tasks, .finance]), "Was in der Verwaltung auf dich wartet")
+        XCTAssertEqual(AdminSection.tasksHinweis([.tasks, .members, .finance]), AdminSection.tasks.hinweis)
+        XCTAssertEqual(AdminSection.tasksHinweis([.tasks, .events]), AdminSection.tasks.hinweis)
+    }
+
     func testKassenbuchJeBereichEinReiter() {
         let nurKasse = VerwaltungReiter.reiter([.tasks, .finance], [])
         XCTAssertEqual(nurKasse.map(\.key), ["start", "s:finance"])

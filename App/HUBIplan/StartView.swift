@@ -52,6 +52,17 @@ extension AppModel {
         )
     }
 
+    /// Konto ohne Mitgliederbereich und ohne Verwaltung (z. B. Rolle entzogen): nur Start und Konto.
+    var ohneInhalt: Bool {
+        // Nach einem Rollenentzug liefert die Übersicht der Verwaltung nichts mehr: Es zählt, dass
+        // sie abgefragt wurde und das Gerät Netz hat
+        VerwaltungReiter.ohneInhalt(
+            geladen: adminLoaded && offlineSince == nil,
+            zugaenge: accesses.count,
+            verwaltet: !(adminOverview?.allUnits.isEmpty ?? true)
+        )
+    }
+
     /// Reiter der Verwaltung für die Einheit mit diesem Schlüssel (sonst die erste).
     func verwaltungReiter(einheit: String?) -> [VerwaltungReiter] {
         guard let units = adminOverview?.allUnits, !units.isEmpty else { return [] }

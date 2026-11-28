@@ -116,6 +116,13 @@ extension AdminSection {
         }
     }
 
+    /// Untertitel von „Zu erledigen“: Datenänderungen, Fotos und Termine nennt er nur, wenn die
+    /// Einheit Mitglieder oder Termine verwaltet (nicht im reinen Kassenbuch; wie Android `tasksHint`).
+    public static func tasksHinweis(_ bereiche: [AdminSection]) -> String {
+        bereiche.contains(.members) || bereiche.contains(.events)
+            ? AdminSection.tasks.hinweis : tr("Was in der Verwaltung auf dich wartet")
+    }
+
     /// Ein Satz dazu, was man in dem Bereich tut.
     public var hinweis: String {
         switch self {

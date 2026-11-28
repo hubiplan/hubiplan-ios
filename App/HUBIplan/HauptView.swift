@@ -75,6 +75,12 @@ struct HauptView: View {
             StartView(tab: $tab, weitere: Zustand.weitereReiter(model.fuenfteReiter, wahl: gewaehlt))
                 .tabItem { Reiter.marke("start") }
                 .tag("start")
+            if model.ohneInhalt {
+                // Für dieses Konto gibt es nichts: keine Reiter, die ins Leere führen (wie Android)
+                NavigationStack { KontoView() }
+                    .tabItem { Reiter.marke("ausweis") }
+                    .tag("konto")
+            } else {
             TermineView()
                 .tabItem { Reiter.marke("termine") }
                 .tag("termine")
@@ -86,6 +92,7 @@ struct HauptView: View {
             AusweisView()
                 .tabItem { Reiter.marke("ausweis") }
                 .tag("ausweis")
+            }
             if fuenfter == "verwaltung" {
                 NavigationStack { VerwaltungView() }
                     .tabItem { Reiter.marke("verwaltung") }
@@ -109,6 +116,9 @@ struct HauptView: View {
             reiterPruefen()
         }
         .onChange(of: model.nurVerwaltung) { _, _ in reiterPruefen() }
+        .onChange(of: model.ohneInhalt) { _, leer in
+            if leer, tab != "konto" { tab = "start" } else if !leer, tab == "konto" { tab = "start" }
+        }
         .onChange(of: verwaltungReiter.map(\.key)) { _, _ in reiterPruefen() }
         .task {
             model.checkStaleQuarantine()
