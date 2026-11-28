@@ -569,6 +569,15 @@ public enum AdminPause {
     public static func lockedAfterBackground(_ seconds: Double) -> Bool { seconds > background }
 }
 
+/// Zurück im Vordergrund: Ist der Stand der Ansichten älter als eine Minute, laden sie still neu.
+/// Kein Zeittakt, nur bei der Rückkehr (wie Android `standAlt`).
+public enum Rueckkehr {
+    /// Sekunden, ab denen der Stand als alt gilt
+    public static let alt = 60.0
+
+    public static func standAlt(sekundenSeitStand: Double) -> Bool { sekundenSeitStand > alt }
+}
+
 /// Zeichen, die in einem Abfragewert unverändert bleiben dürfen (alles andere percent-kodiert).
 func queryValue(_ text: String) -> String {
     var allowed = CharacterSet.alphanumerics

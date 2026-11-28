@@ -394,6 +394,12 @@ final class VerwaltungTests: XCTestCase {
         XCTAssertTrue(AdminOverview.geaendert(nil, vorher))
     }
 
+    func testZurueckInDerAppLaedtNurBeiAltemStandNeu() {
+        XCTAssertTrue(Rueckkehr.standAlt(sekundenSeitStand: 120))
+        XCTAssertFalse(Rueckkehr.standAlt(sekundenSeitStand: 30))
+        XCTAssertFalse(Rueckkehr.standAlt(sekundenSeitStand: 60))
+    }
+
     func testUebersichtMitPasskey() throws {
         let o = try JSONDecoder().decode(AdminOverview.self, from: Data(#"{"two_factor":false,"passkey":true}"#.utf8))
         XCTAssertTrue(o.passkey)
