@@ -93,6 +93,10 @@ final class AppModel: ObservableObject {
     private(set) var adminStatus = 0
     /// Letzter Stand des Kassenbuchs, nur im Arbeitsspeicher (ohne Netz bleibt die Liste stehen)
     var kassenStand: KassenStand?
+    /// Zuletzt gelesene Übersicht der Verwaltung (Antwort des Servers) und ob die Zugänge zum
+    /// Mitgliederbereich dieses Kontos schon gelesen sind: beides zusammen wird für den Start ohne Netz gemerkt
+    private var adminJson: Data?
+    private var zugaengeGelesen = false
     /// Hinweis nach einer Änderung in der Verwaltung und das Paket für „Rückgängig“
     @Published var adminNotice: String?
     @Published private(set) var adminUndo: AdminUndo?
@@ -271,6 +275,8 @@ final class AppModel: ObservableObject {
         sheetCache = [:]
         adminOverview = nil
         kassenStand = nil
+        adminJson = nil
+        zugaengeGelesen = false
         adminLoaded = false
         adminSealed = false
         adminOpen = false
@@ -649,6 +655,8 @@ final class AppModel: ObservableObject {
                 self.save()
             }
             self.accesses = me.portal
+            self.zugaengeGelesen = true
+            self.merkeVerwaltung()
             // Zuletzt gewählten Zugang wieder zeigen (IOS-25), sonst den ersten
             if self.accessId == nil || !me.portal.contains(where: { $0.id == self.accessId }) {
                 self.accessId = Zustand.zugang(saved: self.savedAccessId, available: me.portal.map(\.id))
@@ -673,7 +681,10 @@ final class AppModel: ObservableObject {
                 self.unreadCirculars = box.unread(accessId: access.id, ids: circulars.map(\.id))
             }
         }
-        if epoch == self.epoch, error != nil, session != nil { showOffline() }
+        if epoch == self.epoch, error != nil, session != nil {
+            showOffline()
+            showSavedAdmin()
+        }
         if epoch == self.epoch { await planHints() }
         if epoch == self.epoch { await refreshSenders() }
         if epoch == self.epoch { await refreshIch() }
@@ -782,7 +793,8 @@ final class AppModel: ObservableObject {
         }
         let epoch = self.epoch
         adminChecked = .now
-        let overview = try? await session.api().adminOverview()
+        let fetched = try? await session.api().adminOverviewWithJson()
+        let overview = fetched?.0
         guard epoch == self.epoch else { return }
         adminLoaded = true
         if Demo.active {
@@ -797,11 +809,30 @@ final class AppModel: ObservableObject {
         }
         guard let overview else { return }
         adminOverview = overview
+        adminJson = fetched?.1
+        merkeVerwaltung()
         let filled = tresor?.filled == true
         // Im Browser gesperrt oder abgelaufen: der Schlüssel im Tresor ist wertlos
         if !overview.unlocked, filled { tresor?.clear() }
         adminSealed = overview.unlocked && filled
         if !adminSealed { lockAdminNow() }
+    }
+
+    /// Übersicht der Verwaltung und Zahl der Zugänge für den Start ohne Netz merken, sobald beides gelesen ist.
+    private func merkeVerwaltung() {
+        guard !Demo.active, zugaengeGelesen, let adminJson else { return }
+        offlineBox?.saveVerwaltung(overviewJson: adminJson, zugaenge: accesses.count)
+    }
+
+    /// Start ohne Netz: Ein Konto ohne Mitgliederbereich kommt mit der gemerkten Übersicht in seine
+    /// Verwaltung; entsperrt wird wie sonst am Gerät.
+    private func showSavedAdmin() {
+        guard !Demo.active, adminOverview == nil, accesses.isEmpty,
+              let saved = offlineBox?.verwaltung(), saved.zugaenge == 0, !saved.overview.allUnits.isEmpty
+        else { return }
+        adminOverview = saved.overview
+        adminLoaded = true
+        adminSealed = saved.overview.unlocked && tresor?.filled == true
     }
 
     /// Freischalten mit Passwort und Zwei-Faktor-Code; der neue Schlüssel kommt in den Tresor.
