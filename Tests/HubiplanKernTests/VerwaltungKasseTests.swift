@@ -182,4 +182,13 @@ final class VerwaltungKasseTests: XCTestCase {
         let missing = await client.receipt(6)
         XCTAssertNil(missing)
     }
+
+    func testKassenStandGiltNurFuerEinheitUndFilter() {
+        let verein = AdminUnit(id: 4, name: "Verein")
+        let anderer = AdminUnit(id: 5, name: "Bezirk")
+        let stand = KassenStand(unit: verein, accounts: [], bookings: [], count: 0, page: 1, more: false, withoutReceipt: false)
+        XCTAssertNotNil(stand.fuer(verein, withoutReceipt: false))
+        XCTAssertNil(stand.fuer(verein, withoutReceipt: true))
+        XCTAssertNil(stand.fuer(anderer, withoutReceipt: false))
+    }
 }

@@ -125,6 +125,8 @@ struct KassenbuchView: View {
     @State private var page = 1
     @State private var more = false
     @State private var withoutReceipt = false
+    /// Neu laden schlug fehl, zu sehen ist der gemerkte Stand
+    @State private var veraltet = false
     @State private var creating = false
     @State private var receipt = false
     @State private var finishedDemo = false
@@ -135,6 +137,9 @@ struct KassenbuchView: View {
         VerwaltungSchutz {
             List {
                 VerwaltungMeldung { await load() }
+                if veraltet {
+                    Section { MeldungText(tr("Ohne Netz: Die Liste ist vielleicht nicht aktuell."), .fehler) }
+                }
                 entwuerfe
                 if let accounts {
                     Section(tr("Konten")) {
@@ -361,15 +366,29 @@ struct KassenbuchView: View {
     private func load() async {
         await sendDrafts()
         let filter = withoutReceipt
+        // Bis die Antwort da ist (und ohne Netz auch danach): der zuletzt geladene Stand
+        if accounts == nil, let stand = model.kassenStand?.fuer(unit, withoutReceipt: filter) {
+            accounts = stand.accounts
+            bookings = stand.bookings
+            count = stand.count
+            more = stand.more
+            page = stand.page
+        }
         let result = await model.verwaltung(unit) { client -> ([FinanceAccount], BookingPage) in
             (try await client.accounts(), try await client.bookings(page: 1, withoutReceipt: filter))
         }
-        guard let result, filter == withoutReceipt else { return }
+        guard filter == withoutReceipt else { return }
+        guard let result else {
+            veraltet = accounts != nil && model.adminStatus == 0 && model.adminError != nil
+            return
+        }
+        veraltet = false
         accounts = result.0
         bookings = result.1.results
         count = result.1.count
         more = result.1.hasMore
         page = 1
+        merken()
         if Demo.active, Demo.section == "neuebuchung" { creating = true }
         if let neu, !neuGezeigt, unit.canEditFinance {
             neuGezeigt = true
@@ -390,6 +409,12 @@ struct KassenbuchView: View {
         bookings += next.results
         more = next.hasMore
         page = wanted
+        merken()
+    }
+
+    private func merken() {
+        guard let accounts, !Demo.active else { return }
+        model.kassenStand = KassenStand(unit: unit, accounts: accounts, bookings: bookings, count: count, page: page, more: more, withoutReceipt: withoutReceipt)
     }
 }
 
