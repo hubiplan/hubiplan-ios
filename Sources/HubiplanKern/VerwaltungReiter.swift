@@ -69,6 +69,12 @@ public struct VerwaltungReiter: Equatable, Sendable, Identifiable {
         geladen && zugaenge == 0 && verwaltet
     }
 
+    /// Für dieses Konto gibt es in der App nichts: kein Zugang zum Mitgliederbereich und nichts
+    /// zu verwalten. Erst sicher, wenn die Übersicht der Verwaltung geladen ist (wie Android `ohneInhalt`).
+    public static func ohneInhalt(geladen: Bool, zugaenge: Int, verwaltet: Bool) -> Bool {
+        geladen && zugaenge == 0 && !verwaltet
+    }
+
     /// Gewählter Reiter, solange es ihn gibt; sonst „Start“.
     public static func gewaehlt(_ reiter: [VerwaltungReiter], _ key: String) -> VerwaltungReiter? {
         reiter.first { $0.key == key } ?? reiter.first

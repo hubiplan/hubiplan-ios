@@ -422,7 +422,7 @@ private struct VerwaltungStart: View {
                         OffenePunkteView(unit: unit)
                     } label: {
                         HStack(spacing: Design.Abstand.klein) {
-                            Bereich(bereich: .tasks)
+                            Bereich(bereich: .tasks, hinweis: AdminSection.tasksHinweis(unit.sections))
                             Spacer(minLength: Design.Abstand.klein)
                             Zaehler(open ?? 0)
                         }
@@ -551,13 +551,15 @@ private struct VerwaltungStart: View {
 /// Zeile eines Bereichs: Strichsymbol, Name und ein Satz dazu.
 private struct Bereich: View {
     let bereich: AdminSection
+    /// Abweichender Satz (z. B. „Zu erledigen“ im reinen Kassenbuch)
+    var hinweis: String?
 
     var body: some View {
         HStack(spacing: Design.Abstand.mittel) {
             SymbolKopf(bereich.symbol)
             VStack(alignment: .leading, spacing: 2) {
                 Text(bereich.titel)
-                Text(bereich.hinweis).font(.hubi(.footnote)).foregroundStyle(Color.secondary)
+                Text(hinweis ?? bereich.hinweis).font(.hubi(.footnote)).foregroundStyle(Color.secondary)
             }
         }
         .accessibilityElement(children: .combine)
