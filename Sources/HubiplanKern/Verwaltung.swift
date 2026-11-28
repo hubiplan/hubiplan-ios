@@ -1053,3 +1053,14 @@ public enum MasterData {
         return (Zeit.day(today, timeZone: calendar.timeZone), Zeit.day(end, timeZone: calendar.timeZone))
     }
 }
+
+extension AdminOverview {
+    /// Hat sich an der Übersicht etwas geändert, das die geschlossene Verwaltung anders zeigen
+    /// muss (Rolle entzogen, zweiter Faktor eingerichtet, Rechte geändert)? Die Ablaufzeit allein
+    /// zählt nicht (wie Android `adminChanged`).
+    public static func geaendert(_ gezeigt: AdminOverview?, _ neu: AdminOverview) -> Bool {
+        guard var alt = gezeigt else { return true }
+        alt.until = neu.until
+        return alt != neu
+    }
+}

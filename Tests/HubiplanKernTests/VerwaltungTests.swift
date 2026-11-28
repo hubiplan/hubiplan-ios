@@ -380,6 +380,20 @@ final class VerwaltungTests: XCTestCase {
         XCTAssertNil(fremd.url(server: "https://verein.example.de"))
     }
 
+    func testGeschlosseneVerwaltungMerktRollenentzugUndZweitenFaktor() throws {
+        func lesen(_ json: String) throws -> AdminOverview {
+            try JSONDecoder().decode(AdminOverview.self, from: Data(json.utf8))
+        }
+        let einheit = #"{"id":1,"name":"Musterverein","permissions":["finance.view"]}"#
+        let vorher = try lesen(#"{"units":[\#(einheit)],"two_factor":false}"#)
+        // Unverändert (auch mit neuer Ablaufzeit): nichts neu aufbauen
+        XCTAssertFalse(AdminOverview.geaendert(vorher, try lesen(#"{"units":[\#(einheit)],"two_factor":false,"until":"2026-12-28T10:00:00Z"}"#)))
+        // Rolle entzogen, zweiter Faktor eingerichtet: neu aufbauen
+        XCTAssertTrue(AdminOverview.geaendert(vorher, try lesen(#"{"units":[],"two_factor":false}"#)))
+        XCTAssertTrue(AdminOverview.geaendert(vorher, try lesen(#"{"units":[\#(einheit)],"two_factor":true}"#)))
+        XCTAssertTrue(AdminOverview.geaendert(nil, vorher))
+    }
+
     func testUebersichtMitPasskey() throws {
         let o = try JSONDecoder().decode(AdminOverview.self, from: Data(#"{"two_factor":false,"passkey":true}"#.utf8))
         XCTAssertTrue(o.passkey)
