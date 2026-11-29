@@ -1,0 +1,94 @@
+import XCTest
+@testable import HubiplanKern
+
+/// Die Typen des Kerns passen zu echten Antworten des Servers.
+///
+/// HUBIplan zeichnet die Antworten auf, die die Apps im Mitgliederbereich lesen, abgerufen mit
+/// dem Geräteschlüssel für den Demoverein (dort `backend/config/app_antworten.json`, dazu die
+/// Form jeder Antwort in `app_schnittstelle.json`). Die Kopien liegen unter
+/// `Tests/HubiplanKernTests/Schnittstelle/`; `scripts/schnittstelle.sh` zieht sie nach.
+/// Gleicher Fall wie `AntwortenTest` in der Android-App. Nur erfundene Daten.
+final class AntwortenTests: XCTestCase {
+    private static let p = "/api/portal/<zugang>/"
+
+    /// Adresse (wie in der Aufzeichnung) und das Lesen mit dem Typ, den `Api` dafür benutzt.
+    private let typen: [String: (Data) throws -> Void] = [
+        "/api/app/v1/instance/": lesen(Instance.self),
+        "/api/app/v1/me/": lesen(Me.self),
+        "/api/app/v1/send/": lesen(Senders.self),
+        p: lesen(Profile.self),
+        p + "bookings/": lesen(BookingWeek.self),
+        p + "card/": lesen(CardState.self),
+        p + "circulars/": lesen([CircularItem].self),
+        p + "documents/": lesen(MyDocuments.self),
+        p + "entries/": lesen([MyEntry].self),
+        p + "events/": lesen(EventList.self),
+        p + "events/<id>/": lesen(EventDetail.self),
+        p + "events/<id>/registration/": lesen(MemberRegistration.self),
+        p + "expenses/": lesen(ExpenseOverview.self),
+        p + "expenses/<id>/": lesen(ExpenseClaim.self),
+        p + "fee-proofs/": lesen(FeeProofOverview.self),
+        p + "helpers/": lesen(HelperOverview.self),
+        p + "home-tiles/": lesen(HomeTiles.self),
+        p + "invoices/": lesen(MyInvoices.self),
+        p + "mandate/": lesen(MandateState.self),
+        p + "meetings/": lesen(MyMeetings.self),
+        p + "meetings/<id>/live/": lesen(MeetingLive.self),
+        p + "music/absences/": lesen(OwnAbsences.self),
+        p + "music/folders/": lesen(ScoreFolders.self),
+        p + "orders/": lesen(OrderCampaignList.self),
+        p + "orders/<id>/": lesen(OrderCampaign.self),
+        p + "pinboard/": lesen(PinboardList.self),
+        p + "rankings/": lesen(Rankings.self),
+        p + "rankings/<id>/": lesen(RankingDetail.self),
+        p + "results/": lesen(MyResults.self),
+        p + "start/": lesen(StartSeite.self),
+        p + "surveys/": lesen(SurveyList.self),
+        p + "todos/": lesen(MemberTodoList.self),
+        p + "todos/<id>/": lesen(MemberTodo.self),
+        p + "training/": lesen(MemberTraining.self),
+        p + "training/manage/<id>/": lesen(TrainingDetail.self),
+    ]
+
+    /// Aufgezeichnete Adressen, die der Kern nicht einzeln liest (die Android-App schon).
+    private let liestDerKernNicht: Set<String> = [
+        "/api/app/v1/me/language/",
+        p + "circulars/<id>/",
+        p + "photo/",
+    ]
+
+    private static func lesen<T: Decodable>(_ typ: T.Type) -> (Data) throws -> Void {
+        { daten in _ = try JSONDecoder().decode(typ, from: daten) }
+    }
+
+    private func datei(_ name: String) throws -> Any {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Schnittstelle"))
+        return try JSONSerialization.jsonObject(with: Data(contentsOf: url), options: [.fragmentsAllowed])
+    }
+
+    func testJedeAufgezeichneteAdresseIstEingeordnet() throws {
+        let formen = try XCTUnwrap(datei("app_schnittstelle") as? [String: Any])
+        let offen = formen.keys.filter { typen[$0] == nil && !liestDerKernNicht.contains($0) }.sorted()
+        XCTAssertEqual(offen, [])
+        // Was als „liest der Kern nicht“ gilt, darf keinen Typ haben
+        XCTAssertEqual(liestDerKernNicht.filter { typen[$0] != nil }.sorted(), [])
+    }
+
+    /// Fehlt ein Pflichtfeld oder hat ein Feld eine andere Art, scheitert schon das Lesen.
+    func testJedeAntwortLaesstSichLesen() throws {
+        let aufzeichnung = try XCTUnwrap(datei("app_antworten") as? [String: Any])
+        let antworten = try XCTUnwrap(aufzeichnung["antworten"] as? [[String: Any]])
+        XCTAssertFalse(antworten.isEmpty)
+        var fehler: [String] = []
+        for fall in antworten {
+            guard let adresse = fall["adresse"] as? String, let lies = typen[adresse], let antwort = fall["antwort"] else { continue }
+            let daten = try JSONSerialization.data(withJSONObject: antwort, options: [.fragmentsAllowed])
+            do {
+                try lies(daten)
+            } catch {
+                fehler.append("\(fall["beispiel"] as? String ?? "?") \(adresse): \(error)")
+            }
+        }
+        XCTAssertEqual(fehler, [])
+    }
+}

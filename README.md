@@ -80,6 +80,11 @@ Voraussetzungen: Swift-Werkzeug ab 5.9 (Linux, WSL oder macOS; auch im offiziell
 scripts/test.sh
 ```
 
+`AntwortenTests` liest echte Antworten des Servers mit den Typen des Kerns: HUBIplan zeichnet für
+den Demoverein auf, was die Apps im Mitgliederbereich abrufen. Die Kopien liegen unter
+`Tests/HubiplanKernTests/Schnittstelle/`; ändert der Server eine dieser Antworten, zieht
+`scripts/schnittstelle.sh` sie aus einem lokalen Klon von `hubiplan` nach.
+
 Die Oberfläche (`App/`) lässt sich nur unter macOS mit Xcode bauen. Das Xcode-Projekt wird mit
 [XcodeGen](https://github.com/yonaskolb/XcodeGen) erzeugt und nicht eingecheckt:
 

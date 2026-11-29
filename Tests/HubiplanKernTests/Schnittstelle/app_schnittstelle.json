@@ -1,0 +1,1364 @@
+{
+ "/api/app/v1/instance/": {
+  "api_version": "zahl",
+  "features": [
+   "text"
+  ],
+  "min_app_version": "zahl",
+  "min_app_versions": {
+   "android": "zahl",
+   "ios": "zahl"
+  },
+  "passkey": [
+   "text"
+  ],
+  "product": "text",
+  "push": [
+   {
+    "kind": "text",
+    "vapid_public_key": "text"
+   }
+  ],
+  "url": "text",
+  "version": "text"
+ },
+ "/api/app/v1/me/": {
+  "admin": "bool",
+  "device": {
+   "admin_push": "bool",
+   "admin_until": "null",
+   "app_version": "text",
+   "created_at": "text",
+   "current": "bool",
+   "id": "zahl",
+   "key": "bool",
+   "last_seen_at": "text",
+   "name": "text",
+   "platform": "text",
+   "push": "text",
+   "renew_due": "bool"
+  },
+  "portal": [
+   {
+    "bookings_enabled": "bool",
+    "cards_enabled": "bool",
+    "circulars_enabled": "bool",
+    "club_display_name": "text",
+    "club_id": "zahl",
+    "club_name": "text",
+    "company": "bool",
+    "competitions_enabled": "bool",
+    "date_precision": "text",
+    "docs_enabled": "bool",
+    "entries_enabled": "bool",
+    "events_enabled": "bool",
+    "expenses_enabled": "bool",
+    "expenses_questions": "zahl",
+    "fee_proofs_due": "zahl",
+    "fee_proofs_enabled": "bool",
+    "first_name": "text",
+    "helpers_enabled": "bool",
+    "id": "zahl",
+    "imprint_key": "text",
+    "last_name": "text",
+    "meetings_enabled": "bool",
+    "member_kind": "text",
+    "member_name": "text",
+    "modules": [
+     "text"
+    ],
+    "musician": "bool",
+    "orders_enabled": "bool",
+    "orders_open": "zahl",
+    "pinboard_enabled": "bool",
+    "pinboard_new": "zahl",
+    "shooting_log_enabled": "bool",
+    "surveys_enabled": "bool",
+    "surveys_open": "zahl",
+    "terms": {
+     "Akk": "text",
+     "Beim": "text",
+     "Beim_anderen": "text",
+     "Dat": "text",
+     "Deinem": "text",
+     "Deinen": "text",
+     "Deines": "text",
+     "Den_anderen": "text",
+     "Der_andere": "text",
+     "Diese": "text",
+     "Diesem": "text",
+     "Diesen": "text",
+     "Dieses": "text",
+     "Ein": "text",
+     "Ein_anderer": "text",
+     "Einem": "text",
+     "Einem_anderen": "text",
+     "Einen": "text",
+     "Einen_anderen": "text",
+     "Eines": "text",
+     "Eines_anderen": "text",
+     "Gen": "text",
+     "Ihrem": "text",
+     "Ihren": "text",
+     "Ihres": "text",
+     "Im": "text",
+     "Kein": "text",
+     "Nom": "text",
+     "Pl": "text",
+     "Pl_dat": "text",
+     "Sg": "text",
+     "Sg_gen": "text",
+     "Unser": "text",
+     "Vom": "text",
+     "Zum": "text",
+     "adj": "text",
+     "akk": "text",
+     "beim": "text",
+     "beim_anderen": "text",
+     "dat": "text",
+     "deinem": "text",
+     "deinen": "text",
+     "deines": "text",
+     "den_anderen": "text",
+     "der_andere": "text",
+     "diese": "text",
+     "diesem": "text",
+     "diesen": "text",
+     "dieses": "text",
+     "dv_Akk": "text",
+     "dv_Beim": "text",
+     "dv_Beim_anderen": "text",
+     "dv_Dat": "text",
+     "dv_Deinem": "text",
+     "dv_Deinen": "text",
+     "dv_Deines": "text",
+     "dv_Den_anderen": "text",
+     "dv_Der_andere": "text",
+     "dv_Diese": "text",
+     "dv_Diesem": "text",
+     "dv_Diesen": "text",
+     "dv_Dieses": "text",
+     "dv_Ein": "text",
+     "dv_Ein_anderer": "text",
+     "dv_Einem": "text",
+     "dv_Einem_anderen": "text",
+     "dv_Einen": "text",
+     "dv_Einen_anderen": "text",
+     "dv_Eines": "text",
+     "dv_Eines_anderen": "text",
+     "dv_Gen": "text",
+     "dv_Ihrem": "text",
+     "dv_Ihren": "text",
+     "dv_Ihres": "text",
+     "dv_Im": "text",
+     "dv_Kein": "text",
+     "dv_Nom": "text",
+     "dv_Sg": "text",
+     "dv_Sg_gen": "text",
+     "dv_Unser": "text",
+     "dv_Vom": "text",
+     "dv_Zum": "text",
+     "dv_adj": "text",
+     "dv_akk": "text",
+     "dv_beim": "text",
+     "dv_beim_anderen": "text",
+     "dv_dat": "text",
+     "dv_deinem": "text",
+     "dv_deinen": "text",
+     "dv_deines": "text",
+     "dv_den_anderen": "text",
+     "dv_der_andere": "text",
+     "dv_diese": "text",
+     "dv_diesem": "text",
+     "dv_diesen": "text",
+     "dv_dieses": "text",
+     "dv_ein": "text",
+     "dv_ein_anderer": "text",
+     "dv_einem": "text",
+     "dv_einem_anderen": "text",
+     "dv_einen": "text",
+     "dv_einen_anderen": "text",
+     "dv_eines": "text",
+     "dv_eines_anderen": "text",
+     "dv_gen": "text",
+     "dv_gender": "text",
+     "dv_has": "text",
+     "dv_ihrem": "text",
+     "dv_ihren": "text",
+     "dv_ihres": "text",
+     "dv_im": "text",
+     "dv_kein": "text",
+     "dv_nom": "text",
+     "dv_sg": "text",
+     "dv_sg_gen": "text",
+     "dv_unser": "text",
+     "dv_vom": "text",
+     "dv_zum": "text",
+     "e_Akk": "text",
+     "e_Beim": "text",
+     "e_Beim_anderen": "text",
+     "e_Dat": "text",
+     "e_Deinem": "text",
+     "e_Deinen": "text",
+     "e_Deines": "text",
+     "e_Den_anderen": "text",
+     "e_Der_andere": "text",
+     "e_Diese": "text",
+     "e_Diesem": "text",
+     "e_Diesen": "text",
+     "e_Dieses": "text",
+     "e_Ein": "text",
+     "e_Ein_anderer": "text",
+     "e_Einem": "text",
+     "e_Einem_anderen": "text",
+     "e_Einen": "text",
+     "e_Einen_anderen": "text",
+     "e_Eines": "text",
+     "e_Eines_anderen": "text",
+     "e_Gen": "text",
+     "e_Ihrem": "text",
+     "e_Ihren": "text",
+     "e_Ihres": "text",
+     "e_Im": "text",
+     "e_Kein": "text",
+     "e_Nom": "text",
+     "e_Pl": "text",
+     "e_Pl_dat": "text",
+     "e_Sg": "text",
+     "e_Sg_gen": "text",
+     "e_Unser": "text",
+     "e_Vom": "text",
+     "e_Zum": "text",
+     "e_adj": "text",
+     "e_akk": "text",
+     "e_beim": "text",
+     "e_beim_anderen": "text",
+     "e_dat": "text",
+     "e_deinem": "text",
+     "e_deinen": "text",
+     "e_deines": "text",
+     "e_den_anderen": "text",
+     "e_der_andere": "text",
+     "e_diese": "text",
+     "e_diesem": "text",
+     "e_diesen": "text",
+     "e_dieses": "text",
+     "e_ein": "text",
+     "e_ein_anderer": "text",
+     "e_einem": "text",
+     "e_einem_anderen": "text",
+     "e_einen": "text",
+     "e_einen_anderen": "text",
+     "e_eines": "text",
+     "e_eines_anderen": "text",
+     "e_gen": "text",
+     "e_gender": "text",
+     "e_ihrem": "text",
+     "e_ihren": "text",
+     "e_ihres": "text",
+     "e_im": "text",
+     "e_kein": "text",
+     "e_nom": "text",
+     "e_pl": "text",
+     "e_pl_dat": "text",
+     "e_sg": "text",
+     "e_sg_gen": "text",
+     "e_unser": "text",
+     "e_vom": "text",
+     "e_zum": "text",
+     "ein": "text",
+     "ein_anderer": "text",
+     "einem": "text",
+     "einem_anderen": "text",
+     "einen": "text",
+     "einen_anderen": "text",
+     "eines": "text",
+     "eines_anderen": "text",
+     "gen": "text",
+     "gender": "text",
+     "ihrem": "text",
+     "ihren": "text",
+     "ihres": "text",
+     "im": "text",
+     "kein": "text",
+     "nom": "text",
+     "pl": "text",
+     "pl_dat": "text",
+     "sg": "text",
+     "sg_gen": "text",
+     "unser": "text",
+     "vom": "text",
+     "zum": "text"
+    },
+    "theme": {
+     "accent": "text",
+     "gradients": [],
+     "inherited_from": {
+      "colors": "text",
+      "logo": "null"
+     },
+     "logo_dark_url": "null",
+     "logo_url": "null",
+     "on_accent": "text",
+     "on_primary": "text",
+     "palette": [
+      {
+       "color": "text",
+       "name": "text",
+       "on_color": "text",
+       "use": "text"
+      }
+     ],
+     "palette_roles": {},
+     "palette_roles_in_app": "bool",
+     "primary": "text"
+    },
+    "todos_enabled": "bool",
+    "training_checkin": "zahl",
+    "training_enabled": "bool"
+   }
+  ],
+  "user": {
+   "display": "text",
+   "email": "text",
+   "language": "text",
+   "languages": [
+    "text"
+   ]
+  }
+ },
+ "/api/app/v1/me/language/": {
+  "default": "text",
+  "language": "text",
+  "languages": [
+   {
+    "code": "text",
+    "name": "text"
+   }
+  ]
+ },
+ "/api/app/v1/send/": {
+  "max_body": "zahl",
+  "senders": [
+   {
+    "club": "text",
+    "id": "zahl",
+    "key": "text",
+    "name": "text",
+    "type": "text"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/": {
+  "birth_date": "text",
+  "cancellation": {
+   "earliest_date": "text",
+   "enabled": "bool",
+   "planned_exit": "null",
+   "possible": "bool",
+   "requests": [],
+   "rule": "text"
+  },
+  "change_requests": [],
+  "club": {
+   "address_extra": "text",
+   "city": "text",
+   "email": "text",
+   "name": "text",
+   "phone": "text",
+   "postal_code": "text",
+   "street": "text",
+   "website": "text"
+  },
+  "club_number": "text",
+  "contact": {
+   "city": "text",
+   "country": "text",
+   "email": "text",
+   "phone": "text",
+   "postal_code": "text",
+   "street": "text"
+  },
+  "contact_changes_need_approval": "bool",
+  "departments": [
+   "text"
+  ],
+  "display_name": "text",
+  "entry_date": "text",
+  "first_name": "text",
+  "gender": "text",
+  "id": "zahl",
+  "kind": "text",
+  "last_name": "text",
+  "member_type": "text",
+  "status": "text",
+  "title": "text",
+  "version": "zahl"
+ },
+ "/api/portal/<zugang>/bookings/": {
+  "items": [],
+  "occurrences": [],
+  "own": []
+ },
+ "/api/portal/<zugang>/card/": {
+  "display": {
+   "checked_at": "text",
+   "club": "text",
+   "club_label": "text",
+   "club_number": "text",
+   "department_label": "text",
+   "departments": [
+    "text"
+   ],
+   "federation": "null",
+   "federation_label": "null",
+   "first_name": "text",
+   "imprint_key": "text",
+   "kind": "text",
+   "last_name": "text",
+   "logo_url": "null",
+   "member_type": "text",
+   "photo_url": "null",
+   "status": "text",
+   "status_label": "text",
+   "theme": {
+    "accent": "text",
+    "on_accent": "text",
+    "on_primary": "text",
+    "primary": "text"
+   }
+  },
+  "issued_at": "text",
+  "qr": "text",
+  "revoked_at": "null",
+  "state": "text",
+  "url": "text",
+  "wallet": {
+   "apple": "bool",
+   "google": "bool"
+  }
+ },
+ "/api/portal/<zugang>/circulars/": [
+  {
+   "channel": "text",
+   "id": "zahl",
+   "kind_label": "text",
+   "sender": "text",
+   "sent_at": "text",
+   "subject": "text"
+  }
+ ],
+ "/api/portal/<zugang>/circulars/<id>/": {
+  "attachments": [],
+  "body": "text",
+  "channel": "text",
+  "id": "zahl",
+  "kind_label": "text",
+  "sender": "text",
+  "sent_at": "text",
+  "subject": "text"
+ },
+ "/api/portal/<zugang>/documents/": {
+  "can_manage": "bool",
+  "folders": [
+   {
+    "department": "null",
+    "documents": [
+     {
+      "created_at": "text",
+      "created_by": "text",
+      "current": {
+       "content_type": "text",
+       "id": "zahl",
+       "inline": "bool",
+       "name": "text",
+       "scan": "text",
+       "size": "zahl",
+       "uploaded_at": "text",
+       "uploaded_by": "text",
+       "url": "text"
+      },
+      "date": "text",
+      "folder": "zahl",
+      "id": "zahl",
+      "note": "text",
+      "title": "text",
+      "version_count": "zahl",
+      "versions": [
+       {
+        "content_type": "text",
+        "id": "zahl",
+        "inline": "bool",
+        "name": "text",
+        "scan": "text",
+        "size": "zahl",
+        "uploaded_at": "text",
+        "uploaded_by": "text",
+        "url": "text"
+       }
+      ]
+     }
+    ],
+    "id": "zahl",
+    "name": "text",
+    "shared_up": "bool",
+    "visibility": "text",
+    "visibility_label": "text"
+   }
+  ],
+  "org_kind": "text"
+ },
+ "/api/portal/<zugang>/entries/": [],
+ "/api/portal/<zugang>/events/": {
+  "can_manage": "bool",
+  "categories": [
+   {
+    "color": "text",
+    "id": "zahl",
+    "is_active": "bool",
+    "name": "text"
+   }
+  ],
+  "from": "text",
+  "items": [
+   {
+    "address": "text",
+    "all_day": "bool",
+    "can_edit": "bool",
+    "category": {
+     "?": "null",
+     "color": "text",
+     "id": "zahl",
+     "name": "text"
+    },
+    "changed_at": "null|text",
+    "department_id": "null|zahl",
+    "ends_at": "text",
+    "event_id": "zahl",
+    "hide_end_time": "bool",
+    "is_cancelled": "bool",
+    "is_moved": "bool",
+    "is_series": "bool",
+    "key": "text",
+    "level": "text",
+    "location": "text",
+    "my_response": "null|text",
+    "note": "text",
+    "original_start": "text",
+    "own": "bool",
+    "owner": "text",
+    "rsvp_deadline": "null|text",
+    "rsvp_enabled": "bool",
+    "source": "null|text",
+    "starts_at": "text",
+    "title": "text",
+    "video": "null",
+    "visibility": "text"
+   }
+  ],
+  "rsvp_allowed": "bool",
+  "to": "text",
+  "units": []
+ },
+ "/api/portal/<zugang>/events/<id>/": {
+  "address": "text",
+  "all_day": "bool",
+  "attachments": [
+   {
+    "available": "bool",
+    "content_type": "text",
+    "document": "null|zahl",
+    "file_name": "text",
+    "id": "zahl",
+    "kind": "text",
+    "name": "text",
+    "on_website": "bool",
+    "size": "zahl",
+    "url": "text"
+   }
+  ],
+  "can_edit": "bool",
+  "can_hide": "bool",
+  "cancel_note": "text",
+  "category": {
+   "?": "null",
+   "color": "text",
+   "id": "zahl",
+   "name": "text"
+  },
+  "changed_at": "null|text",
+  "department_id": "null|zahl",
+  "description": "text",
+  "directions": "text",
+  "ends_at": "text",
+  "exceptions": [],
+  "from_mail": "bool",
+  "hide_end_time": "bool",
+  "id": "zahl",
+  "is_cancelled": "bool",
+  "latitude": "null|zahl",
+  "level": "text",
+  "location": "text",
+  "longitude": "null|zahl",
+  "map_links": {
+   "google": "fehlt|text",
+   "osm": "fehlt|text"
+  },
+  "owner": "text",
+  "programme": "text",
+  "registration": "null",
+  "repeat": "text",
+  "repeat_interval": "zahl",
+  "repeat_label": "text",
+  "repeat_until": "null",
+  "rsvp": {
+   "can_respond": "bool|fehlt",
+   "capacity": "null|zahl",
+   "deadline": "null|text",
+   "enabled": "bool",
+   "free": "fehlt|zahl",
+   "guests_allowed": "bool",
+   "max_guests": "zahl",
+   "maybe_allowed": "bool",
+   "mine": {
+    "?": "fehlt|null",
+    "guests": "zahl",
+    "note": "text",
+    "source": "text",
+    "status": "text",
+    "updated_at": "text"
+   },
+   "note_allowed": "bool",
+   "note_question": "text",
+   "reason": "fehlt|text"
+  },
+  "source": {
+   "?": "null",
+   "kind": "text",
+   "kind_label": "text",
+   "name": "text"
+  },
+  "starts_at": "text",
+  "title": "text",
+  "version": "zahl",
+  "video": "null",
+  "video_url": "text",
+  "visibility": "text",
+  "visibility_label": "text"
+ },
+ "/api/portal/<zugang>/expenses/": {
+  "claims": [
+   {
+    "advance": "null",
+    "advance_number": "text",
+    "amount_due": "text",
+    "approved_amount": "null",
+    "approved_once": "bool",
+    "created_at": "text",
+    "decided_at": "null",
+    "department": "null",
+    "department_name": "text",
+    "file_count": "zahl",
+    "id": "zahl",
+    "invoice_to": "text",
+    "kind": "text",
+    "km": "null",
+    "km_rate": "null",
+    "lines": [
+     {
+      "amount": "text",
+      "category": "null",
+      "category_name": "text",
+      "id": "zahl",
+      "text": "text"
+     }
+    ],
+    "membership": "zahl",
+    "name": "text",
+    "note": "text",
+    "number": "text",
+    "paid_at": "null",
+    "payee": {
+     "bic": "text",
+     "holder": "text",
+     "iban": "text"
+    },
+    "payout": "text",
+    "project": "null",
+    "project_name": "text",
+    "purchase_date": "text",
+    "purpose": "text",
+    "reduce_reason": "text",
+    "reject_reason": "text",
+    "reviewed": "bool",
+    "route": "text",
+    "self_approved": "bool",
+    "source": "text",
+    "status": "text",
+    "status_label": "text",
+    "submitted_at": "text",
+    "total": "text",
+    "version": "zahl"
+   }
+  ],
+  "options": {
+   "advances_enabled": "bool",
+   "categories": [
+    {
+     "id": "zahl",
+     "name": "text"
+    }
+   ],
+   "departments": [
+    {
+     "id": "zahl",
+     "name": "text"
+    }
+   ],
+   "km_rate": "text",
+   "may_submit": "bool",
+   "mileage_enabled": "bool",
+   "open_advances": [],
+   "payee": {
+    "bic": "fehlt|text",
+    "holder": "fehlt|text",
+    "iban": "fehlt|text"
+   },
+   "projects": [
+    {
+     "id": "zahl",
+     "name": "text"
+    }
+   ],
+   "waiver_enabled": "bool"
+  }
+ },
+ "/api/portal/<zugang>/expenses/<id>/": {
+  "advance": "null",
+  "advance_number": "text",
+  "amount_due": "text",
+  "approved_amount": "null",
+  "approved_once": "bool",
+  "can_edit": "bool",
+  "can_waive": "bool",
+  "can_withdraw": "bool",
+  "created_at": "text",
+  "decided_at": "null",
+  "department": "null",
+  "department_name": "text",
+  "events": [
+   {
+    "at": "text",
+    "kind": "text",
+    "label": "text",
+    "text": "text",
+    "who": "text"
+   }
+  ],
+  "file_count": "zahl",
+  "files": [
+   {
+    "content_type": "text",
+    "created_at": "text",
+    "einvoice": "null",
+    "id": "zahl",
+    "name": "text",
+    "size": "zahl"
+   }
+  ],
+  "id": "zahl",
+  "invoice_to": "text",
+  "kind": "text",
+  "km": "null",
+  "km_rate": "null",
+  "lines": [
+   {
+    "amount": "text",
+    "category": "null",
+    "category_name": "text",
+    "id": "zahl",
+    "text": "text"
+   }
+  ],
+  "membership": "zahl",
+  "name": "text",
+  "note": "text",
+  "number": "text",
+  "paid_at": "null",
+  "payee": {
+   "bic": "text",
+   "holder": "text",
+   "iban": "text"
+  },
+  "payout": "text",
+  "problems": {},
+  "project": "null",
+  "project_name": "text",
+  "purchase_date": "text",
+  "purpose": "text",
+  "reduce_reason": "text",
+  "reject_reason": "text",
+  "reviewed": "bool",
+  "route": "text",
+  "self_approved": "bool",
+  "source": "text",
+  "status": "text",
+  "status_label": "text",
+  "submitted_at": "text",
+  "total": "text",
+  "version": "zahl"
+ },
+ "/api/portal/<zugang>/fee-proofs/": {
+  "proofs": [],
+  "states": []
+ },
+ "/api/portal/<zugang>/helpers/": {
+  "mine": [
+   {
+    "duty": "text",
+    "ends_at": "text",
+    "id": "zahl",
+    "location": "text",
+    "plan": "text",
+    "starts_at": "text"
+   }
+  ],
+  "plans": [
+   {
+    "cancel_days": "zahl",
+    "duties": [
+     {
+      "description": "text",
+      "id": "zahl",
+      "location": "text",
+      "min_age": "null",
+      "name": "text",
+      "qualification": "text",
+      "shifts": [
+       {
+        "can_cancel": "bool",
+        "ends_at": "text",
+        "id": "zahl",
+        "mine": "null|zahl",
+        "names": [
+         "text"
+        ],
+        "needed": "zahl",
+        "note": "text",
+        "past": "bool",
+        "starts_at": "text",
+        "taken": "zahl"
+       }
+      ]
+     }
+    ],
+    "event_title": "text",
+    "id": "zahl",
+    "max_shifts": "null",
+    "note": "text",
+    "signup": "text",
+    "title": "text",
+    "unit": "text"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/home-tiles/": {
+  "scope": "text",
+  "tiles": [
+   {
+    "content": {
+     "figures": [
+      {
+       "label": "text",
+       "tone": "null|text",
+       "value": "text"
+      }
+     ],
+     "link": "text",
+     "link_label": "text",
+     "reason": "text",
+     "rows": [
+      {
+       "detail": "text",
+       "link": "text",
+       "title": "text",
+       "tone": "null|text"
+      }
+     ],
+     "text": "text"
+    },
+    "default_on": "bool",
+    "description": "text",
+    "key": "text",
+    "shown": "bool",
+    "state": "text",
+    "title": "text",
+    "urgent": "bool"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/invoices/": {
+  "collective": [],
+  "invoices": [
+   {
+    "club": "null",
+    "club_name": "null",
+    "date": "text",
+    "department": "null",
+    "department_name": "null",
+    "document_kind": "text",
+    "due_date": "text",
+    "dunned_at": "null",
+    "dunning_level": "zahl",
+    "has_cancellation_pdf": "bool",
+    "household": "null",
+    "household_name": "null",
+    "id": "zahl",
+    "issuer_name": "text",
+    "membership": "zahl",
+    "number": "text",
+    "outstanding": "text",
+    "overdue": "bool",
+    "paid": "text",
+    "partner": "null",
+    "payment_category": "null",
+    "prepaid": "text",
+    "project": "null",
+    "project_name": "null",
+    "recipient_email": "text",
+    "recipient_kind": "text",
+    "recipient_name": "text",
+    "run": "null",
+    "run_label": "null",
+    "sent_at": "null",
+    "status": "text",
+    "status_label": "text",
+    "subject": "text",
+    "total": "text",
+    "version": "zahl"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/mandate/": {
+  "available": "bool",
+  "club_name": "text",
+  "creditor_id": "text",
+  "mandate": {
+   "?": "null",
+   "bic": "text",
+   "club": "null",
+   "created_at": "text",
+   "expired": "bool",
+   "holder": "text",
+   "household": "null",
+   "iban": "text",
+   "iban_masked": "text",
+   "id": "zahl",
+   "last_used_on": "null",
+   "membership": "zahl",
+   "payer_name": "text",
+   "reference": "text",
+   "revoked_on": "null",
+   "scheme": "text",
+   "scheme_label": "text",
+   "signed_on": "text",
+   "source": "text",
+   "source_label": "text",
+   "status": "text",
+   "status_label": "text"
+  },
+  "text": "text"
+ },
+ "/api/portal/<zugang>/meetings/": {
+  "minutes": [],
+  "upcoming": [
+   {
+    "address": "text",
+    "agenda": [
+     {
+      "description": "text",
+      "level": "zahl",
+      "number": "text",
+      "position": "zahl",
+      "title": "text"
+     }
+    ],
+    "checkin_open": "bool",
+    "id": "zahl",
+    "kind_name": "text",
+    "location": "text",
+    "motion_until": "text",
+    "motions": [
+     {
+      "created_at": "text",
+      "id": "zahl",
+      "reply": "text",
+      "status": "text",
+      "text": "text",
+      "title": "text"
+     }
+    ],
+    "remote": "bool",
+    "starts_at": "text",
+    "title": "text",
+    "unit": "text"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/music/absences/": {
+  "enabled": "bool",
+  "items": []
+ },
+ "/api/portal/<zugang>/music/folders/": {
+  "events": [],
+  "folders": []
+ },
+ "/api/portal/<zugang>/orders/": {
+  "campaigns": [
+   {
+    "can_order": "bool",
+    "club_pays": "bool",
+    "deadline": "text",
+    "from": "text",
+    "id": "zahl",
+    "order": "null",
+    "ordered": "bool",
+    "state": "text",
+    "title": "text"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/orders/<id>/": {
+  "articles": [
+   {
+    "id": "zahl",
+    "max_per_member": "null",
+    "max_total": "null",
+    "name": "text",
+    "price": "null|text",
+    "text": "text",
+    "variant_label": "text",
+    "variants": [
+     "text"
+    ]
+   }
+  ],
+  "can_order": "bool",
+  "club_pays": "bool",
+  "deadline": "text",
+  "from": "text",
+  "id": "zahl",
+  "order": "null",
+  "ordered": "bool",
+  "state": "text",
+  "text": "text",
+  "title": "text"
+ },
+ "/api/portal/<zugang>/photo/": {
+  "approved": "null",
+  "consent_at": "null|text",
+  "consent_source": "text",
+  "needs_approval": "bool",
+  "organization": "text",
+  "pending": {
+   "?": "null",
+   "thumbnail_url": "text",
+   "uploaded_at": "text",
+   "url": "text"
+  }
+ },
+ "/api/portal/<zugang>/pinboard/": {
+  "max_photos": "zahl",
+  "max_text": "zahl",
+  "notices": [
+   {
+    "author": "text",
+    "can_edit": "bool",
+    "created_at": "text",
+    "department": "null",
+    "edited_at": "null",
+    "expired": "bool",
+    "from": "text",
+    "id": "zahl",
+    "new": "bool",
+    "photos": [],
+    "pinned": "bool",
+    "push": "bool",
+    "pushed": "bool",
+    "text": "text",
+    "unit": "text",
+    "version": "zahl",
+    "visible_until": "null|text"
+   }
+  ],
+  "targets": []
+ },
+ "/api/portal/<zugang>/rankings/": {
+  "competitions": [],
+  "poll_seconds": "zahl"
+ },
+ "/api/portal/<zugang>/results/": {
+  "grants": [],
+  "starts": []
+ },
+ "/api/portal/<zugang>/start/": {
+  "next_event": {
+   "address": "text",
+   "all_day": "bool",
+   "can_edit": "bool",
+   "category": {
+    "color": "text",
+    "id": "zahl",
+    "name": "text"
+   },
+   "changed_at": "null",
+   "department_id": "null",
+   "ends_at": "text",
+   "event_id": "zahl",
+   "hide_end_time": "bool",
+   "is_cancelled": "bool",
+   "is_moved": "bool",
+   "is_series": "bool",
+   "key": "text",
+   "level": "text",
+   "location": "text",
+   "my_response": "null",
+   "note": "text",
+   "original_start": "text",
+   "own": "bool",
+   "owner": "text",
+   "rsvp_deadline": "null",
+   "rsvp_enabled": "bool",
+   "source": "text",
+   "starts_at": "text",
+   "title": "text",
+   "video": "null",
+   "visibility": "text"
+  },
+  "tiles": [
+   {
+    "content": {
+     "figures": [
+      {
+       "label": "text",
+       "tone": "null|text",
+       "value": "text"
+      }
+     ],
+     "link": "text",
+     "link_label": "text",
+     "reason": "text",
+     "rows": [
+      {
+       "detail": "text",
+       "link": "text",
+       "title": "text",
+       "tone": "null|text"
+      }
+     ],
+     "text": "text"
+    },
+    "default_on": "bool",
+    "description": "text",
+    "key": "text",
+    "shown": "bool",
+    "state": "text",
+    "title": "text",
+    "urgent": "bool"
+   }
+  ],
+  "todo": [
+   {
+    "count": "zahl",
+    "key": "text",
+    "target": "text",
+    "title": "text"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/surveys/": {
+  "surveys": [
+   {
+    "anonymous": "bool",
+    "answered": "bool",
+    "can_answer": "bool",
+    "can_change": "bool",
+    "closes_at": "text",
+    "description": "text",
+    "event": "null",
+    "follow_event": "null",
+    "id": "zahl",
+    "mine": "null",
+    "names": "text",
+    "questions": [
+     {
+      "allow_maybe": "bool",
+      "id": "zahl",
+      "kind": "text",
+      "max_choices": "null",
+      "options": [
+       {
+        "all_day": "bool",
+        "capacity": "null",
+        "ends_at": "null",
+        "id": "zahl",
+        "label": "text",
+        "starts_at": "null"
+       }
+      ],
+      "required": "bool",
+      "text": "text"
+     }
+    ],
+    "results": "null",
+    "results_mode": "text",
+    "status": "text",
+    "title": "text",
+    "unit": "text"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/todos/": {
+  "items": [
+   {
+    "attachments": [],
+    "can_claim": "bool",
+    "can_complete": "bool",
+    "claimed": "bool",
+    "claimed_by_me": "bool",
+    "description": "text",
+    "due_date": "null",
+    "due_label": "text",
+    "due_time": "null",
+    "highlight": "bool",
+    "id": "zahl",
+    "overdue": "bool",
+    "status": "text",
+    "timezone": "text",
+    "title": "text",
+    "version": "zahl"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/todos/<id>/": {
+  "attachments": [],
+  "can_claim": "bool",
+  "can_complete": "bool",
+  "claimed": "bool",
+  "claimed_by_me": "bool",
+  "description": "text",
+  "due_date": "null",
+  "due_label": "text",
+  "due_time": "null",
+  "highlight": "bool",
+  "id": "zahl",
+  "overdue": "bool",
+  "status": "text",
+  "timezone": "text",
+  "title": "text",
+  "version": "zahl"
+ },
+ "/api/portal/<zugang>/training/": {
+  "attendance": [
+   {
+    "date": "text",
+    "department_name": "text",
+    "kind": "text",
+    "kind_label": "text",
+    "session": "zahl",
+    "source": "text",
+    "title": "text"
+   }
+  ],
+  "checkin": [],
+  "count_12": "zahl",
+  "count_year": "zahl",
+  "shooting": {
+   "disciplines": [
+    {
+     "caliber": "text",
+     "name": "text",
+     "permit_required": "bool",
+     "weapon_class": "text"
+    }
+   ],
+   "entries": [
+    {
+     "caliber": "text",
+     "competition": "bool",
+     "confirmed_at": "text",
+     "confirmed_by": "text",
+     "date": "text",
+     "discipline": "text",
+     "external": "bool",
+     "from_training": "bool",
+     "id": "zahl",
+     "membership": "zahl",
+     "note": "text",
+     "own_weapon": "null",
+     "permit_required": "bool",
+     "place": "text",
+     "source": "text",
+     "source_label": "text",
+     "status": "text",
+     "status_label": "text",
+     "weapon_class": "text",
+     "weapon_class_label": "text"
+    }
+   ],
+   "evaluation": {
+    "acquisition": {
+     "by_count": "bool",
+     "by_months": "bool",
+     "count": "zahl",
+     "external": "zahl",
+     "gap_ok": "bool",
+     "internal": "zahl",
+     "longest_gap_days": "zahl",
+     "member_12_months": "bool",
+     "months": [
+      {
+       "count": "zahl",
+       "end": "text",
+       "start": "text"
+      }
+     ],
+     "mostly_own_club": "bool",
+     "needed": "zahl",
+     "ok": "bool"
+    },
+    "member_since": "text",
+    "on": "text",
+    "pending": "zahl",
+    "possession": [
+     {
+      "by_quarters": "bool",
+      "by_six": "bool",
+      "count": "zahl",
+      "label": "text",
+      "ok": "bool",
+      "quarters": [
+       {
+        "count": "zahl",
+        "end": "text",
+        "start": "text"
+       }
+      ],
+      "weapon_class": "text",
+      "years": [
+       {
+        "count": "zahl",
+        "end": "text",
+        "start": "text"
+       }
+      ]
+     }
+    ],
+    "start_12": "text",
+    "start_24": "text"
+   }
+  },
+  "shooting_enabled": "bool",
+  "targets": []
+ }
+}
