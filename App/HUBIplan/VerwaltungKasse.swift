@@ -127,6 +127,8 @@ struct KassenbuchView: View {
     @State private var withoutReceipt = false
     /// Neu laden schlug fehl, zu sehen ist der gemerkte Stand
     @State private var veraltet = false
+    /// Ohne Netz und ohne gemerkte Liste (z. B. nach einem Neustart der App)
+    @State private var ohneStand = false
     @State private var creating = false
     @State private var receipt = false
     @State private var finishedDemo = false
@@ -139,6 +141,9 @@ struct KassenbuchView: View {
                 VerwaltungMeldung { await load() }
                 if veraltet {
                     Section { MeldungText(tr("Ohne Netz: Die Liste ist vielleicht nicht aktuell."), .fehler) }
+                }
+                if ohneStand {
+                    Section { Text(tr("Ohne Netz ist das Kassenbuch nicht zu sehen. Neue Buchungen kannst du trotzdem erfassen; sie werden gesendet, sobald wieder Netz da ist.")).foregroundStyle(.secondary) }
                 }
                 entwuerfe
                 if let accounts {
@@ -386,9 +391,11 @@ struct KassenbuchView: View {
         guard filter == withoutReceipt else { return }
         guard let result else {
             veraltet = accounts != nil && model.adminStatus == 0 && model.adminError != nil
+            ohneStand = accounts == nil && model.adminStatus == 0 && model.adminError != nil
             return
         }
         veraltet = false
+        ohneStand = false
         accounts = result.0
         bookings = result.1.results
         count = result.1.count
