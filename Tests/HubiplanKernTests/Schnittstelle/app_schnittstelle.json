@@ -723,7 +723,8 @@
      "permissions": [
       "text"
      ],
-     "position": "zahl"
+     "position": "zahl",
+     "version": "zahl"
     }
    ],
    "self_managed": "bool",
