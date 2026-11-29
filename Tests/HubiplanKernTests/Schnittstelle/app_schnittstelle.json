@@ -356,10 +356,42 @@
    "enabled": "bool",
    "planned_exit": "null",
    "possible": "bool",
-   "requests": [],
+   "requests": [
+    {
+     "created_at": "text",
+     "decided_at": "text",
+     "earliest_date": "text",
+     "exit_date": "text",
+     "id": "zahl",
+     "member_id": "zahl",
+     "member_name": "text",
+     "message": "text",
+     "response": "text",
+     "status": "text",
+     "status_label": "text"
+    }
+   ],
    "rule": "text"
   },
-  "change_requests": [],
+  "change_requests": [
+   {
+    "created_at": "text",
+    "data": {
+     "last_name": "text"
+    },
+    "decided_at": "null",
+    "id": "zahl",
+    "member_id": "zahl",
+    "member_name": "text",
+    "message": "text",
+    "previous": {
+     "last_name": "text"
+    },
+    "response": "text",
+    "status": "text",
+    "status_label": "text"
+   }
+  ],
   "club": {
    "address_extra": "text",
    "city": "text",
@@ -396,9 +428,30 @@
   "version": "zahl"
  },
  "/api/portal/<zugang>/bookings/": {
-  "items": [],
+  "items": [
+   {
+    "facility": "null",
+    "horizon_days": "zahl",
+    "id": "zahl",
+    "kind": "text",
+    "title": "text"
+   }
+  ],
   "occurrences": [],
-  "own": []
+  "own": [
+   {
+    "all_day": "bool",
+    "ends_at": "text",
+    "id": "zahl",
+    "item": "zahl",
+    "item_title": "text",
+    "note": "text",
+    "starts_at": "text",
+    "status": "text",
+    "title": "text",
+    "version": "zahl"
+   }
+  ]
  },
  "/api/portal/<zugang>/card/": {
   "display": {
@@ -966,7 +1019,15 @@
   "text": "text"
  },
  "/api/portal/<zugang>/meetings/": {
-  "minutes": [],
+  "minutes": [
+   {
+    "id": "zahl",
+    "kind_name": "text",
+    "starts_at": "text",
+    "title": "text",
+    "unit": "text"
+   }
+  ],
   "upcoming": [
    {
     "address": "text",
@@ -1238,7 +1299,7 @@
      "?liste": [
       {
        "dates": {
-        "90": "text",
+        "<id>": "text",
         "?": "fehlt"
        },
        "options": {
@@ -1247,7 +1308,13 @@
          "zahl"
         ]
        },
-       "question": "zahl"
+       "quantities": {
+        "<id>": "zahl",
+        "?": "fehlt"
+       },
+       "question": "zahl",
+       "text": "fehlt|text",
+       "value": "fehlt|text"
       }
      ]
     },
@@ -1258,6 +1325,7 @@
       "id": "zahl",
       "kind": "text",
       "max_choices": "null|zahl",
+      "max_total": "fehlt|zahl",
       "options": [
        {
         "all_day": "bool",
@@ -1286,26 +1354,55 @@
        },
        "id": "zahl",
        "kind": "text",
-       "options": [
-        {
-         "all_day": "bool",
-         "capacity": "null|zahl",
+       "options": {
+        "?": "fehlt",
+        "?liste": [
+         {
+          "all_day": "bool",
+          "capacity": "null|zahl",
+          "count": "zahl",
+          "ends_at": "null|text",
+          "id": "zahl",
+          "label": "text",
+          "maybe": "fehlt|zahl",
+          "maybe_names": {
+           "?": "fehlt",
+           "?liste": []
+          },
+          "names": [
+           "text"
+          ],
+          "starts_at": "null|text"
+         }
+        ]
+       },
+       "text": "text",
+       "texts": {
+        "?": "fehlt",
+        "?liste": [
+         {
+          "name": "text",
+          "text": "text"
+         }
+        ]
+       },
+       "values": {
+        "?": "fehlt",
+        "abstain": {
          "count": "zahl",
-         "ends_at": "null|text",
-         "id": "zahl",
-         "label": "text",
-         "maybe": "fehlt|zahl",
-         "maybe_names": {
-          "?": "fehlt",
-          "?liste": []
-         },
+         "names": []
+        },
+        "no": {
+         "count": "zahl",
+         "names": []
+        },
+        "yes": {
+         "count": "zahl",
          "names": [
           "text"
-         ],
-         "starts_at": "null|text"
+         ]
         }
-       ],
-       "text": "text"
+       }
       }
      ]
     },
