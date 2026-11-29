@@ -3,13 +3,15 @@ import XCTest
 
 /// Die Typen des Kerns passen zu echten Antworten des Servers.
 ///
-/// HUBIplan zeichnet die Antworten auf, die die Apps im Mitgliederbereich lesen, abgerufen mit
-/// dem Geräteschlüssel für den Demoverein (dort `backend/config/app_antworten.json`, dazu die
+/// HUBIplan zeichnet die Antworten auf, die die Apps im Mitgliederbereich und in der Verwaltung
+/// lesen, abgerufen mit dem Geräteschlüssel und dem Vorstandsschlüssel für den Demoverein (dort `backend/config/app_antworten.json`, dazu die
 /// Form jeder Antwort in `app_schnittstelle.json`). Die Kopien liegen unter
 /// `Tests/HubiplanKernTests/Schnittstelle/`; `scripts/schnittstelle.sh` zieht sie nach.
 /// Gleicher Fall wie `AntwortenTest` in der Android-App. Nur erfundene Daten.
 final class AntwortenTests: XCTestCase {
     private static let p = "/api/portal/<zugang>/"
+    private static let v = "/api/app/v1/admin/"
+    private static let u = "/api/app/v1/admin/u/<einheit>/"
 
     /// Adresse (wie in der Aufzeichnung) und das Lesen mit dem Typ, den `Api` dafür benutzt.
     private let typen: [String: (Data) throws -> Void] = [
@@ -48,6 +50,37 @@ final class AntwortenTests: XCTestCase {
         p + "todos/<id>/": lesen(MemberTodo.self),
         p + "training/": lesen(MemberTraining.self),
         p + "training/manage/<id>/": lesen(TrainingDetail.self),
+        // Verwaltung (Vorstandsschlüssel): Typen, mit denen `Verwaltung` und `Api` lesen
+        v: lesen(AdminOverview.self),
+        u + "billing/invoices/": lesen(InvoicePage.self),
+        u + "billing/invoices/<id>/": lesen(InvoiceItem.self),
+        u + "billing/mandates/": lesen(Listed<MandateItem>.self),
+        u + "billing/partners/": lesen(Listed<PartnerItem>.self),
+        u + "billing/settings/": lesen(BillingInfo.self),
+        u + "birthdays/": lesen(Rows<BirthdayRow>.self),
+        u + "change-requests/": lesen([AdminChangeRequest].self),
+        u + "competitions/": lesen(Listed<AdminCompetition>.self),
+        u + "departments/": lesen([DepartmentItem].self),
+        u + "events/": lesen(AdminEventList.self),
+        u + "events/<id>/": lesen(AdminEvent.self),
+        u + "events/<id>/responses/": lesen(AdminResponses.self),
+        u + "finance/accounts/": lesen(Listed<FinanceAccount>.self),
+        u + "finance/bookings/": lesen(BookingPage.self),
+        u + "finance/bookings/<id>/": lesen(BookingItem.self),
+        u + "finance/categories/": lesen(Listed<FinanceCategory>.self),
+        u + "home-tiles/": lesen(HomeTiles.self),
+        u + "honorary-titles/": lesen([HonoraryTitle].self),
+        u + "jubilees/": lesen(Rows<JubileeRow>.self),
+        u + "member-types/": lesen([MemberTypeItem].self),
+        u + "members/": lesen(MemberPage.self),
+        u + "members/<id>/": lesen(MemberDetail.self),
+        u + "members/<id>/fields/": lesen([FieldEntry].self),
+        u + "members/<id>/honorary-titles/": lesen([AwardItem].self),
+        u + "obligations/": lesen(ObligationList.self),
+        u + "qualifications/": lesen(Listed<QualificationRow>.self),
+        u + "tasks/": lesen(AdminTasks.self),
+        u + "todos/": lesen(AdminTodoList.self),
+        u + "todos/<id>/": lesen(AdminTodo.self),
     ]
 
     /// Aufgezeichnete Adressen, die der Kern nicht einzeln liest (die Android-App schon).
@@ -55,6 +88,10 @@ final class AntwortenTests: XCTestCase {
         "/api/app/v1/me/language/",
         p + "circulars/<id>/",
         p + "photo/",
+        v + "send/",
+        u + "competitions/<id>/",
+        u + "finance/cash-receipts/",
+        u + "members/<id>/qualifications/",
     ]
 
     private static func lesen<T: Decodable>(_ typ: T.Type) -> (Data) throws -> Void {

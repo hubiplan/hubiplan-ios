@@ -1,4 +1,1504 @@
 {
+ "/api/app/v1/admin/": {
+  "departments": [],
+  "passkey": "bool",
+  "signed": "bool",
+  "two_factor": "bool",
+  "units": [
+   {
+    "id": "zahl",
+    "menu_groups": [
+     {
+      "id": "text",
+      "items": [
+       "text"
+      ],
+      "label": "text"
+     }
+    ],
+    "modules": [
+     "text"
+    ],
+    "name": "text",
+    "permissions": [
+     "text"
+    ],
+    "stufen": "bool",
+    "type": "text"
+   }
+  ],
+  "unlocked": "bool",
+  "until": "text"
+ },
+ "/api/app/v1/admin/send/": {
+  "max_body": "zahl",
+  "senders": [
+   {
+    "id": "zahl",
+    "key": "text",
+    "name": "text",
+    "type": "text"
+   }
+  ]
+ },
+ "/api/app/v1/admin/u/<einheit>/billing/invoices/": {
+  "count": "zahl",
+  "next": "null",
+  "previous": "null",
+  "results": [
+   {
+    "club": "null",
+    "club_name": "null",
+    "date": "text",
+    "department": "null",
+    "department_name": "null",
+    "document_kind": "text",
+    "due_date": "text",
+    "dunned_at": "null",
+    "dunning_level": "zahl",
+    "has_cancellation_pdf": "bool",
+    "household": "null",
+    "household_name": "null",
+    "id": "zahl",
+    "issuer_name": "text",
+    "membership": "zahl",
+    "number": "text",
+    "outstanding": "text",
+    "overdue": "bool",
+    "paid": "text",
+    "partner": "null",
+    "payment_category": "null",
+    "prepaid": "text",
+    "project": "null",
+    "project_name": "null",
+    "recipient_email": "text",
+    "recipient_kind": "text",
+    "recipient_name": "text",
+    "run": "null",
+    "run_label": "null",
+    "sent_at": "null",
+    "status": "text",
+    "status_label": "text",
+    "subject": "text",
+    "total": "text",
+    "version": "zahl"
+   }
+  ]
+ },
+ "/api/app/v1/admin/u/<einheit>/billing/invoices/<id>/": {
+  "advance_invoices": [],
+  "cancel_reason": "text",
+  "cancellation_date": "null",
+  "cancellation_number": "text",
+  "cancellation_sent_at": "null",
+  "cancelled_at": "null",
+  "club": "null",
+  "club_name": "null",
+  "copyable": "bool",
+  "credit": "text",
+  "date": "text",
+  "department": "null",
+  "department_name": "null",
+  "document_kind": "text",
+  "due_date": "text",
+  "dunned_at": "null",
+  "dunning_level": "zahl",
+  "dunnings": [],
+  "electronic_data": {},
+  "has_cancellation_hybrid": "bool",
+  "has_cancellation_pdf": "bool",
+  "has_hybrid": "bool",
+  "household": "null",
+  "household_name": "null",
+  "id": "zahl",
+  "issuer_name": "text",
+  "lines": [
+   {
+    "amount": "text",
+    "detail": "text",
+    "electronic_data": {},
+    "id": "zahl",
+    "is_dunning_fee": "bool",
+    "is_fee": "bool",
+    "member_name": "text",
+    "membership": "zahl",
+    "text": "text",
+    "vat_rate": "null"
+   }
+  ],
+  "membership": "zahl",
+  "note": "text",
+  "number": "text",
+  "outstanding": "text",
+  "overdue": "bool",
+  "paid": "text",
+  "partner": "null",
+  "payment_category": "null",
+  "payments": [],
+  "prepaid": "text",
+  "project": "null",
+  "project_name": "null",
+  "recipient_address": "text",
+  "recipient_email": "text",
+  "recipient_kind": "text",
+  "recipient_name": "text",
+  "run": "null",
+  "run_label": "null",
+  "sent_at": "null",
+  "status": "text",
+  "status_label": "text",
+  "subject": "text",
+  "total": "text",
+  "vat": [],
+  "version": "zahl"
+ },
+ "/api/app/v1/admin/u/<einheit>/billing/mandates/": {
+  "count": "zahl",
+  "next": "null",
+  "previous": "null",
+  "results": [
+   {
+    "bic": "text",
+    "club": "null",
+    "created_at": "text",
+    "expired": "bool",
+    "holder": "text",
+    "household": "null",
+    "iban": "null",
+    "iban_masked": "text",
+    "id": "zahl",
+    "last_used_on": "null",
+    "membership": "zahl",
+    "payer_name": "text",
+    "reference": "text",
+    "revoked_on": "null",
+    "scheme": "text",
+    "scheme_label": "text",
+    "signed_on": "text",
+    "source": "text",
+    "source_label": "text",
+    "status": "text",
+    "status_label": "text"
+   }
+  ]
+ },
+ "/api/app/v1/admin/u/<einheit>/billing/partners/": [],
+ "/api/app/v1/admin/u/<einheit>/billing/settings/": {
+  "account": "zahl",
+  "accounts": [
+   {
+    "has_iban": "bool",
+    "id": "zahl",
+    "kind": "text",
+    "name": "text"
+   }
+  ],
+  "can_edit": "bool",
+  "categories": [
+   {
+    "id": "zahl",
+    "name": "text"
+   }
+  ],
+  "category": "zahl",
+  "club_base_amount": "null",
+  "club_rate_active": "null",
+  "club_rate_passive": "null",
+  "clubs": [],
+  "creditor_id": "text",
+  "current_year": "zahl",
+  "department_label": "text",
+  "department_label_plural": "text",
+  "department_terms": {
+   "Akk": "text",
+   "Beim": "text",
+   "Beim_anderen": "text",
+   "Dat": "text",
+   "Deinem": "text",
+   "Deinen": "text",
+   "Deines": "text",
+   "Den_anderen": "text",
+   "Der_andere": "text",
+   "Diese": "text",
+   "Diesem": "text",
+   "Diesen": "text",
+   "Dieses": "text",
+   "Ein": "text",
+   "Ein_anderer": "text",
+   "Einem": "text",
+   "Einem_anderen": "text",
+   "Einen": "text",
+   "Einen_anderen": "text",
+   "Eines": "text",
+   "Eines_anderen": "text",
+   "Gen": "text",
+   "Ihrem": "text",
+   "Ihren": "text",
+   "Ihres": "text",
+   "Im": "text",
+   "Kein": "text",
+   "Nom": "text",
+   "Pl": "text",
+   "Pl_dat": "text",
+   "Sg": "text",
+   "Sg_gen": "text",
+   "Unser": "text",
+   "Vom": "text",
+   "Zum": "text",
+   "adj": "text",
+   "akk": "text",
+   "beim": "text",
+   "beim_anderen": "text",
+   "dat": "text",
+   "deinem": "text",
+   "deinen": "text",
+   "deines": "text",
+   "den_anderen": "text",
+   "der_andere": "text",
+   "diese": "text",
+   "diesem": "text",
+   "diesen": "text",
+   "dieses": "text",
+   "dv_Akk": "text",
+   "dv_Beim": "text",
+   "dv_Beim_anderen": "text",
+   "dv_Dat": "text",
+   "dv_Deinem": "text",
+   "dv_Deinen": "text",
+   "dv_Deines": "text",
+   "dv_Den_anderen": "text",
+   "dv_Der_andere": "text",
+   "dv_Diese": "text",
+   "dv_Diesem": "text",
+   "dv_Diesen": "text",
+   "dv_Dieses": "text",
+   "dv_Ein": "text",
+   "dv_Ein_anderer": "text",
+   "dv_Einem": "text",
+   "dv_Einem_anderen": "text",
+   "dv_Einen": "text",
+   "dv_Einen_anderen": "text",
+   "dv_Eines": "text",
+   "dv_Eines_anderen": "text",
+   "dv_Gen": "text",
+   "dv_Ihrem": "text",
+   "dv_Ihren": "text",
+   "dv_Ihres": "text",
+   "dv_Im": "text",
+   "dv_Kein": "text",
+   "dv_Nom": "text",
+   "dv_Sg": "text",
+   "dv_Sg_gen": "text",
+   "dv_Unser": "text",
+   "dv_Vom": "text",
+   "dv_Zum": "text",
+   "dv_adj": "text",
+   "dv_akk": "text",
+   "dv_beim": "text",
+   "dv_beim_anderen": "text",
+   "dv_dat": "text",
+   "dv_deinem": "text",
+   "dv_deinen": "text",
+   "dv_deines": "text",
+   "dv_den_anderen": "text",
+   "dv_der_andere": "text",
+   "dv_diese": "text",
+   "dv_diesem": "text",
+   "dv_diesen": "text",
+   "dv_dieses": "text",
+   "dv_ein": "text",
+   "dv_ein_anderer": "text",
+   "dv_einem": "text",
+   "dv_einem_anderen": "text",
+   "dv_einen": "text",
+   "dv_einen_anderen": "text",
+   "dv_eines": "text",
+   "dv_eines_anderen": "text",
+   "dv_gen": "text",
+   "dv_gender": "text",
+   "dv_has": "text",
+   "dv_ihrem": "text",
+   "dv_ihren": "text",
+   "dv_ihres": "text",
+   "dv_im": "text",
+   "dv_kein": "text",
+   "dv_nom": "text",
+   "dv_sg": "text",
+   "dv_sg_gen": "text",
+   "dv_unser": "text",
+   "dv_vom": "text",
+   "dv_zum": "text",
+   "e_Akk": "text",
+   "e_Beim": "text",
+   "e_Beim_anderen": "text",
+   "e_Dat": "text",
+   "e_Deinem": "text",
+   "e_Deinen": "text",
+   "e_Deines": "text",
+   "e_Den_anderen": "text",
+   "e_Der_andere": "text",
+   "e_Diese": "text",
+   "e_Diesem": "text",
+   "e_Diesen": "text",
+   "e_Dieses": "text",
+   "e_Ein": "text",
+   "e_Ein_anderer": "text",
+   "e_Einem": "text",
+   "e_Einem_anderen": "text",
+   "e_Einen": "text",
+   "e_Einen_anderen": "text",
+   "e_Eines": "text",
+   "e_Eines_anderen": "text",
+   "e_Gen": "text",
+   "e_Ihrem": "text",
+   "e_Ihren": "text",
+   "e_Ihres": "text",
+   "e_Im": "text",
+   "e_Kein": "text",
+   "e_Nom": "text",
+   "e_Pl": "text",
+   "e_Pl_dat": "text",
+   "e_Sg": "text",
+   "e_Sg_gen": "text",
+   "e_Unser": "text",
+   "e_Vom": "text",
+   "e_Zum": "text",
+   "e_adj": "text",
+   "e_akk": "text",
+   "e_beim": "text",
+   "e_beim_anderen": "text",
+   "e_dat": "text",
+   "e_deinem": "text",
+   "e_deinen": "text",
+   "e_deines": "text",
+   "e_den_anderen": "text",
+   "e_der_andere": "text",
+   "e_diese": "text",
+   "e_diesem": "text",
+   "e_diesen": "text",
+   "e_dieses": "text",
+   "e_ein": "text",
+   "e_ein_anderer": "text",
+   "e_einem": "text",
+   "e_einem_anderen": "text",
+   "e_einen": "text",
+   "e_einen_anderen": "text",
+   "e_eines": "text",
+   "e_eines_anderen": "text",
+   "e_gen": "text",
+   "e_gender": "text",
+   "e_ihrem": "text",
+   "e_ihren": "text",
+   "e_ihres": "text",
+   "e_im": "text",
+   "e_kein": "text",
+   "e_nom": "text",
+   "e_pl": "text",
+   "e_pl_dat": "text",
+   "e_sg": "text",
+   "e_sg_gen": "text",
+   "e_unser": "text",
+   "e_vom": "text",
+   "e_zum": "text",
+   "ein": "text",
+   "ein_anderer": "text",
+   "einem": "text",
+   "einem_anderen": "text",
+   "einen": "text",
+   "einen_anderen": "text",
+   "eines": "text",
+   "eines_anderen": "text",
+   "gen": "text",
+   "gender": "text",
+   "ihrem": "text",
+   "ihren": "text",
+   "ihres": "text",
+   "im": "text",
+   "kein": "text",
+   "nom": "text",
+   "pl": "text",
+   "pl_dat": "text",
+   "sg": "text",
+   "sg_gen": "text",
+   "unser": "text",
+   "vom": "text",
+   "zum": "text"
+  },
+  "due_days": "zahl",
+  "einvoice_contact": "text",
+  "einvoice_email": "text",
+  "einvoice_iban": "text",
+  "einvoice_identifier": "text",
+  "einvoice_members": "bool",
+  "einvoice_phone": "text",
+  "einvoice_seller": {
+   "address_extra": "text",
+   "city": "text",
+   "contact": "text",
+   "country": "text",
+   "email": "text",
+   "endpoint_id": "text",
+   "endpoint_scheme": "text",
+   "identifier": "text",
+   "name": "text",
+   "phone": "text",
+   "postcode": "text",
+   "street": "text",
+   "tax_number": "text",
+   "vat_id": "text"
+  },
+  "footer_text": "text",
+  "intro_text": "text",
+  "keeps_members": "bool",
+  "org_type": "text",
+  "periods": {
+   "<id>": [
+    {
+     "end": "text",
+     "index": "zahl",
+     "label": "text",
+     "start": "text"
+    }
+   ]
+  },
+  "prenotification_days": "zahl",
+  "pro_rata": "bool",
+  "pro_rata_step": "text",
+  "qr_code": "bool",
+  "rhythm": "text",
+  "rhythms": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "sepa_enabled": "bool",
+  "tax_number": "text",
+  "units": [
+   {
+    "id": "zahl",
+    "name": "text"
+   }
+  ],
+  "vat_enabled": "bool",
+  "vat_rate": "text",
+  "years": [
+   {
+    "label": "text",
+    "year": "zahl"
+   }
+  ]
+ },
+ "/api/app/v1/admin/u/<einheit>/birthdays/": {
+  "bis": "text",
+  "results": [
+   {
+    "age": "zahl",
+    "date": "text",
+    "first_name": "text",
+    "last_name": "text",
+    "member_id": "zahl",
+    "units": "text"
+   }
+  ],
+  "von": "text"
+ },
+ "/api/app/v1/admin/u/<einheit>/change-requests/": [
+  {
+   "created_at": "text",
+   "data": {
+    "last_name": "text"
+   },
+   "decided_at": "null",
+   "id": "zahl",
+   "member_id": "zahl",
+   "member_name": "text",
+   "message": "text",
+   "previous": {
+    "last_name": "text"
+   },
+   "response": "text",
+   "status": "text",
+   "status_label": "text"
+  }
+ ],
+ "/api/app/v1/admin/u/<einheit>/competitions/": [
+  {
+   "certificate_template": "null",
+   "date": "text",
+   "description": "text",
+   "details": [],
+   "discipline": "text",
+   "drop_out": "bool",
+   "event": "null",
+   "fixed_order": "bool",
+   "form": "text",
+   "generation": "zahl",
+   "id": "zahl",
+   "location": "text",
+   "lots": "null",
+   "occasion": "text",
+   "organizer": "text",
+   "own": "bool",
+   "series": "null|zahl",
+   "share_ranking": "bool",
+   "starter_count": "zahl",
+   "status": "text",
+   "status_label": "text",
+   "title": "text",
+   "total_shots": "null",
+   "web_slug": "text",
+   "web_slug_auto": "bool",
+   "website": "text",
+   "website_depth": "text"
+  }
+ ],
+ "/api/app/v1/admin/u/<einheit>/competitions/<id>/": {
+  "awards": [],
+  "calendar": {
+   "can_create": "bool",
+   "on": "bool"
+  },
+  "can_manage": "bool",
+  "can_stand_access": "bool",
+  "certificate_template": "null",
+  "date": "text",
+  "description": "text",
+  "details": [],
+  "discipline": "text",
+  "drop_out": "bool",
+  "event": "null",
+  "event_info": "null",
+  "fixed_order": "bool",
+  "form": "text",
+  "from_call": "bool",
+  "generation": "zahl",
+  "grants": [],
+  "id": "zahl",
+  "location": "text",
+  "lots": "null",
+  "occasion": "text",
+  "organizer": "text",
+  "own": "bool",
+  "prizes": [],
+  "programs": [
+   {
+    "competition": "zahl",
+    "custom_target": {},
+    "distance": "null",
+    "has_results": "bool",
+    "id": "zahl",
+    "name": "text",
+    "position": "text",
+    "shots": "zahl",
+    "sort_order": "zahl",
+    "target": "text",
+    "target_info": "null",
+    "version": "zahl"
+   }
+  ],
+  "scorings": [
+   {
+    "competition": "zahl",
+    "counted_shots": "null",
+    "custom_target": {},
+    "decimals": "zahl",
+    "field_size": "null",
+    "has_results": "bool",
+    "higher_better": "bool",
+    "id": "zahl",
+    "kind": "text",
+    "max_per_shot": "null",
+    "method": "text",
+    "name": "text",
+    "prize_places": "zahl",
+    "program": "null|zahl",
+    "series_size": "zahl",
+    "shootoff_counted": "null",
+    "shootoff_shots": "null",
+    "shots": "null|zahl",
+    "sort_order": "zahl",
+    "source": "null|zahl",
+    "target": "text",
+    "target_info": "null",
+    "team_mode": "text",
+    "team_size": "null|zahl",
+    "tie_breaks": [],
+    "unit_label": "text",
+    "version": "zahl"
+   }
+  ],
+  "series": "zahl",
+  "series_name": "text",
+  "share_ranking": "bool",
+  "starter_count": "zahl",
+  "status": "text",
+  "status_label": "text",
+  "title": "text",
+  "total_shots": "null",
+  "units": [
+   {
+    "id": "zahl",
+    "name": "text"
+   }
+  ],
+  "web_slug": "text",
+  "web_slug_auto": "bool",
+  "website": "text",
+  "website_depth": "text"
+ },
+ "/api/app/v1/admin/u/<einheit>/departments/": [
+  {
+   "depth": "zahl",
+   "display_name": "text",
+   "id": "zahl",
+   "is_active": "bool",
+   "is_remote": "bool",
+   "label": "text",
+   "label_en": "text",
+   "label_gender": "text",
+   "label_plural": "text",
+   "label_plural_en": "text",
+   "name": "text",
+   "own_workspace": "bool",
+   "parent_unit": "null|zahl",
+   "path": "text",
+   "roles": [
+    {
+     "contact_email": "text",
+     "department": "zahl",
+     "holders": [
+      {
+       "id": "zahl",
+       "membership": "zahl",
+       "name": "text",
+       "valid_from": "text"
+      }
+     ],
+     "id": "zahl",
+     "name": "text",
+     "on_letterhead": "bool",
+     "on_website": "bool",
+     "permissions": [
+      "text"
+     ],
+     "position": "zahl"
+    }
+   ],
+   "self_managed": "bool",
+   "short_name": "text"
+  }
+ ],
+ "/api/app/v1/admin/u/<einheit>/events/": {
+  "can_manage": "bool",
+  "categories": [
+   {
+    "color": "text",
+    "id": "zahl",
+    "is_active": "bool",
+    "name": "text"
+   }
+  ],
+  "from": "text",
+  "items": [
+   {
+    "address": "text",
+    "all_day": "bool",
+    "can_edit": "bool",
+    "category": {
+     "?": "null",
+     "color": "text",
+     "id": "zahl",
+     "name": "text"
+    },
+    "changed_at": "null|text",
+    "department_id": "null|zahl",
+    "ends_at": "text",
+    "event_id": "zahl",
+    "hide_end_time": "bool",
+    "is_cancelled": "bool",
+    "is_moved": "bool",
+    "is_series": "bool",
+    "key": "text",
+    "level": "text",
+    "location": "text",
+    "note": "text",
+    "original_start": "text",
+    "own": "bool",
+    "owner": "text",
+    "rsvp_deadline": "null|text",
+    "rsvp_enabled": "bool",
+    "source": "null|text",
+    "starts_at": "text",
+    "title": "text",
+    "video": "null",
+    "visibility": "text"
+   }
+  ],
+  "rsvp_allowed": "bool",
+  "to": "text",
+  "units": [
+   {
+    "depth": "zahl",
+    "id": "zahl",
+    "name": "text",
+    "path": "text"
+   }
+  ]
+ },
+ "/api/app/v1/admin/u/<einheit>/events/<id>/": {
+  "address": "text",
+  "all_day": "bool",
+  "attachments": [
+   {
+    "available": "bool",
+    "content_type": "text",
+    "document": "null|zahl",
+    "file_name": "text",
+    "id": "zahl",
+    "kind": "text",
+    "name": "text",
+    "on_website": "bool",
+    "size": "zahl",
+    "url": "text"
+   }
+  ],
+  "bookings": [
+   {
+    "id": "zahl",
+    "item": "text",
+    "status_label": "text"
+   }
+  ],
+  "can_circular": "bool",
+  "can_create_helper_plan": "bool",
+  "can_edit": "bool",
+  "can_hide": "bool",
+  "can_link_project": "bool",
+  "cancel_note": "text",
+  "category": {
+   "color": "text",
+   "id": "zahl",
+   "name": "text"
+  },
+  "changed_at": "null|text",
+  "circulars": [
+   {
+    "id": "zahl",
+    "sent_at": "null",
+    "status": "text",
+    "status_label": "text",
+    "subject": "text"
+   }
+  ],
+  "created_at": "text",
+  "created_by": "text",
+  "department_id": "null",
+  "description": "text",
+  "directions": "text",
+  "ends_at": "text",
+  "exceptions": [],
+  "from_mail": "bool",
+  "helper_plans": [
+   {
+    "id": "zahl",
+    "status_label": "text",
+    "title": "text"
+   }
+  ],
+  "hide_end_time": "bool",
+  "id": "zahl",
+  "is_cancelled": "bool",
+  "latitude": "null|zahl",
+  "level": "text",
+  "location": "text",
+  "longitude": "null|zahl",
+  "map_links": {
+   "google": "text",
+   "osm": "text"
+  },
+  "meeting": {
+   "?": "null",
+   "id": "zahl",
+   "status_label": "text"
+  },
+  "owner": "text",
+  "programme": "text",
+  "project": {
+   "?": "null",
+   "id": "zahl",
+   "name": "text"
+  },
+  "registration": {
+   "can_setup": "bool",
+   "enabled": "bool"
+  },
+  "remind_days": "zahl",
+  "reminded_at": "null",
+  "repeat": "text",
+  "repeat_interval": "zahl",
+  "repeat_label": "text",
+  "repeat_until": "null",
+  "rsvp": {
+   "can_enter": "bool",
+   "can_view_list": "bool",
+   "capacity": "null|zahl",
+   "deadline": "null|text",
+   "enabled": "bool",
+   "free": "fehlt|zahl",
+   "guests_allowed": "bool",
+   "max_guests": "zahl",
+   "maybe_allowed": "bool",
+   "note_allowed": "bool",
+   "note_question": "text",
+   "summary": {
+    "guests": "zahl",
+    "maybe": "zahl",
+    "no": "zahl",
+    "persons": "zahl",
+    "yes": "zahl"
+   }
+  },
+  "share_defaults": {
+   "down": "bool",
+   "up": "bool"
+  },
+  "share_down": "bool|null",
+  "share_up": "bool|null",
+  "source": "null",
+  "starts_at": "text",
+  "title": "text",
+  "version": "zahl",
+  "video": "null",
+  "video_available": "bool",
+  "video_url": "text",
+  "visibility": "text",
+  "visibility_label": "text",
+  "web_page": {
+   "?": "fehlt",
+   "id": "zahl",
+   "is_published": "bool",
+   "title": "text"
+  }
+ },
+ "/api/app/v1/admin/u/<einheit>/events/<id>/responses/": {
+  "capacity": "null|zahl",
+  "event_id": "zahl",
+  "items": [
+   {
+    "club_number": "text",
+    "departments": "text",
+    "guests": "zahl",
+    "membership_id": "zahl",
+    "name": "text",
+    "note": "text",
+    "source": "text",
+    "status": "text",
+    "updated_at": "text"
+   }
+  ],
+  "open": [
+   {
+    "departments": "text",
+    "membership_id": "zahl",
+    "name": "text"
+   }
+  ],
+  "scope": "text",
+  "summary": {
+   "guests": "zahl",
+   "maybe": "zahl",
+   "no": "zahl",
+   "open": "zahl",
+   "persons": "zahl",
+   "yes": "zahl"
+  }
+ },
+ "/api/app/v1/admin/u/<einheit>/finance/accounts/": [
+  {
+   "balance": "text",
+   "bank_name": "text",
+   "bic": "text",
+   "booking_count": "zahl",
+   "datev_account": "text",
+   "iban": "text",
+   "id": "zahl",
+   "is_active": "bool",
+   "kind": "text",
+   "kind_label": "text",
+   "name": "text",
+   "opening_balance": "text",
+   "opening_date": "text",
+   "planned_balance": "null",
+   "position": "zahl"
+  }
+ ],
+ "/api/app/v1/admin/u/<einheit>/finance/bookings/": {
+  "count": "zahl",
+  "next": "text",
+  "previous": "null",
+  "results": [
+   {
+    "account": "zahl",
+    "account_name": "text",
+    "allowance": "text",
+    "amount": "text",
+    "artist_fee": "bool",
+    "cancel_reason": "text",
+    "cancelled_by": "null",
+    "cancels": "null",
+    "category": "null|zahl",
+    "category_name": "null|text",
+    "counterparty": "text",
+    "created_at": "text",
+    "date": "text",
+    "deletable": "bool",
+    "department": "null|zahl",
+    "department_name": "null|text",
+    "display_number": "text",
+    "earmark": "null",
+    "earmark_name": "null",
+    "fixed": "bool",
+    "id": "zahl",
+    "input_tax_share": "zahl",
+    "invoice": "null",
+    "kind": "text",
+    "kind_label": "text",
+    "member_name": "null|text",
+    "membership": "null|zahl",
+    "number": "zahl",
+    "partner": "null",
+    "partner_name": "null",
+    "project": "null|zahl",
+    "project_name": "null|text",
+    "receipts": [
+     {
+      "content_type": "text",
+      "created_at": "text",
+      "einvoice": {},
+      "hidden_at": "null",
+      "hidden_reason": "text",
+      "id": "zahl",
+      "name": "text",
+      "size": "zahl"
+     }
+    ],
+    "reference": "text",
+    "split": "null",
+    "tax_area": "text",
+    "text": "text",
+    "to_account": "null|zahl",
+    "to_account_name": "null|text",
+    "vat_rate": "text",
+    "version": "zahl",
+    "year": "zahl"
+   }
+  ]
+ },
+ "/api/app/v1/admin/u/<einheit>/finance/bookings/<id>/": {
+  "account": "zahl",
+  "account_name": "text",
+  "allowance": "text",
+  "amount": "text",
+  "artist_fee": "bool",
+  "cancel_reason": "text",
+  "cancelled_by": "null",
+  "cancels": "null",
+  "category": "zahl",
+  "category_name": "text",
+  "counterparty": "text",
+  "created_at": "text",
+  "date": "text",
+  "deletable": "bool",
+  "department": "null",
+  "department_name": "null",
+  "display_number": "text",
+  "earmark": "null",
+  "earmark_name": "null",
+  "fixed": "bool",
+  "id": "zahl",
+  "input_tax_share": "zahl",
+  "invoice": "null",
+  "kind": "text",
+  "kind_label": "text",
+  "member_name": "null|text",
+  "membership": "null|zahl",
+  "number": "zahl",
+  "partner": "null",
+  "partner_name": "null",
+  "project": "null",
+  "project_name": "null",
+  "receipts": [
+   {
+    "content_type": "text",
+    "created_at": "text",
+    "einvoice": {},
+    "hidden_at": "null",
+    "hidden_reason": "text",
+    "id": "zahl",
+    "name": "text",
+    "size": "zahl"
+   }
+  ],
+  "reference": "text",
+  "split": "null",
+  "tax_area": "text",
+  "text": "text",
+  "to_account": "null",
+  "to_account_name": "null",
+  "vat_rate": "text",
+  "version": "zahl",
+  "year": "zahl"
+ },
+ "/api/app/v1/admin/u/<einheit>/finance/cash-receipts/": {
+  "count": "zahl",
+  "next": "null",
+  "previous": "null",
+  "results": []
+ },
+ "/api/app/v1/admin/u/<einheit>/finance/categories/": [
+  {
+   "artist_fees": "bool",
+   "booking_count": "zahl",
+   "datev_account": "text",
+   "donations": "bool",
+   "id": "zahl",
+   "is_active": "bool",
+   "kind": "text",
+   "kind_label": "text",
+   "name": "text",
+   "tax_area": "text",
+   "tax_area_label": "text",
+   "vat_rate": "text"
+  }
+ ],
+ "/api/app/v1/admin/u/<einheit>/home-tiles/": {
+  "scope": "text",
+  "tiles": [
+   {
+    "content": {
+     "figures": [
+      {
+       "label": "text",
+       "tone": "null",
+       "value": "text"
+      }
+     ],
+     "link": "text",
+     "link_label": "text",
+     "reason": "text",
+     "rows": [
+      {
+       "detail": "text",
+       "link": "text",
+       "title": "text",
+       "tone": "null|text"
+      }
+     ],
+     "text": "text"
+    },
+    "default_on": "bool",
+    "description": "text",
+    "key": "text",
+    "shown": "bool",
+    "state": "text",
+    "title": "text",
+    "urgent": "bool"
+   }
+  ]
+ },
+ "/api/app/v1/admin/u/<einheit>/honorary-titles/": [],
+ "/api/app/v1/admin/u/<einheit>/jubilees/": {
+  "bis": "text",
+  "results": [],
+  "von": "text"
+ },
+ "/api/app/v1/admin/u/<einheit>/member-types/": [
+  {
+   "active": "bool",
+   "counts_for_duration": "bool",
+   "id": "zahl",
+   "in_use": "bool",
+   "is_archived": "bool",
+   "name": "text",
+   "reported": "bool",
+   "sort_order": "zahl"
+  }
+ ],
+ "/api/app/v1/admin/u/<einheit>/members/": {
+  "count": "zahl",
+  "next": "text",
+  "previous": "null",
+  "results": [
+   {
+    "birth_date": "text",
+    "birth_year_only": "bool",
+    "city": "text",
+    "club_number": "text",
+    "departments": [
+     "text"
+    ],
+    "email": "text",
+    "entry_date": "text",
+    "exit_date": "null",
+    "first_name": "text",
+    "gender": "text",
+    "honorary_titles": [],
+    "households": [],
+    "id": "zahl",
+    "kind": "text",
+    "last_name": "text",
+    "member_number": "null",
+    "member_type": "text",
+    "name_suffix": "text",
+    "phone": "text",
+    "photo_url": "null",
+    "postal_code": "text",
+    "status": "text",
+    "street": "text",
+    "title": "text"
+   }
+  ]
+ },
+ "/api/app/v1/admin/u/<einheit>/members/<id>/": {
+  "billing_address": "null",
+  "birth_date": "text",
+  "birth_year_only": "bool",
+  "board_roles": [],
+  "club_number": "text",
+  "contact": {
+   "city": "text",
+   "country": "text",
+   "email": "text",
+   "phone": "text",
+   "postal_code": "text",
+   "street": "text"
+  },
+  "contact_for": [],
+  "contact_persons": [],
+  "contact_shared": "bool",
+  "current_type": {
+   "active": "bool",
+   "id": "zahl",
+   "member_type": "zahl",
+   "member_type_name": "text",
+   "reported": "bool",
+   "valid_from": "text",
+   "valid_until": "null"
+  },
+  "department_roles": [
+   {
+    "department_name": "text",
+    "ended": [],
+    "id": "zahl",
+    "role": "zahl",
+    "role_name": "text",
+    "valid_from": "text",
+    "valid_until": "null"
+   }
+  ],
+  "departments": [
+   {
+    "department": "zahl",
+    "department_name": "text",
+    "id": "zahl",
+    "valid_from": "text",
+    "valid_until": "null",
+    "version": "zahl"
+   }
+  ],
+  "duration": {
+   "club": {
+    "days": "zahl",
+    "next": {
+     "date": "text",
+     "years": "zahl"
+    },
+    "precision": "text",
+    "years": "zahl"
+   },
+   "federation": "null"
+  },
+  "exit_reasons": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "federation": "null",
+  "first_name": "text",
+  "gender": "text",
+  "greetings_opt_out_at": "null",
+  "honorary_titles": {
+   "federation": [],
+   "own": []
+  },
+  "households": [],
+  "id": "zahl",
+  "info_opt_out_at": "null",
+  "kind": "text",
+  "last_name": "text",
+  "managed_by": "null",
+  "organization": "null",
+  "other_memberships": "null",
+  "pays_fee_self": "bool",
+  "periods": [
+   {
+    "entry_date": "text",
+    "exit_date": "null",
+    "exit_reason": "text",
+    "exit_reason_label": "text",
+    "id": "zahl",
+    "note": "text",
+    "version": "zahl"
+   }
+  ],
+  "person_id": "zahl",
+  "photo": {
+   "approved": {
+    "?": "null",
+    "source": "text",
+    "source_label": "text",
+    "thumbnail_url": "text",
+    "uploaded_at": "text",
+    "url": "text"
+   },
+   "pending": "null"
+  },
+  "photo_consent_at": "null|text",
+  "photo_consent_source": "text",
+  "purge_due": "null",
+  "purged": "bool",
+  "status": "text",
+  "summary": {
+   "account": {
+    "app": "bool",
+    "has_access": "bool",
+    "last_login": "null|text",
+    "mfa": "bool"
+   },
+   "invoices": {
+    "open": "zahl",
+    "open_amount": "text",
+    "overdue": "zahl"
+   }
+  },
+  "title": "text",
+  "type_history": [
+   {
+    "active": "bool",
+    "id": "zahl",
+    "member_type": "zahl",
+    "member_type_name": "text",
+    "reported": "bool",
+    "valid_from": "text",
+    "valid_until": "null"
+   }
+  ],
+  "version": "zahl"
+ },
+ "/api/app/v1/admin/u/<einheit>/members/<id>/fields/": [
+  {
+   "definition": {
+    "choices": [
+     "text"
+    ],
+    "federation_wide": "bool",
+    "field_type": "text",
+    "help_text": "text",
+    "id": "zahl",
+    "in_use": "bool",
+    "inherited": "bool",
+    "is_archived": "bool",
+    "key": "text",
+    "label": "text",
+    "owner_name": "text",
+    "repeatable": "bool",
+    "sort_order": "zahl",
+    "subfields": [
+     {
+      "choices": [],
+      "key": "text",
+      "label": "text",
+      "type": "text"
+     }
+    ],
+    "version": "zahl"
+   },
+   "value": {
+    "?": "null",
+    "?liste": []
+   }
+  }
+ ],
+ "/api/app/v1/admin/u/<einheit>/members/<id>/honorary-titles/": [],
+ "/api/app/v1/admin/u/<einheit>/members/<id>/qualifications/": [],
+ "/api/app/v1/admin/u/<einheit>/obligations/": {
+  "can_edit": "bool",
+  "items": [],
+  "registered": "bool",
+  "roles": [
+   {
+    "id": "zahl",
+    "name": "text"
+   }
+  ],
+  "suggestions": [
+   {
+    "due_date": "null|text",
+    "interval_months": "null|zahl",
+    "key": "text",
+    "note": "text",
+    "registered_only": "bool",
+    "remind_days": "zahl",
+    "title": "text",
+    "trigger": "text"
+   }
+  ]
+ },
+ "/api/app/v1/admin/u/<einheit>/qualifications/": [],
+ "/api/app/v1/admin/u/<einheit>/tasks/": {
+  "items": [
+   {
+    "can_edit": "bool|fehlt",
+    "created_at": "text",
+    "detail": "text",
+    "due_label": "fehlt|text",
+    "highlight": "bool|fehlt",
+    "kind": "text",
+    "kind_label": "text",
+    "link": "text",
+    "membership": "fehlt|zahl",
+    "overdue": "bool|fehlt",
+    "ref": "zahl",
+    "title": "text",
+    "version": "fehlt|zahl"
+   }
+  ]
+ },
+ "/api/app/v1/admin/u/<einheit>/todos/": {
+  "items": [
+   {
+    "can_complete": "bool",
+    "can_delete": "bool",
+    "can_edit": "bool",
+    "can_share": "bool",
+    "can_take_over": "bool",
+    "central_readonly": "bool",
+    "created_at": "text",
+    "created_by": "zahl",
+    "deleted_at": "null",
+    "department": "null",
+    "description": "text",
+    "distributed": "bool",
+    "done_at": "null|text",
+    "done_by": "null|zahl",
+    "due_date": "text",
+    "due_label": "text",
+    "due_time": "null|text",
+    "event": {
+     "?": "null",
+     "available": "bool",
+     "cancelled": "bool",
+     "id": "zahl",
+     "starts_at": "text",
+     "title": "text"
+    },
+    "highlight": "bool",
+    "id": "zahl",
+    "local_note": "text",
+    "music_url": "text",
+    "organization": "zahl",
+    "overdue": "bool",
+    "owner": "zahl",
+    "owners": [
+     {
+      "id": "zahl",
+      "name": "text"
+     }
+    ],
+    "per_unit": "bool",
+    "remote_mode": "text",
+    "series": "null",
+    "shared": "bool",
+    "shares": [
+     {
+      "level": "text",
+      "responsible": "bool",
+      "role": "zahl",
+      "target_department": "null",
+      "target_org": "zahl",
+      "user": "null"
+     }
+    ],
+    "status": "text",
+    "timezone": "text",
+    "title": "text",
+    "updated_at": "text",
+    "version": "zahl"
+   }
+  ],
+  "source_unavailable": "bool"
+ },
+ "/api/app/v1/admin/u/<einheit>/todos/<id>/": {
+  "can_complete": "bool",
+  "can_delete": "bool",
+  "can_edit": "bool",
+  "can_share": "bool",
+  "can_take_over": "bool",
+  "central_readonly": "bool",
+  "created_at": "text",
+  "created_by": "zahl",
+  "deleted_at": "null",
+  "department": "null",
+  "description": "text",
+  "distributed": "bool",
+  "done_at": "null|text",
+  "done_by": "null|zahl",
+  "due_date": "text",
+  "due_label": "text",
+  "due_time": "null|text",
+  "event": {
+   "?": "null",
+   "available": "bool",
+   "cancelled": "bool",
+   "id": "zahl",
+   "starts_at": "text",
+   "title": "text"
+  },
+  "highlight": "bool",
+  "id": "zahl",
+  "local_note": "text",
+  "music_url": "text",
+  "organization": "zahl",
+  "overdue": "bool",
+  "owner": "zahl",
+  "owners": [
+   {
+    "id": "zahl",
+    "name": "text"
+   }
+  ],
+  "per_unit": "bool",
+  "remote_mode": "text",
+  "series": "null",
+  "shared": "bool",
+  "shares": [
+   {
+    "level": "text",
+    "responsible": "bool",
+    "role": "zahl",
+    "target_department": "null",
+    "target_org": "zahl",
+    "user": "null"
+   }
+  ],
+  "status": "text",
+  "timezone": "text",
+  "title": "text",
+  "updated_at": "text",
+  "version": "zahl"
+ },
  "/api/app/v1/instance/": {
   "api_version": "zahl",
   "features": [
