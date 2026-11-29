@@ -113,6 +113,17 @@ final class VerwaltungQuittungEntwurfTests: XCTestCase {
         XCTAssertEqual(box.count, 1)
         XCTAssertEqual(box.unreadable, 0)
         XCTAssertNil(try XCTUnwrap(files.read("auswahl-4.dat")).range(of: Data("Barkasse".utf8)))
+        // Konten und Kategorien für die Buchung ohne Netz: eigene Datei, zählt ebenfalls nicht
+        XCTAssertNil(box.bookingChoices(unit: 4))
+        let gemerkt = try auswahl()
+        box.saveBookingChoices(accounts: gemerkt.accounts, categories: gemerkt.categories, unit: 4)
+        XCTAssertEqual(box.bookingChoices(unit: 4)?.accounts, gemerkt.accounts)
+        XCTAssertEqual(box.bookingChoices(unit: 4)?.categories, gemerkt.categories)
+        XCTAssertNil(box.bookingChoices(unit: 9))
+        XCTAssertEqual(box.choices(unit: 4), try auswahl())
+        XCTAssertEqual(box.count, 1)
+        XCTAssertEqual(box.unreadable, 0)
+        XCTAssertNil(try XCTUnwrap(files.read("konten-4.dat")).range(of: Data("Barkasse".utf8)))
         box.clear()
         XCTAssertEqual(files.names(), [])
     }

@@ -375,7 +375,13 @@ struct KassenbuchView: View {
             page = stand.page
         }
         let result = await model.verwaltung(unit) { client -> ([FinanceAccount], BookingPage) in
-            (try await client.accounts(), try await client.bookings(page: 1, withoutReceipt: filter))
+            let accounts = try await client.accounts()
+            let page = try await client.bookings(page: 1, withoutReceipt: filter)
+            // Für die Buchung ohne Netz: Konten und Kategorien verschlüsselt beim Konto merken
+            if !Demo.active, let categories = try? await client.categories() {
+                self.model.draftBox?.saveBookingChoices(accounts: accounts, categories: categories, unit: self.unit.id)
+            }
+            return (accounts, page)
         }
         guard filter == withoutReceipt else { return }
         guard let result else {
@@ -536,6 +542,8 @@ private struct NeueBuchungBlatt: View {
     @State private var categories: [FinanceCategory] = []
     @State private var error: String?
     @State private var saving = false
+    /// Ohne Verbindung: Konten und Kategorien vom letzten Mal, die Buchung bleibt als Entwurf liegen
+    @State private var offline = false
 
     private var fitting: [FinanceCategory] { FinanceCategory.matching(categories, kind: draft.kind) }
 
@@ -566,7 +574,9 @@ private struct NeueBuchungBlatt: View {
                         error = message
                     }
                 } footer: {
-                    Text(tr("Wird sofort gebucht, nur mit Belegfoto. Ändern und Storno im Browser."))
+                    Text(offline
+                        ? tr("Ohne Netz: Die Buchung wird als Entwurf gespeichert und später gesendet.")
+                        : tr("Wird sofort gebucht, nur mit Belegfoto. Ändern und Storno im Browser."))
                 }
                 Section {
                     Picker(tr("Art"), selection: $draft.kind) {
@@ -615,11 +625,21 @@ private struct NeueBuchungBlatt: View {
             (try await client.accounts(), try await client.categories())
         }
         guard let result else {
-            error = model.adminError
+            // Ohne Netz: mit der zuletzt geladenen Auswahl erfassen
+            if model.adminStatus == 0, model.adminError != nil, let saved = model.draftBox?.bookingChoices(unit: unit.id), !saved.accounts.isEmpty {
+                accounts = saved.accounts
+                categories = saved.categories
+                offline = true
+                if draft.account == nil { draft.account = FinanceAccount.preferred(saved.accounts)?.id }
+            } else {
+                error = model.adminError
+            }
             return
         }
+        offline = false
         accounts = result.0
         categories = result.1
+        model.draftBox?.saveBookingChoices(accounts: result.0, categories: result.1, unit: unit.id)
         if draft.account == nil { draft.account = FinanceAccount.preferred(result.0)?.id }
         // Vorführmodus: ausgefülltes Blatt für das Bildschirmfoto
         if Demo.active, jpeg == nil {
