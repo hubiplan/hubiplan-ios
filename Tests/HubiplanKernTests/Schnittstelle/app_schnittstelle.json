@@ -418,7 +418,7 @@
    "last_name": "text",
    "logo_url": "null",
    "member_type": "text",
-   "photo_url": "null",
+   "photo_url": "null|text",
    "status": "text",
    "status_label": "text",
    "theme": {
@@ -652,10 +652,12 @@
     "advance": "null",
     "advance_number": "text",
     "amount_due": "text",
-    "approved_amount": "null",
+    "approved_amount": "text",
     "approved_once": "bool",
+    "booking": "zahl",
+    "booking_number": "text",
     "created_at": "text",
-    "decided_at": "null",
+    "decided_at": "text",
     "department": "null",
     "department_name": "text",
     "file_count": "zahl",
@@ -677,12 +679,8 @@
     "name": "text",
     "note": "text",
     "number": "text",
-    "paid_at": "null",
-    "payee": {
-     "bic": "text",
-     "holder": "text",
-     "iban": "text"
-    },
+    "paid_at": "text",
+    "payee": "null",
     "payout": "text",
     "project": "null",
     "project_name": "text",
@@ -737,13 +735,15 @@
   "advance": "null",
   "advance_number": "text",
   "amount_due": "text",
-  "approved_amount": "null",
+  "approved_amount": "text",
   "approved_once": "bool",
+  "booking": "zahl",
+  "booking_number": "text",
   "can_edit": "bool",
   "can_waive": "bool",
   "can_withdraw": "bool",
   "created_at": "text",
-  "decided_at": "null",
+  "decided_at": "text",
   "department": "null",
   "department_name": "text",
   "events": [
@@ -784,12 +784,8 @@
   "name": "text",
   "note": "text",
   "number": "text",
-  "paid_at": "null",
-  "payee": {
-   "bic": "text",
-   "holder": "text",
-   "iban": "text"
-  },
+  "paid_at": "text",
+  "payee": "null",
   "payout": "text",
   "problems": {},
   "project": "null",
@@ -831,7 +827,7 @@
       "description": "text",
       "id": "zahl",
       "location": "text",
-      "min_age": "null",
+      "min_age": "zahl",
       "name": "text",
       "qualification": "text",
       "shifts": [
@@ -854,7 +850,7 @@
     ],
     "event_title": "text",
     "id": "zahl",
-    "max_shifts": "null",
+    "max_shifts": "zahl",
     "note": "text",
     "signup": "text",
     "title": "text",
@@ -1021,7 +1017,26 @@
     "deadline": "text",
     "from": "text",
     "id": "zahl",
-    "order": "null",
+    "order": {
+     "?": "null",
+     "handed_out": "bool",
+     "handed_out_at": "null",
+     "id": "zahl",
+     "invoice": "null",
+     "lines": [
+      {
+       "amount": "text",
+       "article": "zahl",
+       "name": "text",
+       "price": "text",
+       "quantity": "zahl",
+       "variant": "text"
+      }
+     ],
+     "note": "text",
+     "total": "text",
+     "updated_at": "text"
+    },
     "ordered": "bool",
     "state": "text",
     "title": "text"
@@ -1048,24 +1063,43 @@
   "deadline": "text",
   "from": "text",
   "id": "zahl",
-  "order": "null",
+  "order": {
+   "?": "null",
+   "handed_out": "bool",
+   "handed_out_at": "null",
+   "id": "zahl",
+   "invoice": "null",
+   "lines": [
+    {
+     "amount": "text",
+     "article": "zahl",
+     "name": "text",
+     "price": "text",
+     "quantity": "zahl",
+     "variant": "text"
+    }
+   ],
+   "note": "text",
+   "total": "text",
+   "updated_at": "text"
+  },
   "ordered": "bool",
   "state": "text",
   "text": "text",
   "title": "text"
  },
  "/api/portal/<zugang>/photo/": {
-  "approved": "null",
-  "consent_at": "null|text",
-  "consent_source": "text",
-  "needs_approval": "bool",
-  "organization": "text",
-  "pending": {
+  "approved": {
    "?": "null",
    "thumbnail_url": "text",
    "uploaded_at": "text",
    "url": "text"
-  }
+  },
+  "consent_at": "null|text",
+  "consent_source": "text",
+  "needs_approval": "bool",
+  "organization": "text",
+  "pending": "null"
  },
  "/api/portal/<zugang>/pinboard/": {
   "max_photos": "zahl",
@@ -1076,12 +1110,19 @@
     "can_edit": "bool",
     "created_at": "text",
     "department": "null",
-    "edited_at": "null",
+    "edited_at": "null|text",
     "expired": "bool",
     "from": "text",
     "id": "zahl",
     "new": "bool",
-    "photos": [],
+    "photos": [
+     {
+      "height": "zahl",
+      "id": "zahl",
+      "url": "text",
+      "width": "zahl"
+     }
+    ],
     "pinned": "bool",
     "push": "bool",
     "pushed": "bool",
@@ -1185,32 +1226,89 @@
     "can_change": "bool",
     "closes_at": "text",
     "description": "text",
-    "event": "null",
+    "event": {
+     "id": "zahl",
+     "starts_at": "text",
+     "title": "text"
+    },
     "follow_event": "null",
     "id": "zahl",
-    "mine": "null",
+    "mine": {
+     "?": "null",
+     "?liste": [
+      {
+       "dates": {
+        "90": "text",
+        "?": "fehlt"
+       },
+       "options": {
+        "?": "fehlt",
+        "?liste": [
+         "zahl"
+        ]
+       },
+       "question": "zahl"
+      }
+     ]
+    },
     "names": "text",
     "questions": [
      {
       "allow_maybe": "bool",
       "id": "zahl",
       "kind": "text",
-      "max_choices": "null",
+      "max_choices": "null|zahl",
       "options": [
        {
         "all_day": "bool",
-        "capacity": "null",
-        "ends_at": "null",
+        "capacity": "null|zahl",
+        "ends_at": "null|text",
         "id": "zahl",
         "label": "text",
-        "starts_at": "null"
+        "starts_at": "null|text"
        }
       ],
       "required": "bool",
       "text": "text"
      }
     ],
-    "results": "null",
+    "results": {
+     "hidden": "bool",
+     "participants": "zahl",
+     "questions": [
+      {
+       "answered": "zahl",
+       "best": {
+        "?": "fehlt",
+        "?liste": [
+         "zahl"
+        ]
+       },
+       "id": "zahl",
+       "kind": "text",
+       "options": [
+        {
+         "all_day": "bool",
+         "capacity": "null|zahl",
+         "count": "zahl",
+         "ends_at": "null|text",
+         "id": "zahl",
+         "label": "text",
+         "maybe": "fehlt|zahl",
+         "maybe_names": {
+          "?": "fehlt",
+          "?liste": []
+         },
+         "names": [
+          "text"
+         ],
+         "starts_at": "null|text"
+        }
+       ],
+       "text": "text"
+      }
+     ]
+    },
     "results_mode": "text",
     "status": "text",
     "title": "text",
@@ -1221,15 +1319,28 @@
  "/api/portal/<zugang>/todos/": {
   "items": [
    {
-    "attachments": [],
+    "attachments": [
+     {
+      "available": "bool",
+      "central": "bool",
+      "content_type": "text",
+      "deleted_at": "null",
+      "document": "null",
+      "id": "zahl",
+      "kind": "text",
+      "name": "text",
+      "size": "zahl",
+      "uploaded_at": "text"
+     }
+    ],
     "can_claim": "bool",
     "can_complete": "bool",
     "claimed": "bool",
     "claimed_by_me": "bool",
     "description": "text",
-    "due_date": "null",
+    "due_date": "text",
     "due_label": "text",
-    "due_time": "null",
+    "due_time": "text",
     "highlight": "bool",
     "id": "zahl",
     "overdue": "bool",
@@ -1241,15 +1352,28 @@
   ]
  },
  "/api/portal/<zugang>/todos/<id>/": {
-  "attachments": [],
+  "attachments": [
+   {
+    "available": "bool",
+    "central": "bool",
+    "content_type": "text",
+    "deleted_at": "null",
+    "document": "null",
+    "id": "zahl",
+    "kind": "text",
+    "name": "text",
+    "size": "zahl",
+    "uploaded_at": "text"
+   }
+  ],
   "can_claim": "bool",
   "can_complete": "bool",
   "claimed": "bool",
   "claimed_by_me": "bool",
   "description": "text",
-  "due_date": "null",
+  "due_date": "text",
   "due_label": "text",
-  "due_time": "null",
+  "due_time": "text",
   "highlight": "bool",
   "id": "zahl",
   "overdue": "bool",
