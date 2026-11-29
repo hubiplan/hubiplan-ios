@@ -116,7 +116,8 @@ final class VerwaltungAkteTests: XCTestCase {
             FakeTransport.json(200, felder),
             change("cs-3"),
             FakeTransport.json(404, "{}"),
-            FakeTransport.json(200, #"[{"id":1,"holder":"Erika Musterfrau","iban":"DE02120300000000202051","status":"active"}]"#),
+            // seitenweise, wie der Server die Mandate liefert
+            FakeTransport.json(200, #"{"count":1,"next":null,"previous":null,"results":[{"id":1,"holder":"Erika Musterfrau","iban":"DE02120300000000202051","status":"active"}]}"#),
             FakeTransport.json(200, #"{"title":"Bankverbindung ändern","consequences":["Das bisherige Mandat endet."]}"#),
             change("cs-4"),
             FakeTransport.json(500, "{}"),

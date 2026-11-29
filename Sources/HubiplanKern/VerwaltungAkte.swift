@@ -302,9 +302,11 @@ extension AdminClient {
 
     /// SEPA-Mandate des Mitglieds; `full`: mit ganzer IBAN (in der App erst nach der
     /// Gerätesperre). Ist SEPA in der Einheit ausgeschaltet (404), ist die Liste leer.
+    /// Der Server liefert die Mandate seitenweise (`results`).
     public func mandates(member id: Int, full: Bool = false) async throws -> [MandateItem] {
         do {
-            return try await api.expect("GET", base + "billing/mandates/?mitglied=\(id)" + (full ? "&voll=1" : ""))
+            let list: Listed<MandateItem> = try await api.expect("GET", base + "billing/mandates/?mitglied=\(id)" + (full ? "&voll=1" : ""))
+            return list.rows
         } catch let error as ApiError where error.status == 404 {
             return []
         }
