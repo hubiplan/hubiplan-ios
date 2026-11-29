@@ -41,6 +41,26 @@
    }
   ]
  },
+ "/api/app/v1/admin/u/<einheit>/admission/": {
+  "counts": {
+   "open": "zahl",
+   "query": "zahl",
+   "unsigned": "zahl"
+  },
+  "enabled": "bool",
+  "may_approve": "bool",
+  "results": [],
+  "rule": {
+   "auto_admit": "bool",
+   "min_count": "zahl",
+   "mode": "text",
+   "multi_role": "bool",
+   "pool": [],
+   "roles": [],
+   "unit": "bool"
+  },
+  "rule_text": "text"
+ },
  "/api/app/v1/admin/u/<einheit>/billing/invoices/": {
   "count": "zahl",
   "next": "null",
@@ -503,6 +523,26 @@
   ],
   "von": "text"
  },
+ "/api/app/v1/admin/u/<einheit>/bookings/": {
+  "occurrences": [
+   {
+    "all_day": "bool",
+    "booking": "zahl",
+    "ends_at": "text",
+    "item": "zahl",
+    "item_title": "text",
+    "member_name": "text",
+    "needs_review": "bool",
+    "original_start": "text",
+    "own": "bool",
+    "series": "bool",
+    "starts_at": "text",
+    "status": "text",
+    "title": "text"
+   }
+  ],
+  "requests": []
+ },
  "/api/app/v1/admin/u/<einheit>/change-requests/": [
   {
    "created_at": "text",
@@ -647,6 +687,7 @@
   "website": "text",
   "website_depth": "text"
  },
+ "/api/app/v1/admin/u/<einheit>/competitions/<id>/stand-access/": [],
  "/api/app/v1/admin/u/<einheit>/departments/": [
   {
    "depth": "zahl",
@@ -1113,6 +1154,139 @@
   "results": [],
   "von": "text"
  },
+ "/api/app/v1/admin/u/<einheit>/meetings/": [
+  {
+   "address": "text",
+   "base": "text",
+   "can_attendance": "bool",
+   "can_edit": "bool",
+   "can_invite": "bool",
+   "checkin_open": "bool",
+   "circular": "null",
+   "circular_status": "text",
+   "ends_at": "text",
+   "event": "zahl",
+   "id": "zahl",
+   "invite_by": "text",
+   "invited_at": "null",
+   "kind": "zahl",
+   "kind_name": "text",
+   "location": "text",
+   "motions_open": "zahl",
+   "online_voting": "bool",
+   "remote": "bool",
+   "remote_allowed": "bool",
+   "starts_at": "text",
+   "status": "text",
+   "title": "text",
+   "version": "zahl"
+  }
+ ],
+ "/api/app/v1/admin/u/<einheit>/meetings/<id>/": {
+  "address": "text",
+  "agenda": [
+   {
+    "description": "text",
+    "id": "zahl",
+    "level": "zahl",
+    "minutes": "text",
+    "number": "text",
+    "position": "zahl",
+    "resolutions": [],
+    "title": "text",
+    "type": "text"
+   }
+  ],
+  "base": "text",
+  "can_attendance": "bool",
+  "can_edit": "bool",
+  "can_invite": "bool",
+  "chair": "text",
+  "chair_confirmed": "null",
+  "checkin_open": "bool",
+  "circular": "null",
+  "circular_status": "text",
+  "ends_at": "text",
+  "event": "zahl",
+  "four_eyes": "bool",
+  "id": "zahl",
+  "invite_by": "text",
+  "invited_at": "null",
+  "kind": "zahl",
+  "kind_name": "text",
+  "location": "text",
+  "minute_taker": "text",
+  "minutes_document": "null",
+  "minutes_sha256": "text",
+  "motions": [
+   {
+    "agenda_item": "null",
+    "created_at": "text",
+    "decided_at": "null",
+    "id": "zahl",
+    "name": "text",
+    "reply": "text",
+    "status": "text",
+    "text": "text",
+    "title": "text"
+   }
+  ],
+  "motions_open": "zahl",
+  "note": "text",
+  "online_voting": "bool",
+  "released_at": "null",
+  "remote": "bool",
+  "remote_allowed": "bool",
+  "starts_at": "text",
+  "status": "text",
+  "taker_confirmed": "null",
+  "title": "text",
+  "version": "zahl"
+ },
+ "/api/app/v1/admin/u/<einheit>/meetings/<id>/attendance/": {
+  "editable": "bool",
+  "guests": "zahl",
+  "online": "zahl",
+  "present": "zahl",
+  "proxies_allowed": "bool",
+  "quorum": {
+   "needed": "zahl",
+   "reached": "bool",
+   "rule": "bool"
+  },
+  "represented": "zahl",
+  "rows": [
+   {
+    "also_represents": [],
+    "delegate_name": "text",
+    "delegates": [],
+    "id": "null",
+    "kind": "text",
+    "membership": "zahl",
+    "mode": "text",
+    "name": "text",
+    "represented_by": "null",
+    "status": "text",
+    "voter": "bool"
+   }
+  ],
+  "voters": "zahl"
+ },
+ "/api/app/v1/admin/u/<einheit>/meetings/<id>/live/": {
+  "checkin_open": "bool",
+  "entitled": "zahl",
+  "live": "bool",
+  "meeting": "zahl",
+  "online_voting": "bool",
+  "organization": "zahl",
+  "polls": [],
+  "present_app": "zahl",
+  "present_online": "zahl",
+  "remote": "bool",
+  "remote_allowed": "bool",
+  "status": "text",
+  "voters": "zahl"
+ },
  "/api/app/v1/admin/u/<einheit>/member-types/": [
   {
    "active": "bool",
@@ -1333,6 +1507,7 @@
  ],
  "/api/app/v1/admin/u/<einheit>/members/<id>/honorary-titles/": [],
  "/api/app/v1/admin/u/<einheit>/members/<id>/qualifications/": [],
+ "/api/app/v1/admin/u/<einheit>/members/duplicates/": [],
  "/api/app/v1/admin/u/<einheit>/obligations/": {
   "can_edit": "bool",
   "items": [],
