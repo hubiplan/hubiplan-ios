@@ -41,6 +41,8 @@ final class AppModel: ObservableObject {
     /// Termine und Mitteilungen sind der Stand von diesem Zeitpunkt, weil HUBIplan gerade nicht
     /// erreichbar ist (IOS-24); nil, solange alles frisch ist
     @Published var offlineSince: Date?
+    /// Die Verwaltung zeigt gerade die gemerkte Übersicht (Start ohne Netz): bei Netz neu laden
+    private var verwaltungGemerkt = false
     /// Ein Konto wurde vom Server abgemeldet, die App zeigt jetzt ein anderes (wie Android AND-16)
     @Published var signedOut: SignedOutInfo?
     /// Zeitpunkt des letzten vollständigen Abrufs von Terminen und Mitteilungen
@@ -178,8 +180,10 @@ final class AppModel: ObservableObject {
         pathMonitor.pathUpdateHandler = { [weak self] path in
             guard path.status == .satisfied else { return }
             Task { @MainActor [weak self] in
-                guard let self, self.offlineSince != nil, !self.loading else { return }
+                guard let self, self.offlineSince != nil || self.verwaltungGemerkt, !self.loading else { return }
                 await self.refresh()
+                // Konto nur mit Verwaltung: die gemerkte Übersicht durch die echte ersetzen
+                if self.verwaltungGemerkt, self.error == nil { await self.loadAdmin() }
             }
         }
         pathMonitor.start(queue: DispatchQueue(label: "de.hubiplan.app.netz"))
@@ -273,6 +277,7 @@ final class AppModel: ObservableObject {
         startTodo = []
         scores = nil
         sheetCache = [:]
+        verwaltungGemerkt = false
         adminOverview = nil
         kassenStand = nil
         adminJson = nil
@@ -715,6 +720,7 @@ final class AppModel: ObservableObject {
         guard let overview else { return }
         adminOverview = overview
         adminJson = fetched?.1
+        verwaltungGemerkt = false
         merkeVerwaltung()
         let filled = tresor?.filled == true
         // Im Browser gesperrt oder abgelaufen: der Schlüssel im Tresor ist wertlos
@@ -738,6 +744,7 @@ final class AppModel: ObservableObject {
         adminOverview = saved.overview
         adminLoaded = true
         adminSealed = saved.overview.unlocked && tresor?.filled == true
+        verwaltungGemerkt = true
     }
 
     /// Freischalten mit Passwort und Zwei-Faktor-Code; der neue Schlüssel kommt in den Tresor.
