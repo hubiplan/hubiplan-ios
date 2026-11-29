@@ -21,6 +21,11 @@ let package = Package(
             ],
             resources: [.process("Texte"), .process("Gestaltung")]
         ),
-        .testTarget(name: "HubiplanKernTests", dependencies: ["HubiplanKern"]),
+        .testTarget(
+            name: "HubiplanKernTests",
+            dependencies: ["HubiplanKern"],
+            // Von HUBIplan aufgezeichnete Antworten (scripts/schnittstelle.sh)
+            resources: [.copy("Schnittstelle")]
+        ),
     ]
 )
