@@ -9409,7 +9409,8 @@
         "members.edit",
         "members.view"
        ],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9433,7 +9434,8 @@
         "events.view",
         "members.view"
        ],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9451,7 +9453,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       }
      ],
      "self_managed": true,
@@ -9489,7 +9492,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9507,7 +9511,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9525,7 +9530,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9543,7 +9549,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -9581,7 +9588,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9599,7 +9607,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9617,7 +9626,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9635,7 +9645,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -9673,7 +9684,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9691,7 +9703,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9709,7 +9722,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9720,7 +9734,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -9771,7 +9786,8 @@
         "members.edit",
         "members.view"
        ],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9795,7 +9811,8 @@
         "events.view",
         "members.view"
        ],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9813,7 +9830,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       }
      ],
      "self_managed": true,
@@ -9851,7 +9869,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9869,7 +9888,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9887,7 +9907,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9905,7 +9926,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -9943,7 +9965,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9961,7 +9984,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9979,7 +10003,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -9990,7 +10015,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -10028,7 +10054,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10046,7 +10073,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10064,7 +10092,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10082,7 +10111,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -10120,7 +10150,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10138,7 +10169,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10156,7 +10188,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10174,7 +10207,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -10225,7 +10259,8 @@
         "members.edit",
         "members.view"
        ],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10249,7 +10284,8 @@
         "events.view",
         "members.view"
        ],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10267,7 +10303,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       }
      ],
      "self_managed": true,
@@ -10305,7 +10342,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10323,7 +10361,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10341,7 +10380,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10359,7 +10399,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -10397,7 +10438,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10415,7 +10457,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10433,7 +10476,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10451,7 +10495,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -10502,7 +10547,8 @@
         "members.edit",
         "members.view"
        ],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10526,7 +10572,8 @@
         "events.view",
         "members.view"
        ],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10544,7 +10591,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       }
      ],
      "self_managed": true,
@@ -10582,7 +10630,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10600,7 +10649,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10618,7 +10668,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10636,7 +10687,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -10674,7 +10726,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10692,7 +10745,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10710,7 +10764,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10728,7 +10783,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -10779,7 +10835,8 @@
         "members.edit",
         "members.view"
        ],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10803,7 +10860,8 @@
         "events.view",
         "members.view"
        ],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10821,7 +10879,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       }
      ],
      "self_managed": true,
@@ -10859,7 +10918,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10877,7 +10937,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10895,7 +10956,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10913,7 +10975,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -10951,7 +11014,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10969,7 +11033,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -10987,7 +11052,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -11005,7 +11071,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -11056,7 +11123,8 @@
         "members.edit",
         "members.view"
        ],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -11080,7 +11148,8 @@
         "events.view",
         "members.view"
        ],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -11098,7 +11167,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       }
      ],
      "self_managed": true,
@@ -11136,7 +11206,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -11154,7 +11225,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -11172,7 +11244,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -11190,7 +11263,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -11228,7 +11302,8 @@
        "on_letterhead": false,
        "on_website": true,
        "permissions": [],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -11246,7 +11321,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -11264,7 +11340,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -11282,7 +11359,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 4
+       "position": 4,
+       "version": 1
       }
      ],
      "self_managed": false,
@@ -11333,7 +11411,8 @@
         "members.edit",
         "members.view"
        ],
-       "position": 1
+       "position": 1,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -11357,7 +11436,8 @@
         "events.view",
         "members.view"
        ],
-       "position": 2
+       "position": 2,
+       "version": 1
       },
       {
        "contact_email": "",
@@ -11375,7 +11455,8 @@
        "on_letterhead": false,
        "on_website": false,
        "permissions": [],
-       "position": 3
+       "position": 3,
+       "version": 1
       }
      ],
      "self_managed": true,
