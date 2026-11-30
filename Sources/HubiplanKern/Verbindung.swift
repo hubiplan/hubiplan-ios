@@ -57,10 +57,23 @@ private func trimSlashes(_ path: String) -> String {
     return p
 }
 
+/// Host einer Adresse, wie er in der Adresse steht: ohne Prozentkodierung (sonst würde aus
+/// `%2F` oder `%3A` ein Pfad oder Port im angezeigten Namen, Sicherheitsprüfung 29.11.2026,
+/// IOS-M05), ohne Leer- und Steuerzeichen, `\\` und `@`. Kleingeschrieben.
+func plainHost(_ parts: URLComponents) -> String? {
+    guard let encoded = parts.percentEncodedHost, !encoded.contains("%"),
+          let host = parts.host, !host.isEmpty
+    else { return nil }
+    let bad = host.unicodeScalars.contains {
+        CharacterSet.whitespacesAndNewlines.contains($0) || CharacterSet.controlCharacters.contains($0)
+            || "\\@/?#".unicodeScalars.contains($0)
+    }
+    return bad ? nil : host.lowercased()
+}
+
 /// `https://Host[:Port]`, nur mit Host und gültigem Port (1–65535).
 func httpsOrigin(_ parts: URLComponents) -> String? {
-    guard let host = parts.host, !host.isEmpty else { return nil }
-    guard !host.contains(where: { $0.isWhitespace || $0 == "\\" || $0 == "@" }) else { return nil }
+    guard let host = plainHost(parts) else { return nil }
     if let port = parts.port {
         guard (1...65535).contains(port) else { return nil }
         return "https://\(host.lowercased()):\(port)"

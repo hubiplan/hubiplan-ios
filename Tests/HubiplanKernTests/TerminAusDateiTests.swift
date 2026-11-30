@@ -92,6 +92,22 @@ final class TerminAusDateiTests: XCTestCase {
     func testVideolinkImOrt() {
         XCTAssertEqual(IcsLeser.videoLink("Online (https://zoom.us/j/123456)."), "https://zoom.us/j/123456")
         XCTAssertNil(IcsLeser.videoLink("https://www.example.org/anfahrt"))
+        XCTAssertEqual(IcsLeser.videoLink("Raum: <https://cloud.example.org/call/ab12> oder https://zoom.us/j/1"), "https://cloud.example.org/call/ab12")
+        XCTAssertEqual(IcsLeser.videoLink("Siehe https://www.example.org/x und https://meet.jit.si/Vorstand"), "https://meet.jit.si/Vorstand")
+        XCTAssertEqual(IcsLeser.videoLink("HTTPS://MEET.JIT.SI/Vorstand"), "HTTPS://MEET.JIT.SI/Vorstand")
+    }
+
+    /// Sicherheitsprüfung 29.11.2026, IOS-M06: lange Einladungen ohne Videolink in linearer Zeit.
+    func testVideolinkLinear() {
+        let start = Date()
+        XCTAssertNil(IcsLeser.videoLink(String(repeating: "https://", count: 60_000)))
+        XCTAssertNil(IcsLeser.videoLink(String(repeating: "https://a ", count: 60_000)))
+        XCTAssertLessThan(Date().timeIntervalSince(start), 10)
+    }
+
+    func testKonferenzNurSicherNachAussen() throws {
+        let ics = "BEGIN:VEVENT\nSUMMARY:Sitzung\nDTSTART:20990310T170000Z\nCONFERENCE;VALUE=URI:https://nutzer@cloud.example.org/call/ab12\nEND:VEVENT"
+        XCTAssertEqual(try XCTUnwrap(IcsLeser.lesen(ics, timeZone: berlin)).videoUrl, "")
     }
 
     func testVorlageFuerNeuenTerminSendetVideolink() throws {
