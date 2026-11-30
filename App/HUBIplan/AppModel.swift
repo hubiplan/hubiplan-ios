@@ -464,12 +464,13 @@ final class AppModel: ObservableObject {
     /// unversandte Entwürfe in die Quarantäne statt verloren (Gesamtaudit 15.11., APP-04).
     func disconnect(revoked: Bool = false) async {
         guard let account else { return }
-        if revoked {
-            await session?.forget()  // schon abgemeldet: nichts mehr beim Server
-        } else {
-            // Push und Gerät beim Server abmelden; ohne Netz höchstens kurz warten (APP-02)
-            await session?.signOut()
-        }
+        // Alles, was am gewählten Konto hängt, vor dem ersten `await` erfassen, löschen und
+        // auf das nächste Konto wechseln (`activate()` zählt `epoch` hoch). Sonst rückt Konto B
+        // nach, während ein zweiter 401 von Konto A noch mit alter `epoch` durchkommt und dann
+        // Konto B abmeldet (Sicherheitsprüfung 29.11.2026, IOS-H01).
+        let oldSession = session
+        let oldCards = cards
+        let offline = offlineBox
         if !Demo.active { VerwaltungTresor(account: account.id).clear() }
         if !Demo.active { StandStore(store: Konten.secrets(account.id)).clear() }
         if !Demo.active {
@@ -480,25 +481,32 @@ final class AppModel: ObservableObject {
             }
             drafts.clear()
         }
-        cards.clear()
-        offlineBox?.clear()
+        oldCards.clear()
+        offline?.clear()
         Self.clearViews()
         preview = nil
         if !Demo.active { Geraetekalender.shared.remove(prefix: CalendarMark.prefix(server: account.server)) }
-        if !Demo.active { await Hinweise.clear(account: account.id) }
         calendarSynced[account.id] = nil
         accounts.remove(account.id)
-        // Speicher der eingebetteten Webansicht (Standmodus) nicht über die Abmeldung hinaus
-        // behalten (Gesamtaudit 19.11.2026, S-09)
-        if !Demo.active {
-            let rest = accounts.accounts.map(\.server)
-            await SichtschutzFenster.loescheWebDaten(Sichtschutz.webDaten(server: account.server, uebrige: rest))
-        }
         save()
         activate()
         // Vom Server abgemeldet und ein anderes Konto rückt nach: sagen statt still wechseln
         if revoked, let now = self.account {
             signedOut = SignedOutInfo(dropped: Self.label(account), now: Self.label(now))
+        }
+        // Ab hier nur noch mit den erfassten Werten von Konto A
+        if revoked {
+            await oldSession?.forget()  // schon abgemeldet: nichts mehr beim Server
+        } else {
+            // Push und Gerät beim Server abmelden; ohne Netz höchstens kurz warten (APP-02)
+            await oldSession?.signOut()
+        }
+        if !Demo.active { await Hinweise.clear(account: account.id) }
+        // Speicher der eingebetteten Webansicht (Standmodus) nicht über die Abmeldung hinaus
+        // behalten (Gesamtaudit 19.11.2026, S-09)
+        if !Demo.active {
+            let rest = accounts.accounts.map(\.server)
+            await SichtschutzFenster.loescheWebDaten(Sichtschutz.webDaten(server: account.server, uebrige: rest))
         }
         if self.account != nil { await refresh() }
     }
