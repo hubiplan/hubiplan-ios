@@ -446,6 +446,8 @@ extension AppModel {
                 result.append(data)
                 error = nil
             } catch let failure as ApiError {
+                // Inzwischen anderes Konto gewählt: dessen Abmeldung nicht auslösen (IOS-H01)
+                guard epoch == self.epoch else { return nil }
                 if failure.mustReconnect {
                     await disconnect(revoked: true)
                     linkError = failure.text

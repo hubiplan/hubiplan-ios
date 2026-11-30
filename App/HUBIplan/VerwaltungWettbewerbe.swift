@@ -95,7 +95,9 @@ struct WettbewerbeView: View {
             .verwaltungsBlatt()
         }
         .sheet(item: $code) { code in Group { StandCodeBlatt(code: code) }.verwaltungsBlatt() }
-        .fullScreenCover(item: $stand) { StandmodusView(session: $0) }
+        // Das Gerät geht am Stand durch fremde Hände: Verwaltung sofort sperren, wie in der
+        // Android-App (Sicherheitsprüfung 29.11.2026, AND-H02); danach neu entsperren
+        .fullScreenCover(item: $stand) { StandmodusView(session: $0).onAppear { model.lockAdminNow() } }
         .confirmationDialog(
             tr("Standzugang beenden?"),
             isPresented: Binding(get: { ending != nil }, set: { if !$0 { ending = nil } }),
