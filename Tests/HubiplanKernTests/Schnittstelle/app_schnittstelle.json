@@ -1,6 +1,21 @@
 {
  "/api/app/v1/admin/": {
-  "departments": [],
+  "departments": [
+   {
+    "club_id": "zahl",
+    "club_name": "text",
+    "events": "bool",
+    "id": "zahl",
+    "modules": [
+     "text"
+    ],
+    "name": "text",
+    "permissions": [
+     "text"
+    ],
+    "stufen": "bool"
+   }
+  ],
   "passkey": "bool",
   "signed": "bool",
   "two_factor": "bool",
@@ -29,6 +44,436 @@
   ],
   "unlocked": "bool",
   "until": "text"
+ },
+ "/api/app/v1/admin/d/<untereinheit>/bookings/": {
+  "occurrences": [],
+  "requests": []
+ },
+ "/api/app/v1/admin/d/<untereinheit>/events/": {
+  "can_manage": "bool",
+  "categories": [
+   {
+    "color": "text",
+    "id": "zahl",
+    "is_active": "bool",
+    "name": "text"
+   }
+  ],
+  "from": "text",
+  "items": [
+   {
+    "address": "text",
+    "all_day": "bool",
+    "can_edit": "bool",
+    "category": {
+     "?": "null",
+     "color": "text",
+     "id": "zahl",
+     "name": "text"
+    },
+    "changed_at": "null",
+    "department_id": "null|zahl",
+    "ends_at": "text",
+    "event_id": "zahl",
+    "hide_end_time": "bool",
+    "is_cancelled": "bool",
+    "is_moved": "bool",
+    "is_series": "bool",
+    "key": "text",
+    "level": "text",
+    "location": "text",
+    "note": "text",
+    "original_start": "text",
+    "own": "bool",
+    "owner": "text",
+    "rsvp_deadline": "null|text",
+    "rsvp_enabled": "bool",
+    "source": "null",
+    "starts_at": "text",
+    "title": "text",
+    "video": "null",
+    "visibility": "text"
+   }
+  ],
+  "rsvp_allowed": "bool",
+  "to": "text",
+  "units": []
+ },
+ "/api/app/v1/admin/d/<untereinheit>/events/<id>/": {
+  "address": "text",
+  "all_day": "bool",
+  "attachments": [],
+  "can_circular": "bool|fehlt",
+  "can_edit": "bool",
+  "can_hide": "bool",
+  "cancel_note": "text",
+  "category": {
+   "?": "null",
+   "color": "text",
+   "id": "zahl",
+   "name": "text"
+  },
+  "changed_at": "null",
+  "circulars": {
+   "?": "fehlt",
+   "?liste": []
+  },
+  "created_at": "fehlt|text",
+  "created_by": "fehlt|text",
+  "department_id": "zahl",
+  "description": "text",
+  "directions": "text",
+  "ends_at": "text",
+  "exceptions": [],
+  "from_mail": "bool",
+  "hide_end_time": "bool",
+  "id": "zahl",
+  "is_cancelled": "bool",
+  "latitude": "null",
+  "level": "text",
+  "location": "text",
+  "longitude": "null",
+  "map_links": {},
+  "owner": "text",
+  "programme": "text",
+  "registration": "null",
+  "remind_days": "fehlt|null",
+  "reminded_at": "fehlt|null",
+  "repeat": "text",
+  "repeat_interval": "zahl",
+  "repeat_label": "text",
+  "repeat_until": "null",
+  "rsvp": {
+   "can_enter": "bool|fehlt",
+   "can_view_list": "bool|fehlt",
+   "capacity": "null|zahl",
+   "deadline": "null|text",
+   "enabled": "bool",
+   "free": "fehlt|zahl",
+   "guests_allowed": "bool",
+   "max_guests": "zahl",
+   "maybe_allowed": "bool",
+   "note_allowed": "bool",
+   "note_question": "text",
+   "summary": {
+    "?": "fehlt",
+    "guests": "zahl",
+    "maybe": "zahl",
+    "no": "zahl",
+    "persons": "zahl",
+    "yes": "zahl"
+   }
+  },
+  "share_defaults": {
+   "?": "fehlt",
+   "down": "bool",
+   "up": "bool"
+  },
+  "share_down": "fehlt|null",
+  "share_up": "fehlt|null",
+  "source": "null",
+  "starts_at": "text",
+  "title": "text",
+  "version": "zahl",
+  "video": "null",
+  "video_url": "text",
+  "visibility": "text",
+  "visibility_label": "text"
+ },
+ "/api/app/v1/admin/d/<untereinheit>/events/<id>/responses/": {
+  "capacity": "zahl",
+  "event_id": "zahl",
+  "items": [
+   {
+    "club_number": "text",
+    "departments": "text",
+    "guests": "zahl",
+    "membership_id": "zahl",
+    "name": "text",
+    "note": "text",
+    "source": "text",
+    "status": "text",
+    "updated_at": "text"
+   }
+  ],
+  "open": [
+   {
+    "departments": "text",
+    "membership_id": "zahl",
+    "name": "text"
+   }
+  ],
+  "scope": "text",
+  "summary": {
+   "guests": "zahl",
+   "maybe": "zahl",
+   "no": "zahl",
+   "open": "zahl",
+   "persons": "zahl",
+   "yes": "zahl"
+  }
+ },
+ "/api/app/v1/admin/d/<untereinheit>/meetings/": [
+  {
+   "address": "text",
+   "base": "text",
+   "can_attendance": "bool",
+   "can_edit": "bool",
+   "can_invite": "bool",
+   "checkin_open": "bool",
+   "circular": "null",
+   "circular_status": "text",
+   "ends_at": "text",
+   "event": "zahl",
+   "id": "zahl",
+   "invite_by": "text",
+   "invited_at": "null",
+   "kind": "zahl",
+   "kind_name": "text",
+   "location": "text",
+   "motions_open": "zahl",
+   "online_voting": "bool",
+   "remote": "bool",
+   "remote_allowed": "bool",
+   "starts_at": "text",
+   "status": "text",
+   "title": "text",
+   "version": "zahl"
+  }
+ ],
+ "/api/app/v1/admin/d/<untereinheit>/meetings/<id>/": {
+  "address": "text",
+  "agenda": [
+   {
+    "description": "text",
+    "id": "zahl",
+    "level": "zahl",
+    "minutes": "text",
+    "number": "text",
+    "position": "zahl",
+    "resolutions": [],
+    "title": "text",
+    "type": "text"
+   }
+  ],
+  "base": "text",
+  "can_attendance": "bool",
+  "can_edit": "bool",
+  "can_invite": "bool",
+  "chair": "text",
+  "chair_confirmed": "null",
+  "checkin_open": "bool",
+  "circular": "null",
+  "circular_status": "text",
+  "ends_at": "text",
+  "event": "zahl",
+  "four_eyes": "bool",
+  "id": "zahl",
+  "invite_by": "text",
+  "invited_at": "null",
+  "kind": "zahl",
+  "kind_name": "text",
+  "location": "text",
+  "minute_taker": "text",
+  "minutes_document": "null",
+  "minutes_sha256": "text",
+  "motions": [],
+  "motions_open": "zahl",
+  "note": "text",
+  "online_voting": "bool",
+  "released_at": "null",
+  "remote": "bool",
+  "remote_allowed": "bool",
+  "starts_at": "text",
+  "status": "text",
+  "taker_confirmed": "null",
+  "title": "text",
+  "version": "zahl"
+ },
+ "/api/app/v1/admin/d/<untereinheit>/meetings/<id>/attendance/": {
+  "editable": "bool",
+  "guests": "zahl",
+  "online": "zahl",
+  "present": "zahl",
+  "proxies_allowed": "bool",
+  "quorum": {
+   "needed": "zahl",
+   "reached": "bool",
+   "rule": "bool"
+  },
+  "represented": "zahl",
+  "rows": [
+   {
+    "also_represents": [],
+    "delegate_name": "text",
+    "delegates": [],
+    "id": "null",
+    "kind": "text",
+    "membership": "zahl",
+    "mode": "text",
+    "name": "text",
+    "represented_by": "null",
+    "status": "text",
+    "voter": "bool"
+   }
+  ],
+  "voters": "zahl"
+ },
+ "/api/app/v1/admin/d/<untereinheit>/meetings/<id>/live/": {
+  "checkin_open": "bool",
+  "entitled": "zahl",
+  "live": "bool",
+  "meeting": "zahl",
+  "online_voting": "bool",
+  "organization": "zahl",
+  "polls": [],
+  "present_app": "zahl",
+  "present_online": "zahl",
+  "remote": "bool",
+  "remote_allowed": "bool",
+  "status": "text",
+  "voters": "zahl"
+ },
+ "/api/app/v1/admin/d/<untereinheit>/members/": {
+  "count": "zahl",
+  "next": "text",
+  "previous": "null",
+  "results": [
+   {
+    "birth_date": "text",
+    "birth_year_only": "bool",
+    "city": "text",
+    "club_number": "text",
+    "departments": [
+     "text"
+    ],
+    "email": "text",
+    "entry_date": "text",
+    "exit_date": "null",
+    "first_name": "text",
+    "gender": "text",
+    "honorary_titles": [],
+    "households": [],
+    "id": "zahl",
+    "kind": "text",
+    "last_name": "text",
+    "member_number": "null",
+    "member_type": "text",
+    "name_suffix": "text",
+    "phone": "text",
+    "photo_url": "null|text",
+    "postal_code": "text",
+    "status": "text",
+    "street": "text",
+    "title": "text"
+   }
+  ]
+ },
+ "/api/app/v1/admin/d/<untereinheit>/members/<id>/": {
+  "birth_date": "text",
+  "club_number": "text",
+  "contact": {
+   "city": "text",
+   "country": "text",
+   "email": "text",
+   "phone": "text",
+   "postal_code": "text",
+   "street": "text"
+  },
+  "departments": [
+   "text"
+  ],
+  "display_name": "text",
+  "entry_date": "text",
+  "first_name": "text",
+  "gender": "text",
+  "id": "zahl",
+  "kind": "text",
+  "last_name": "text",
+  "member_type": "text",
+  "title": "text",
+  "version": "zahl"
+ },
+ "/api/app/v1/admin/d/<untereinheit>/todos/": {
+  "items": [
+   {
+    "can_complete": "bool",
+    "can_delete": "bool",
+    "can_edit": "bool",
+    "can_share": "bool",
+    "can_take_over": "bool",
+    "central_readonly": "bool",
+    "created_at": "text",
+    "created_by": "zahl",
+    "deleted_at": "null",
+    "department": "zahl",
+    "description": "text",
+    "distributed": "bool",
+    "done_at": "null",
+    "done_by": "null",
+    "due_date": "text",
+    "due_label": "text",
+    "due_time": "null",
+    "event": "null",
+    "highlight": "bool",
+    "id": "zahl",
+    "local_note": "text",
+    "music_url": "text",
+    "organization": "zahl",
+    "overdue": "bool",
+    "owner": "zahl",
+    "owners": [],
+    "per_unit": "bool",
+    "remote_mode": "text",
+    "series": "null",
+    "shared": "bool",
+    "shares": [],
+    "status": "text",
+    "timezone": "text",
+    "title": "text",
+    "updated_at": "text",
+    "version": "zahl"
+   }
+  ],
+  "source_unavailable": "bool"
+ },
+ "/api/app/v1/admin/d/<untereinheit>/todos/<id>/": {
+  "can_complete": "bool",
+  "can_delete": "bool",
+  "can_edit": "bool",
+  "can_share": "bool",
+  "can_take_over": "bool",
+  "central_readonly": "bool",
+  "created_at": "text",
+  "created_by": "zahl",
+  "deleted_at": "null",
+  "department": "zahl",
+  "description": "text",
+  "distributed": "bool",
+  "done_at": "null",
+  "done_by": "null",
+  "due_date": "text",
+  "due_label": "text",
+  "due_time": "null",
+  "event": "null",
+  "highlight": "bool",
+  "id": "zahl",
+  "local_note": "text",
+  "music_url": "text",
+  "organization": "zahl",
+  "overdue": "bool",
+  "owner": "zahl",
+  "owners": [],
+  "per_unit": "bool",
+  "remote_mode": "text",
+  "series": "null",
+  "shared": "bool",
+  "shares": [],
+  "status": "text",
+  "timezone": "text",
+  "title": "text",
+  "updated_at": "text",
+  "version": "zahl"
  },
  "/api/app/v1/admin/send/": {
   "max_body": "zahl",
@@ -791,99 +1236,73 @@
  "/api/app/v1/admin/u/<einheit>/events/<id>/": {
   "address": "text",
   "all_day": "bool",
-  "attachments": [
-   {
-    "available": "bool",
-    "content_type": "text",
-    "document": "null|zahl",
-    "file_name": "text",
-    "id": "zahl",
-    "kind": "text",
-    "name": "text",
-    "on_website": "bool",
-    "size": "zahl",
-    "url": "text"
-   }
-  ],
-  "bookings": [
-   {
-    "id": "zahl",
-    "item": "text",
-    "status_label": "text"
-   }
-  ],
-  "can_circular": "bool",
-  "can_create_helper_plan": "bool",
+  "attachments": [],
+  "bookings": {
+   "?": "fehlt",
+   "?liste": []
+  },
+  "can_circular": "bool|fehlt",
+  "can_create_helper_plan": "bool|fehlt",
   "can_edit": "bool",
   "can_hide": "bool",
-  "can_link_project": "bool",
+  "can_link_project": "bool|fehlt",
   "cancel_note": "text",
   "category": {
+   "?": "null",
    "color": "text",
    "id": "zahl",
    "name": "text"
   },
-  "changed_at": "null|text",
-  "circulars": [
-   {
-    "id": "zahl",
-    "sent_at": "null",
-    "status": "text",
-    "status_label": "text",
-    "subject": "text"
-   }
-  ],
-  "created_at": "text",
-  "created_by": "text",
-  "department_id": "null",
+  "changed_at": "null",
+  "circulars": {
+   "?": "fehlt",
+   "?liste": []
+  },
+  "created_at": "fehlt|text",
+  "created_by": "fehlt|text",
+  "department_id": "null|zahl",
   "description": "text",
   "directions": "text",
   "ends_at": "text",
   "exceptions": [],
   "from_mail": "bool",
-  "helper_plans": [
-   {
-    "id": "zahl",
-    "status_label": "text",
-    "title": "text"
-   }
-  ],
+  "helper_plans": {
+   "?": "fehlt",
+   "?liste": []
+  },
   "hide_end_time": "bool",
   "id": "zahl",
   "is_cancelled": "bool",
-  "latitude": "null|zahl",
+  "latitude": "null",
   "level": "text",
   "location": "text",
-  "longitude": "null|zahl",
+  "longitude": "null",
   "map_links": {
-   "google": "text",
-   "osm": "text"
+   "google": "fehlt|text",
+   "osm": "fehlt|text"
   },
   "meeting": {
-   "?": "null",
+   "?": "fehlt",
    "id": "zahl",
    "status_label": "text"
   },
   "owner": "text",
   "programme": "text",
-  "project": {
-   "?": "null",
-   "id": "zahl",
-   "name": "text"
-  },
+  "project": "fehlt|null",
   "registration": {
+   "?": "null",
    "can_setup": "bool",
    "enabled": "bool"
   },
-  "remind_days": "zahl",
-  "reminded_at": "null",
+  "remind_days": "fehlt|zahl",
+  "reminded_at": "fehlt|null",
   "repeat": "text",
   "repeat_interval": "zahl",
   "repeat_label": "text",
   "repeat_until": "null",
   "rsvp": {
-   "can_enter": "bool",
-   "can_view_list": "bool",
+   "can_enter": "bool|fehlt",
+   "can_view_list": "bool|fehlt",
    "capacity": "null|zahl",
    "deadline": "null|text",
    "enabled": "bool",
@@ -894,6 +1313,7 @@
    "note_allowed": "bool",
    "note_question": "text",
    "summary": {
+    "?": "fehlt",
     "guests": "zahl",
     "maybe": "zahl",
     "no": "zahl",
@@ -902,29 +1322,24 @@
    }
   },
   "share_defaults": {
+   "?": "fehlt",
    "down": "bool",
    "up": "bool"
   },
-  "share_down": "bool|null",
-  "share_up": "bool|null",
+  "share_down": "fehlt|null",
+  "share_up": "fehlt|null",
   "source": "null",
   "starts_at": "text",
   "title": "text",
   "version": "zahl",
   "video": "null",
-  "video_available": "bool",
+  "video_available": "bool|fehlt",
   "video_url": "text",
   "visibility": "text",
-  "visibility_label": "text",
-  "web_page": {
-   "?": "fehlt",
-   "id": "zahl",
-   "is_published": "bool",
-   "title": "text"
-  }
+  "visibility_label": "text"
  },
  "/api/app/v1/admin/u/<einheit>/events/<id>/responses/": {
-  "capacity": "null|zahl",
+  "capacity": "null",
   "event_id": "zahl",
   "items": [
    {
@@ -2895,12 +3310,13 @@
    "all_day": "bool",
    "can_edit": "bool",
    "category": {
+    "?": "null",
     "color": "text",
     "id": "zahl",
     "name": "text"
    },
    "changed_at": "null",
-   "department_id": "null",
+   "department_id": "null|zahl",
    "ends_at": "text",
    "event_id": "zahl",
    "hide_end_time": "bool",
@@ -2915,9 +3331,9 @@
    "original_start": "text",
    "own": "bool",
    "owner": "text",
-   "rsvp_deadline": "null",
+   "rsvp_deadline": "null|text",
    "rsvp_enabled": "bool",
-   "source": "text",
+   "source": "null|text",
    "starts_at": "text",
    "title": "text",
    "video": "null",

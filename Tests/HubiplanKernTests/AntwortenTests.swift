@@ -12,6 +12,7 @@ final class AntwortenTests: XCTestCase {
     private static let p = "/api/portal/<zugang>/"
     private static let v = "/api/app/v1/admin/"
     private static let u = "/api/app/v1/admin/u/<einheit>/"
+    private static let d = "/api/app/v1/admin/d/<untereinheit>/"
 
     /// Adresse (wie in der Aufzeichnung) und das Lesen mit dem Typ, den `Api` dafür benutzt.
     private let typen: [String: (Data) throws -> Void] = [
@@ -89,6 +90,19 @@ final class AntwortenTests: XCTestCase {
         u + "tasks/": lesen(AdminTasks.self),
         u + "todos/": lesen(AdminTodoList.self),
         u + "todos/<id>/": lesen(AdminTodo.self),
+        // Verwaltung einer Untereinheit (Rolle nur dort, z. B. Zugführung): dieselben Typen
+        d + "bookings/": lesen(BookingRequests.self),
+        d + "events/": lesen(AdminEventList.self),
+        d + "events/<id>/": lesen(AdminEvent.self),
+        d + "events/<id>/responses/": lesen(AdminResponses.self),
+        d + "meetings/": lesen([LeadMeeting].self),
+        d + "meetings/<id>/": lesen(LeadMeeting.self),
+        d + "meetings/<id>/attendance/": lesen(AttendanceList.self),
+        d + "meetings/<id>/live/": lesen(LeadLive.self),
+        d + "members/": lesen(MemberPage.self),
+        d + "members/<id>/": lesen(MemberDetail.self),
+        d + "todos/": lesen(AdminTodoList.self),
+        d + "todos/<id>/": lesen(AdminTodo.self),
     ]
 
     /// Aufgezeichnete Adressen, die der Kern nicht einzeln liest (die Android-App schon).
