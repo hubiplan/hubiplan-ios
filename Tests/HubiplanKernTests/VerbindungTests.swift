@@ -23,6 +23,22 @@ final class VerbindungTests: XCTestCase {
         XCTAssertNil(PairingLink.parse(""))
     }
 
+    /// Sicherheitsprüfung 29.11.2026, IOS-M05: kein Pfad, Port oder Benutzer per Prozentkodierung im Host.
+    func testProzentkodierterHost() {
+        for link in [
+            "https://verein.example.de%2Fboese.example/app/verbinden#code=abc",
+            "https://verein.example.de%3A444/app/verbinden#code=abc",
+            "https://verein.example.de%3Fx/app/verbinden#code=abc",
+            "https://verein.example.de%23x/app/verbinden#code=abc",
+            "https://verein%2Eexample.de/app/verbinden#code=abc",
+        ] {
+            XCTAssertNil(PairingLink.parse(link), link)
+        }
+        XCTAssertNil(normalizeServer("https://verein.example.de%2F.boese.example"))
+        XCTAssertNil(safeExternalUrl("https://cloud.example.org%2Fcall%2Fx/call/abc"))
+        XCTAssertEqual(PairingLink.parse("https://verein.example.de/app/verbinden#code=abc")?.server, "https://verein.example.de")
+    }
+
     func testLinkAufDemselbenTelefon() {
         XCTAssertEqual(
             PairingLink.parse("hubiplan://verbinden?server=https%3A%2F%2Fverein.example.de&code=abc"),

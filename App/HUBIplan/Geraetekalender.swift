@@ -123,10 +123,12 @@ final class Geraetekalender {
     /// Kalender entfernen, die nicht mehr gebraucht werden: alle mit dem Anfang `prefix`
     /// (eine Instanz) außer `keep`; ohne `prefix` die Kalender aller Konten.
     func remove(prefix: String? = nil, keep: Set<String> = []) {
-        guard Self.allowed else { return }
+        // Ohne Zugriff bleiben die Kalender im Gerät, die gemerkten Kennungen gehen trotzdem
+        // (Sicherheitsprüfung 29.11.2026, IOS-M07)
+        let allowed = Self.allowed
         var left = ids
         for (name, id) in ids where !keep.contains(name) && (prefix.map { name.hasPrefix($0) } ?? true) {
-            if let calendar = store.calendar(withIdentifier: id) {
+            if allowed, let calendar = store.calendar(withIdentifier: id) {
                 try? store.removeCalendar(calendar, commit: true)
             }
             left[name] = nil

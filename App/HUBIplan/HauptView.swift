@@ -50,6 +50,11 @@ struct HauptView: View {
 
     private func phaseGewechselt(_ now: ScenePhase) {
         model.sceneChanged(active: now == .active, background: now == .background)
+        // Entschlüsselte Exportdatei nicht im Hintergrund liegen lassen (IOS-M02)
+        if now == .background, exportURL != nil {
+            exportURL = nil
+            AppModel.clearExports()
+        }
     }
 
     var body: some View {

@@ -16,6 +16,12 @@ final class SichtschutzTests: XCTestCase {
         XCTAssertFalse(Sichtschutz.verdecken(aktiv: false, erlaubt: true))
     }
 
+    /// IOS-M02: offene Verwaltung und Standmodus immer verdeckt.
+    func testVerwaltungImmerVerdeckt() {
+        XCTAssertTrue(Sichtschutz.verdecken(aktiv: false, erlaubt: true, verwaltung: true))
+        XCTAssertFalse(Sichtschutz.verdecken(aktiv: true, erlaubt: true, verwaltung: true))
+    }
+
     func testEinstellungVorgabeNein() {
         let name = "sichtschutz-test-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!

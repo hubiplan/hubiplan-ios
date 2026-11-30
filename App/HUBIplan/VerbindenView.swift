@@ -245,6 +245,9 @@ struct VerbindenView: View {
         }
         model.linkError = nil
         model.pendingVerifier = (server: origin, verifier: verifier)
+        // Prüfwert nur für diesen einen Versuch, auch bei Abbruch oder Fehler nicht stehen lassen
+        // (Sicherheitsprüfung 29.11.2026, IOS-L02)
+        defer { model.pendingVerifier = nil }
         do {
             // Ohne gemeinsame Cookies mit Safari: es bleibt keine Browser-Sitzung zurück
             let callback = try await webAuthentication.authenticate(
