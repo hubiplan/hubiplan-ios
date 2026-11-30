@@ -2113,7 +2113,16 @@
     "title": "text"
    }
   ],
-  "occurrences": [],
+  "occurrences": [
+   {
+    "all_day": "bool",
+    "ends_at": "text",
+    "item": "zahl",
+    "own": "bool",
+    "starts_at": "text",
+    "title": "text"
+   }
+  ],
   "own": [
    {
     "all_day": "bool",
@@ -2695,6 +2704,7 @@
   "text": "text"
  },
  "/api/portal/<zugang>/meetings/": {
+  "can_represent": "bool",
   "minutes": [
    {
     "id": "zahl",
