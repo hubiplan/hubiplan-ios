@@ -24,12 +24,22 @@ struct KeychainStore: SecretStore {
         return String(data: data, encoding: .utf8)
     }
 
+    /// Vorhandenen Eintrag ändern statt löschen und neu anlegen: Scheitert das Anlegen, wäre
+    /// sonst z. B. ein gerade erneuerter Geräteschlüssel weg (Sicherheitsprüfung 29.11.2026, IOS-M07).
     func write(_ key: String, _ value: String?) {
-        SecItemDelete(query(key) as CFDictionary)
-        guard let value else { return }
+        guard let value else {
+            SecItemDelete(query(key) as CFDictionary)
+            return
+        }
+        let data = Data(value.utf8)
+        let attributes: [String: Any] = [
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+        ]
+        let status = SecItemUpdate(query(key) as CFDictionary, attributes as CFDictionary)
+        guard status == errSecItemNotFound else { return }
         var q = query(key)
-        q[kSecValueData as String] = Data(value.utf8)
-        q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        q.merge(attributes) { _, new in new }
         SecItemAdd(q as CFDictionary, nil)
     }
 }
@@ -73,28 +83,54 @@ final class UrlSessionTransport: NSObject, Transport, URLSessionTaskDelegate, @u
     }
 }
 
-/// Die verbundenen Konten (ohne Geheimnisse; die liegen je Konto im Schlüsselbund).
+/// Die verbundenen Konten (ohne Geheimnisse; die liegen je Konto im Schlüsselbund). In einer
+/// Datei im App-Speicher ohne Sicherung, nicht mehr in den Einstellungen der App, die in
+/// Sicherungen gehen (Sicherheitsprüfung 29.11.2026, IOS-M07). Lesbar nach dem ersten
+/// Entsperren, weil Mitteilungen auch bei gesperrtem Gerät das Konto brauchen.
 enum Konten {
     private static let key = "konten"
     /// Ablage aus der Zeit mit nur einem Konto
     private static let oldKey = "konto"
 
-    static func load() -> AccountList {
-        let defaults = UserDefaults.standard
-        if let data = defaults.data(forKey: key), let list = try? JSONDecoder().decode(AccountList.self, from: data) {
-            return list
-        }
-        if let data = defaults.data(forKey: oldKey), let list = AccountList.migrate(single: data) {
-            save(list)
-            defaults.removeObject(forKey: oldKey)
-            return list
-        }
-        return AccountList()
+    private static var file: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("konten.json")
     }
 
-    static func save(_ list: AccountList) {
-        guard let data = try? JSONEncoder().encode(list) else { return }
-        UserDefaults.standard.set(data, forKey: key)
+    static func load() -> AccountList {
+        if let data = try? Data(contentsOf: file), let list = try? JSONDecoder().decode(AccountList.self, from: data) {
+            return list
+        }
+        // Bisherige Ablage in den Einstellungen einmal umziehen
+        let defaults = UserDefaults.standard
+        var list: AccountList?
+        if let data = defaults.data(forKey: key) {
+            list = try? JSONDecoder().decode(AccountList.self, from: data)
+        } else if let data = defaults.data(forKey: oldKey) {
+            list = AccountList.migrate(single: data)
+        }
+        guard let list else { return AccountList() }
+        if save(list) {
+            defaults.removeObject(forKey: key)
+            defaults.removeObject(forKey: oldKey)
+        }
+        return list
+    }
+
+    @discardableResult
+    static func save(_ list: AccountList) -> Bool {
+        guard let data = try? JSONEncoder().encode(list) else { return false }
+        var url = file
+        do {
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? url.setResourceValues(values)
+            return true
+        } catch {
+            return false
+        }
     }
 
     /// Schlüsselbund eines Kontos; das Konto aus der Zeit vor mehreren Konten behält seinen Platz.

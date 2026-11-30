@@ -73,6 +73,8 @@ final class AppModel: ObservableObject {
     @Published var feeProofs: FeeProofOverview?
     /// Datei, die gerade zum Ansehen offen ist (liegt nur kurz im Zwischenspeicher)
     @Published var preview: URL?
+    /// Standmodus offen: im App-Wechsler immer verdeckt (IOS-M02)
+    @Published var standOffen = false
     @Published var previewBusy = false
     /// Aufgaben und Helferdienste des gewählten Zugangs; Hinweis nach einer Aktion
     @Published var todos: [MemberTodo] = []
@@ -163,6 +165,7 @@ final class AppModel: ObservableObject {
         Texte.language = Texte.pick(preferred: Locale.preferredLanguages)
         Self.clearViews()
         Self.clearExports()
+        Self.clearInbox()
         if !Demo.active { Self.purgeQuarantine() }
         accounts = Demo.active ? Demo.accounts : Konten.load()
         activate()
@@ -334,7 +337,10 @@ final class AppModel: ObservableObject {
     func open(calendarFile url: URL) {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        let data = try? Data(contentsOf: url, options: .mappedIfSafe)
+        let data = try? Data(contentsOf: url)
+        // iOS legt geöffnete Dateien als Kopie in Documents/Inbox ab (gesichert, unverschlüsselt):
+        // nach dem Lesen gleich löschen (Sicherheitsprüfung 29.11.2026, IOS-M04)
+        Self.clearInbox()
         guard accounts.accounts.isEmpty == false else {
             linkError = tr("Bitte zuerst die App mit deinem Verein verbinden.")
             return
@@ -347,6 +353,12 @@ final class AppModel: ObservableObject {
             return
         }
         sharedEvent = termin
+    }
+
+    /// Kopien geöffneter Dateien (Documents/Inbox) löschen.
+    static func clearInbox() {
+        guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        try? FileManager.default.removeItem(at: docs.appendingPathComponent("Inbox", isDirectory: true))
     }
 
     /// Schon mit dieser Adresse verbunden? Dann öffnet `hubiplan://anmelden` ohne Rückfrage.
@@ -449,6 +461,17 @@ final class AppModel: ObservableObject {
         await makeSession(server: entry.server, id: entry.id).signOut()
         VerwaltungTresor(account: entry.id).clear()
         FileCardStore(account: entry.id).clear()
+        // Alles andere des alten Eintrags ebenso (Sicherheitsprüfung 29.11.2026, IOS-M03).
+        // Unversandte Entwürfe gehen in die Quarantäne; `adopt` holt sie gleich danach in den
+        // neuen Eintrag desselben Kontos.
+        let secrets = Konten.secrets(entry.id)
+        StandStore(store: secrets).clear()
+        let drafts = DraftBox(files: EntwurfsOrdner(account: entry.id), secrets: secrets)
+        Self.retire(drafts, server: entry.server, email: entry.email)
+        drafts.clear()
+        OfflineBox(files: EntwurfsOrdner.offline(account: entry.id), secrets: secrets).clear()
+        calendarSynced[entry.id] = nil
+        await Hinweise.clear(account: entry.id)
     }
 
     /// Anderes verbundenes Konto zeigen.
@@ -484,6 +507,8 @@ final class AppModel: ObservableObject {
         oldCards.clear()
         offline?.clear()
         Self.clearViews()
+        Self.clearExports()
+        Self.clearInbox()
         preview = nil
         if !Demo.active { Geraetekalender.shared.remove(prefix: CalendarMark.prefix(server: account.server)) }
         calendarSynced[account.id] = nil
@@ -876,6 +901,13 @@ final class AppModel: ObservableObject {
 
     /// Schlüssel aus dem Arbeitsspeicher nehmen (neu entsperren); der Tresor bleibt.
     func lockAdminNow() {
+        // Offene Vorschau (z. B. Quittung) nicht über die Sperre hinaus (Sicherheitsprüfung
+        // 29.11.2026, IOS-M01); Exporte der Verwaltung ebenso
+        if adminAccess != nil || adminOpen {
+            preview = nil
+            Self.clearViews()
+            Self.clearExports()
+        }
         adminAccess = nil
         adminNotice = nil
         adminUndo = nil

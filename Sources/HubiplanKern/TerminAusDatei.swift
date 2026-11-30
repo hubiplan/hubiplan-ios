@@ -98,7 +98,7 @@ public enum IcsLeser {
         let description = wert(first("DESCRIPTION")?.value)
         let conference = event.filter { $0.name == "CONFERENCE" }
             .map { $0.value.trimmingCharacters(in: .whitespaces) }
-            .first { $0.hasPrefix("https://") && $0.count <= 500 }
+            .first { $0.count <= 500 && safeExternalUrl($0) != nil }
         let video = conference ?? videoLink(location) ?? videoLink(description) ?? ""
 
         var calendar = Calendar(identifier: .gregorian)
@@ -122,11 +122,22 @@ public enum IcsLeser {
     }
 
     /// Videolink (Nextcloud Talk, Jitsi, Teams, Zoom, Meet, BigBlueButton) im Text.
+    /// Linear (Sicherheitsprüfung 29.11.2026, IOS-M06): Der Text wird an Leer- und Trennzeichen
+    /// geteilt, und je Stück wird nur ab dem ersten `https://` gesucht. Ein Treffer reicht nie über
+    /// ein Trennzeichen hinaus, und ein späterer Anfang im selben Stück fände nichts anderes.
     public static func videoLink(_ text: String) -> String? {
-        guard let range = text.range(of: videoPattern, options: [.regularExpression, .caseInsensitive]) else { return nil }
-        var link = String(text[range])
-        while let last = link.last, ".,;)".contains(last) { link.removeLast() }
-        return link.count <= 500 ? link : nil
+        let separators: Set<Character> = ["<", ">", "\"", "'", "\\"]
+        for token in text.split(whereSeparator: { $0.isWhitespace || separators.contains($0) }) {
+            guard let start = token.range(of: "https://", options: .caseInsensitive) else { continue }
+            let candidate = token[start.lowerBound...]
+            guard let range = candidate.range(
+                of: videoPattern, options: [.regularExpression, .caseInsensitive, .anchored]
+            ) else { continue }
+            var link = String(candidate[range])
+            while let last = link.last, ".,;)".contains(last) { link.removeLast() }
+            return link.count <= 500 ? link : nil
+        }
+        return nil
     }
 
     private static func entfalten(_ text: String) -> [Zeile] {

@@ -7,9 +7,11 @@ import Foundation
 public enum Sichtschutz {
     private static let schluessel = "vorschauErlaubt"
 
-    /// Inhalt verdecken? `aktiv`: Die App liegt vorn und wird bedient.
-    public static func verdecken(aktiv: Bool, erlaubt: Bool) -> Bool {
-        !aktiv && !erlaubt
+    /// Inhalt verdecken? `aktiv`: Die App liegt vorn und wird bedient. `verwaltung`: Verwaltung
+    /// oder Standmodus offen; dann immer, auch wenn die Vorschau erlaubt ist (Sicherheitsprüfung
+    /// 29.11.2026, IOS-M02).
+    public static func verdecken(aktiv: Bool, erlaubt: Bool, verwaltung: Bool = false) -> Bool {
+        !aktiv && (!erlaubt || verwaltung)
     }
 
     /// Vorschau in der App-Übersicht erlaubt (Einstellung auf diesem Gerät, Vorgabe: nein).
@@ -51,8 +53,7 @@ public enum Sichtschutz {
 /// gesetzt ist, nur zu diesen Hosts.
 public func safeExternalUrl(_ text: String?, hosts: Set<String>? = nil) -> URL? {
     guard let text, let parts = URLComponents(string: text), parts.scheme == "https",
-          parts.user == nil, parts.password == nil, let host = parts.host?.lowercased(), !host.isEmpty,
-          !host.contains(where: { $0.isWhitespace || $0 == "\\" || $0 == "@" })
+          parts.user == nil, parts.password == nil, let host = plainHost(parts)
     else { return nil }
     if let hosts, !hosts.contains(host) { return nil }
     return URL(string: text)

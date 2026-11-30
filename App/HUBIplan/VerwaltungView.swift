@@ -186,13 +186,24 @@ struct VerwaltungGesperrt: View {
 private struct VerwaltungsBlatt: ViewModifier {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var phase
 
     func body(content: Content) -> some View {
         content
             .simultaneousGesture(TapGesture().onEnded { model.adminTouched() })
             .accessibilityHidden(!model.adminOpen)
             .overlay {
-                if !model.adminOpen { VerwaltungGesperrt(close: { dismiss() }).ignoresSafeArea(.container, edges: .bottom) }
+                if !model.adminOpen {
+                    VerwaltungGesperrt(close: { dismiss() }).ignoresSafeArea(.container, edges: .bottom)
+                } else if phase != .active && !Demo.active {
+                    // Nicht vorn: auch offene Blätter abdecken (Sicherheitsprüfung 29.11.2026, IOS-M02)
+                    ZStack {
+                        Color(.systemBackground)
+                        Image(systemName: "lock.fill").font(.hubi(.largeTitle)).foregroundStyle(Color.secondary)
+                    }
+                    .ignoresSafeArea()
+                    .accessibilityHidden(true)
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidChangeNotification)) { _ in model.adminTouched() }
             .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidChangeNotification)) { _ in model.adminTouched() }

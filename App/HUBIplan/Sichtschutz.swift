@@ -8,10 +8,11 @@ import WebKit
 @MainActor
 final class SichtschutzFenster {
     static let shared = SichtschutzFenster()
-    private var fenster: UIWindow?
+    /// Je Fenster der App eines (iPad mit mehreren Fenstern, IOS-M02)
+    private var fenster: [ObjectIdentifier: UIWindow] = [:]
 
-    func aktualisieren(aktiv: Bool) {
-        if !Demo.active, Sichtschutz.verdecken(aktiv: aktiv, erlaubt: Sichtschutz.erlaubt()) {
+    func aktualisieren(aktiv: Bool, verwaltung: Bool = false) {
+        if !Demo.active, Sichtschutz.verdecken(aktiv: aktiv, erlaubt: Sichtschutz.erlaubt(), verwaltung: verwaltung) {
             zeigen()
         } else {
             verbergen()
@@ -19,20 +20,20 @@ final class SichtschutzFenster {
     }
 
     private func zeigen() {
-        guard fenster == nil else { return }
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        guard let scene = scenes.first else { return }
-        let window = UIWindow(windowScene: scene)
-        window.windowLevel = .alert + 1
-        window.isUserInteractionEnabled = false
-        window.rootViewController = UIHostingController(rootView: SichtschutzBild())
-        window.isHidden = false
-        fenster = window
+        for scene in scenes where fenster[ObjectIdentifier(scene)] == nil {
+            let window = UIWindow(windowScene: scene)
+            window.windowLevel = .alert + 1
+            window.isUserInteractionEnabled = false
+            window.rootViewController = UIHostingController(rootView: SichtschutzBild())
+            window.isHidden = false
+            fenster[ObjectIdentifier(scene)] = window
+        }
     }
 
     private func verbergen() {
-        fenster?.isHidden = true
-        fenster = nil
+        for window in fenster.values { window.isHidden = true }
+        fenster = [:]
     }
 
     /// Nach dem Abmelden: Speicher der eingebetteten Webansicht (Standmodus) löschen.

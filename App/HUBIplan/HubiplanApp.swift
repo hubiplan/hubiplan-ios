@@ -36,7 +36,9 @@ struct HubiplanApp: App {
                 }
             }
             // Nicht vorn: Inhalt verdecken, auch vor der Anmeldung und über allen Blättern
-            .onChange(of: phase) { _, now in SichtschutzFenster.shared.aktualisieren(aktiv: now == .active) }
+            .onChange(of: phase) { _, now in
+                SichtschutzFenster.shared.aktualisieren(aktiv: now == .active, verwaltung: model.adminOpen || model.standOffen)
+            }
         }
     }
 }
