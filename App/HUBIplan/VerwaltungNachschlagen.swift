@@ -92,39 +92,41 @@ private struct GeschaeftspartnerAkte: View {
     let partner: PartnerItem
 
     var body: some View {
-        List {
-            Section {
-                Text(partner.name).font(.hubi(.title3).weight(.semibold))
-                if !partner.headline.isEmpty { Text(partner.headline).foregroundStyle(Color.secondary) }
-            }
-            let details = partner.details
-            if !details.phone.isEmpty || !details.email.isEmpty || !details.address.isEmpty {
-                Section(tr("Kontakt")) {
-                    if !details.phone.isEmpty { KontaktVerweis(symbol: "phone", text: details.phone, link: telefonLink(details.phone)) }
-                    if !details.email.isEmpty { KontaktVerweis(symbol: "envelope", text: details.email, link: "mailto:" + details.email) }
-                    if !details.address.isEmpty { KontaktVerweis(symbol: "mappin.and.ellipse", text: details.address, link: kartenLink(details.address)) }
+        VerwaltungSchutz {
+            List {
+                Section {
+                    Text(partner.name).font(.hubi(.title3).weight(.semibold))
+                    if !partner.headline.isEmpty { Text(partner.headline).foregroundStyle(Color.secondary) }
                 }
-            }
-            if !partner.contacts.isEmpty {
-                Section(tr("Ansprechpartner")) {
-                    ForEach(partner.contacts) { contact in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(contact.fullName.isEmpty ? contact.lastName : contact.fullName)
-                            if !contact.info.isEmpty {
-                                Text(contact.info).font(.hubi(.footnote)).foregroundStyle(Color.secondary)
-                            }
-                        }
-                        if !contact.phone.isEmpty { KontaktVerweis(symbol: "phone", text: contact.phone, link: telefonLink(contact.phone)) }
-                        if !contact.email.isEmpty { KontaktVerweis(symbol: "envelope", text: contact.email, link: "mailto:" + contact.email) }
+                let details = partner.details
+                if !details.phone.isEmpty || !details.email.isEmpty || !details.address.isEmpty {
+                    Section(tr("Kontakt")) {
+                        if !details.phone.isEmpty { KontaktVerweis(symbol: "phone", text: details.phone, link: telefonLink(details.phone)) }
+                        if !details.email.isEmpty { KontaktVerweis(symbol: "envelope", text: details.email, link: "mailto:" + details.email) }
+                        if !details.address.isEmpty { KontaktVerweis(symbol: "mappin.and.ellipse", text: details.address, link: kartenLink(details.address)) }
                     }
                 }
+                if !partner.contacts.isEmpty {
+                    Section(tr("Ansprechpartner")) {
+                        ForEach(partner.contacts) { contact in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(contact.fullName.isEmpty ? contact.lastName : contact.fullName)
+                                if !contact.info.isEmpty {
+                                    Text(contact.info).font(.hubi(.footnote)).foregroundStyle(Color.secondary)
+                                }
+                            }
+                            if !contact.phone.isEmpty { KontaktVerweis(symbol: "phone", text: contact.phone, link: telefonLink(contact.phone)) }
+                            if !contact.email.isEmpty { KontaktVerweis(symbol: "envelope", text: contact.email, link: "mailto:" + contact.email) }
+                        }
+                    }
+                }
+                if !partner.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Section(tr("Notizen")) { Text(partner.notes) }
+                }
             }
-            if !partner.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Section(tr("Notizen")) { Text(partner.notes) }
-            }
+            .navigationTitle(tr("Partnerakte"))
+            .navigationBarTitleDisplayMode(.inline)
         }
-        .navigationTitle(tr("Partnerakte"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -243,22 +245,24 @@ private struct FristSeite: View {
     let item: ObligationItem
 
     var body: some View {
-        List {
-            Section {
-                Text(item.title).font(.hubi(.title3).weight(.semibold))
-                Text(item.line).foregroundStyle(item.urgent ? Color.fehlerText : Color.primary)
-                if let text = item.repeatText {
-                    Text(text).font(.hubi(.footnote)).foregroundStyle(Color.secondary)
+        VerwaltungSchutz {
+            List {
+                Section {
+                    Text(item.title).font(.hubi(.title3).weight(.semibold))
+                    Text(item.line).foregroundStyle(item.urgent ? Color.fehlerText : Color.primary)
+                    if let text = item.repeatText {
+                        Text(text).font(.hubi(.footnote)).foregroundStyle(Color.secondary)
+                    }
+                    if !item.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { Text(item.note) }
                 }
-                if !item.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { Text(item.note) }
-            }
-            if !item.history.isEmpty {
-                Section(tr("Verlauf")) {
-                    ForEach(item.history) { Text($0.line).font(.hubi(.footnote)) }
+                if !item.history.isEmpty {
+                    Section(tr("Verlauf")) {
+                        ForEach(item.history) { Text($0.line).font(.hubi(.footnote)) }
+                    }
                 }
             }
+            .navigationTitle(tr("Pflicht"))
+            .navigationBarTitleDisplayMode(.inline)
         }
-        .navigationTitle(tr("Pflicht"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

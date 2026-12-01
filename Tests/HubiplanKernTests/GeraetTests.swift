@@ -9,6 +9,25 @@ final class MemoryStore: SecretStore, @unchecked Sendable {
     func write(_ key: String, _ value: String?) { lock.withLock { values[key] = value } }
 }
 
+/// Antwortet wie `FakeTransport` und trennt bei der zweiten Anfrage die Verbindung (wie `forget`).
+final class TrennenderTransport: Transport, @unchecked Sendable {
+    private let inner: FakeTransport
+    private let store: MemoryStore
+
+    init(_ answers: [Result<HttpResponse, Error>], store: MemoryStore) {
+        inner = FakeTransport(answers)
+        self.store = store
+    }
+
+    func send(_ request: HttpRequest) async throws -> HttpResponse {
+        if inner.seen.count == 1 {
+            store.write(DeviceSession.tokenKey, nil)
+            store.write(DeviceSession.deviceIdKey, nil)
+        }
+        return try await inner.send(request)
+    }
+}
+
 final class GeraetTests: XCTestCase {
     private let server = "https://verein.example.de"
     private let device = #"{"id":7,"name":"iPhone von Erika","platform":"ios","current":true,"key":true}"#
@@ -80,6 +99,25 @@ final class GeraetTests: XCTestCase {
         let again = await session.renew(used: "hpd_a")
         XCTAssertEqual(again, "hpd_b")
         XCTAssertEqual(net.seen.count, 6)
+    }
+
+    /// Wird die Verbindung getrennt, während die Erneuerung läuft, kommt kein Schlüssel zurück.
+    func testErneuerungNachDemTrennenSchreibtNichts() async throws {
+        let store = MemoryStore()
+        let pairing = FakeTransport([Self.instanz, paired("hpd_a")])
+        _ = try await DeviceSession(server: server, store: store, transport: pairing)
+            .connect(code: "abc", deviceName: "iPhone", appVersion: "3")
+        let net = TrennenderTransport(
+            [
+                FakeTransport.json(200, #"{"challenge":"aufgabe"}"#),
+                FakeTransport.json(201, #"{"token":"hpd_b","device":\#(device)}"#),
+            ],
+            store: store
+        )
+        let session = DeviceSession(server: server, store: store, transport: net)
+        let result = await session.renew(used: "hpd_a")
+        XCTAssertNil(result)
+        XCTAssertNil(store.read(DeviceSession.tokenKey))
     }
 
     func testOhneSchluesselpaarKeineErneuerung() async {

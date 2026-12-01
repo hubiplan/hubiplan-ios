@@ -399,8 +399,10 @@ struct VersammlungLeitenView: View {
             .refreshable { await load() }
             .task {
                 // Neu laden: bei offener Anmeldung zum Codewechsel, sonst alle 5 bis 15 Sekunden
+                var auto = false
                 while !Task.isCancelled {
-                    await load()
+                    await load(auto: auto)
+                    auto = true
                     let wait: Int
                     if let l = live, l.checkinOpen {
                         wait = min(5, max(1, l.refreshIn))
@@ -431,6 +433,7 @@ struct VersammlungLeitenView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.white)
+            .verwaltungsBlatt()
         }
         .sheet(isPresented: $newPoll) {
             if let m = meeting {
@@ -619,9 +622,10 @@ struct VersammlungLeitenView: View {
         }
     }
 
-    private func load() async {
+    /// `auto`: Nachladen im Takt, zählt nicht als Bedienung (Sperre nach fünf Minuten Pause).
+    private func load(auto: Bool = false) async {
         let wantsAttendance = unit.canMeetingAttendance
-        let loaded: (LeadMeeting, LeadLive, AttendanceList?)? = await model.verwaltung(unit) { client in
+        let loaded: (LeadMeeting, LeadLive, AttendanceList?)? = await model.verwaltung(unit, touch: !auto) { client in
             let m = try await client.meeting(id)
             let l = try await client.meetingLive(id)
             let a = wantsAttendance ? try await client.attendance(meeting: id) : nil

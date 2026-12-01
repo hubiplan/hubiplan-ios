@@ -842,6 +842,16 @@ struct MitgliedView: View {
                     Laedt()
                 }
             }
+            // Ganze IBAN nicht über die Sperre hinaus behalten: nach dem Entsperren steht
+            // sie wieder gekürzt da, bis sie neu angefordert wird
+            .onChange(of: model.adminOpen) { _, open in
+                if open {
+                    Task { await load() }
+                } else {
+                    daten.full = false
+                    daten.mandates = nil
+                }
+            }
             .task {
                 await load()
                 // Vorführmodus: für das Bildschirmfoto gleich das Blatt zum Ändern
