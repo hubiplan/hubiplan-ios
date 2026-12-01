@@ -34,25 +34,22 @@ public struct AdminUnit: Decodable, Equatable, Sendable {
     public var permissions: [String]
     /// "u": Einheit mit Rollen dort · "d": Untereinheit mit Rollen nur dort (Zugführung)
     public var scope: String
-    /// Rechte als Bereiche mit Stufen (Server ab November 2026)
-    public var stufen: Bool
     /// Eingeschaltete Module (ältere Server: leer)
     public var modules: [String]
     /// Hauptmenüpunkte der Einheit wie im Browser (Menü frei anordnen; ältere Server: leer)
     public var menuGroups: [MenuGroup]
 
     enum CodingKeys: String, CodingKey {
-        case id, name, type, permissions, scope, stufen, modules
+        case id, name, type, permissions, scope, modules
         case menuGroups = "menu_groups"
     }
 
-    public init(id: Int, name: String, type: String = "", permissions: [String] = [], scope: String = "u", stufen: Bool = false, modules: [String] = [], menuGroups: [MenuGroup] = []) {
+    public init(id: Int, name: String, type: String = "", permissions: [String] = [], scope: String = "u", modules: [String] = [], menuGroups: [MenuGroup] = []) {
         self.id = id
         self.name = name
         self.type = type
         self.permissions = permissions
         self.scope = scope
-        self.stufen = stufen
         self.modules = modules
         self.menuGroups = menuGroups
     }
@@ -64,7 +61,6 @@ public struct AdminUnit: Decodable, Equatable, Sendable {
         type = try c.decodeIfPresent(String.self, forKey: .type) ?? ""
         permissions = try c.decodeIfPresent([String].self, forKey: .permissions) ?? []
         scope = try c.decodeIfPresent(String.self, forKey: .scope) ?? "u"
-        stufen = try c.decodeIfPresent(Bool.self, forKey: .stufen) ?? false
         modules = try c.decodeIfPresent([String].self, forKey: .modules) ?? []
         menuGroups = try c.decodeIfPresent([MenuGroup].self, forKey: .menuGroups) ?? []
     }
@@ -73,15 +69,10 @@ public struct AdminUnit: Decodable, Equatable, Sendable {
     public var isDepartment: Bool { scope == "d" }
 
     /// Bereich „Mitglieder“ zeigen: mindestens lesen.
-    public var showsMembers: Bool {
-        if !isDepartment || stufen { return permissions.contains { $0.hasPrefix("members.") } }
-        return permissions.contains { $0.hasPrefix("dept.members.") }
-    }
+    public var showsMembers: Bool { permissions.contains { $0.hasPrefix("members.") } }
 
-    /// Fotos freigeben oder ablehnen: „bearbeiten“ im Bereich Fotos (früher photos.manage).
-    public var canEditPhotos: Bool {
-        permissions.contains("photos.edit") || permissions.contains("photos.manage")
-    }
+    /// Fotos freigeben oder ablehnen: „bearbeiten“ im Bereich Fotos.
+    public var canEditPhotos: Bool { permissions.contains("photos.edit") }
 
     /// Ausweise am Einlass prüfen: wer in der Einheit Mitglieder sieht.
     public var canCheckCards: Bool { !isDepartment && showsMembers }
@@ -113,10 +104,8 @@ public struct AdminUnit: Decodable, Equatable, Sendable {
     }
 
     /// Stammdaten und Kontakt ändern: in der Einheit „Mitglieder bearbeiten“; in einer
-    /// Untereinheit nur die Kontaktdaten (früher dept.members.edit).
-    public var canEditMembers: Bool {
-        permissions.contains("members.edit") || (isDepartment && permissions.contains("dept.members.edit"))
-    }
+    /// Untereinheit nur die Kontaktdaten.
+    public var canEditMembers: Bool { permissions.contains("members.edit") }
 
     /// Mitgliedsart, Untereinheit, Austritt, Wiedereintritt: nur in der Einheit mit „Mitglieder bearbeiten“.
     public var canManageMembers: Bool { !isDepartment && permissions.contains("members.edit") }
@@ -132,12 +121,11 @@ public struct AdminDepartment: Decodable, Equatable, Sendable {
     public var id: Int
     public var name: String
     public var permissions: [String]
-    public var stufen: Bool
     /// Module des Vereins (Server ab 21.11.2026; ältere: leer)
     public var modules: [String]
 
     enum CodingKeys: String, CodingKey {
-        case id, name, permissions, stufen, modules
+        case id, name, permissions, modules
     }
 
     public init(from decoder: Decoder) throws {
@@ -145,12 +133,11 @@ public struct AdminDepartment: Decodable, Equatable, Sendable {
         id = try c.decode(Int.self, forKey: .id)
         name = try c.decode(String.self, forKey: .name)
         permissions = try c.decodeIfPresent([String].self, forKey: .permissions) ?? []
-        stufen = try c.decodeIfPresent(Bool.self, forKey: .stufen) ?? false
         modules = try c.decodeIfPresent([String].self, forKey: .modules) ?? []
     }
 
     public var asUnit: AdminUnit {
-        AdminUnit(id: id, name: name, type: "department", permissions: permissions, scope: "d", stufen: stufen, modules: modules)
+        AdminUnit(id: id, name: name, type: "department", permissions: permissions, scope: "d", modules: modules)
     }
 }
 

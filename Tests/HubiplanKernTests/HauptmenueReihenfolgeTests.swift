@@ -10,9 +10,8 @@ final class HauptmenueReihenfolgeTests: XCTestCase {
             name: "Verein",
             permissions: [
                 "todos.view", "members.view", "events.view", "finance.view", "billing.view",
-                "competitions.results", "partners.view", "obligations.view",
+                "results.edit", "partners.view", "obligations.view",
             ],
-            stufen: true,
             modules: ["competitions", "qualifications", "obligations"]
         )
         XCTAssertEqual(unit.sections, [
@@ -25,7 +24,7 @@ final class HauptmenueReihenfolgeTests: XCTestCase {
     }
 
     func testUntereinheitTermineZuerst() {
-        let zug = AdminUnit(id: 4, name: "Zug", permissions: ["todos.view", "members.view", "events.view"], scope: "d", stufen: true)
+        let zug = AdminUnit(id: 4, name: "Zug", permissions: ["todos.view", "members.view", "events.view"], scope: "d")
         XCTAssertEqual(zug.sections, [.events, .todos, .members])
     }
 }

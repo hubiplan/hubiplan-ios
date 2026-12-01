@@ -368,8 +368,8 @@ struct DemoTransport: Transport {
             let unlocked = Demo.section != "freischalten"
             let zug = english ? "Platoon 1" : "Zug 1"
             body = """
-            {"units":[{"id":1,"name":"Schützenverein Musterstadt","type":"club","permissions":["members.view","members.edit","photos.edit","events.view","events.edit","finance.view","finance.edit","billing.view","billing.edit","todos.view","todos.edit","partners.view","obligations.view","results.edit"],"stufen":true,"modules":["qualifications","obligations","competitions"]}],
-            "departments":[{"id":9,"name":"\(zug)","permissions":["members.view"],"stufen":true}],
+            {"units":[{"id":1,"name":"Schützenverein Musterstadt","type":"club","permissions":["members.view","members.edit","photos.edit","events.view","events.edit","finance.view","finance.edit","billing.view","billing.edit","todos.view","todos.edit","partners.view","obligations.view","results.edit"],"modules":["qualifications","obligations","competitions"]}],
+            "departments":[{"id":9,"name":"\(zug)","permissions":["members.view"]}],
             "two_factor":true,"unlocked":\(unlocked),"until":"\(day(21, "10:00"))"}
             """
         } else if path.contains("/admin/"), path.contains("/events/") {

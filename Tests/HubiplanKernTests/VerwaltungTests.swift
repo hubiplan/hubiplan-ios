@@ -9,7 +9,7 @@ final class VerwaltungTests: XCTestCase {
     }
 
     func testUebersichtMitEinheitenUndUntereinheiten() async throws {
-        let net = FakeTransport([FakeTransport.json(200, #"{"units":[{"id":1,"name":"Schützenverein Musterstadt","type":"club","permissions":["members.view","events.manage"],"modules":["events"],"neu":1}],"departments":[{"id":9,"name":"1. Zug","club_name":"Schützenverein Musterstadt","permissions":["dept.members.view"]}],"two_factor":true,"unlocked":false}"#)])
+        let net = FakeTransport([FakeTransport.json(200, #"{"units":[{"id":1,"name":"Schützenverein Musterstadt","type":"club","permissions":["members.view","events.view","events.edit"],"modules":["events"],"neu":1}],"departments":[{"id":9,"name":"1. Zug","club_name":"Schützenverein Musterstadt","permissions":["members.view","events.view"]}],"two_factor":true,"unlocked":false}"#)])
         let overview = try await Api(server: server, transport: net, tokens: FakeTokens("hpd_a")).adminOverview()
         XCTAssertEqual(net.seen.first?.url, "https://verein.example.de/api/app/v1/admin/")
         XCTAssertEqual(net.seen.first?.headers["Authorization"], "Bearer hpd_a")
@@ -28,16 +28,13 @@ final class VerwaltungTests: XCTestCase {
         XCTAssertNil(overview.until)
     }
 
-    func testMitgliederRechteMitUndOhneStufen() {
+    func testMitgliederRechte() {
         XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["finance.view"]).showsMembers)
         XCTAssertTrue(AdminUnit(id: 1, name: "A", permissions: ["members.edit"]).showsMembers)
-        XCTAssertFalse(AdminUnit(id: 2, name: "Zug", permissions: ["members.view"], scope: "d").showsMembers)
-        XCTAssertTrue(AdminUnit(id: 2, name: "Zug", permissions: ["dept.members.view"], scope: "d").showsMembers)
-        XCTAssertTrue(AdminUnit(id: 2, name: "Zug", permissions: ["members.view"], scope: "d", stufen: true).showsMembers)
-        XCTAssertFalse(AdminUnit(id: 2, name: "Zug", permissions: ["dept.members.view"], scope: "d", stufen: true).showsMembers)
-        XCTAssertEqual(AdminUnit(id: 3, name: "B", permissions: ["finance.view"]).sections, [.tasks, .events, .finance])
-        XCTAssertEqual(AdminUnit(id: 3, name: "B", permissions: ["finance.view"], stufen: true).sections, [.tasks, .finance])
-        XCTAssertEqual(AdminUnit(id: 3, name: "B", permissions: ["events.view"], stufen: true).sections, [.tasks, .events])
+        XCTAssertTrue(AdminUnit(id: 2, name: "Zug", permissions: ["members.view"], scope: "d").showsMembers)
+        XCTAssertFalse(AdminUnit(id: 2, name: "Zug", permissions: ["events.view"], scope: "d").showsMembers)
+        XCTAssertEqual(AdminUnit(id: 3, name: "B", permissions: ["finance.view"]).sections, [.tasks, .finance])
+        XCTAssertEqual(AdminUnit(id: 3, name: "B", permissions: ["events.view"]).sections, [.tasks, .events])
     }
 
     func testFreischaltenSchicktSchluesselpaar() async throws {
@@ -249,11 +246,10 @@ final class VerwaltungTests: XCTestCase {
     }
 
     func testRechteFuerFotosUndAusweise() {
-        XCTAssertTrue(AdminUnit(id: 1, name: "A", permissions: ["photos.manage"]).canEditPhotos)
         XCTAssertTrue(AdminUnit(id: 1, name: "A", permissions: ["photos.edit"]).canEditPhotos)
         XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["members.view"]).canEditPhotos)
         XCTAssertTrue(AdminUnit(id: 1, name: "A", permissions: ["members.view"]).canCheckCards)
-        XCTAssertFalse(AdminUnit(id: 1, name: "Zug", permissions: ["members.view"], scope: "d", stufen: true).canCheckCards)
+        XCTAssertFalse(AdminUnit(id: 1, name: "Zug", permissions: ["members.view"], scope: "d").canCheckCards)
     }
 
     func testAkteDerZugfuehrungHatAndereFelder() async throws {
@@ -261,7 +257,7 @@ final class VerwaltungTests: XCTestCase {
             FakeTransport.json(200, #"{"count":0,"results":[]}"#),
             FakeTransport.json(200, #"{"id":5,"kind":"organization","display_name":"Musterbau GmbH – Niederlassung","last_name":"Musterbau GmbH","member_type":"Fördermitglied","entry_date":"2012-05-01","departments":["1. Zug"],"contact":{"phone":"01234 56789"}}"#),
         ])
-        let unit = AdminUnit(id: 9, name: "1. Zug", permissions: ["dept.members.edit"], scope: "d")
+        let unit = AdminUnit(id: 9, name: "1. Zug", permissions: ["members.view", "members.edit", "events.view"], scope: "d")
         let client = verwaltung(net, unit: unit)
         _ = try await client.members(search: "", status: "ehemalig")
         XCTAssertEqual(net.seen[0].url, "https://verein.example.de/api/app/v1/admin/d/9/members/?suche=&page=1&page_size=50")
@@ -274,9 +270,9 @@ final class VerwaltungTests: XCTestCase {
         XCTAssertEqual(MasterData.keys(organization: true, department: true), ["phone", "email", "street", "postal_code", "city"])
         XCTAssertEqual(MasterData.values(member, department: true)["phone"], "01234 56789")
         XCTAssertNil(MasterData.values(member, department: true)["last_name"])
-        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["dept.members.edit"]).canEditMembers)
+        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["members.view"]).canEditMembers)
         XCTAssertTrue(AdminUnit(id: 1, name: "A", permissions: ["members.edit"]).canEditMembers)
-        XCTAssertEqual(AdminUnit(id: 1, name: "A", permissions: ["members.view"]).sections, [.tasks, .events, .members, .occasions])
+        XCTAssertEqual(AdminUnit(id: 1, name: "A", permissions: ["members.view", "events.view"]).sections, [.tasks, .events, .members, .occasions])
         XCTAssertEqual(unit.sections, [.events, .members])
     }
 

@@ -24,9 +24,9 @@ final class VerwaltungAufgabenTests: XCTestCase {
     private let aufgabe = #"{"id":7,"title":"Festzelt bestellen","description":"Drei Angebote einholen","due_date":"2026-11-27","due_time":"18:00","timezone":"Europe/Berlin","status":"open","shared":true,"version":3,"can_edit":true,"can_complete":true,"local_note":"Angebot liegt vor","due_label":"bis 27.11.2026, 18:00 Uhr","highlight":true}"#
 
     func testRechteUndBereich() {
-        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["members.view"], stufen: true).showsTodos)
-        XCTAssertEqual(AdminUnit(id: 1, name: "A", permissions: ["todos.view"], stufen: true).sections, [.tasks, .todos])
-        XCTAssertEqual(AdminUnit(id: 1, name: "A", permissions: ["todos.edit", "members.view"], stufen: true).sections, [.tasks, .todos, .members, .occasions])
+        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["members.view"]).showsTodos)
+        XCTAssertEqual(AdminUnit(id: 1, name: "A", permissions: ["todos.view"]).sections, [.tasks, .todos])
+        XCTAssertEqual(AdminUnit(id: 1, name: "A", permissions: ["todos.edit", "members.view"]).sections, [.tasks, .todos, .members, .occasions])
     }
 
     func testAufgabeLesen() throws {

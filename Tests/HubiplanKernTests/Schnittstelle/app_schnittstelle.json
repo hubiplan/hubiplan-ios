@@ -927,7 +927,6 @@
    ]
   },
   "prenotification_days": "zahl",
-  "pro_rata": "bool",
   "pro_rata_step": "text",
   "qr_code": "bool",
   "rhythm": "text",

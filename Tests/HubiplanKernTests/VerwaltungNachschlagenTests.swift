@@ -18,21 +18,21 @@ final class VerwaltungNachschlagenTests: XCTestCase {
 
     func testRechteModuleUndBereiche() {
         let alles = AdminUnit(
-            id: 1, name: "A", permissions: ["members.view", "partners.view", "obligations.edit"], stufen: true,
+            id: 1, name: "A", permissions: ["members.view", "partners.view", "obligations.edit"],
             modules: ["qualifications", "obligations"]
         )
         XCTAssertEqual(alles.sections, [.tasks, .obligations, .members, .occasions, .qualifications, .partners])
         // Ohne Modul keine Qualifikationen und Fristen
-        let ohneModule = AdminUnit(id: 1, name: "A", permissions: ["members.view", "partners.edit", "obligations.view"], stufen: true)
+        let ohneModule = AdminUnit(id: 1, name: "A", permissions: ["members.view", "partners.edit", "obligations.view"])
         XCTAssertEqual(ohneModule.sections, [.tasks, .members, .occasions, .partners])
         // Fristen brauchen das eigene Recht, Qualifikationen das Lesen der Mitglieder
-        let nurModule = AdminUnit(id: 1, name: "A", permissions: ["finance.view"], stufen: true, modules: ["qualifications", "obligations"])
+        let nurModule = AdminUnit(id: 1, name: "A", permissions: ["finance.view"], modules: ["qualifications", "obligations"])
         XCTAssertFalse(nurModule.showsQualifications)
         XCTAssertFalse(nurModule.showsObligations)
         XCTAssertFalse(nurModule.showsPartners)
         // Nur in der Einheit selbst
         let zug = AdminUnit(
-            id: 9, name: "Zug", permissions: ["members.view", "partners.view", "obligations.view"], scope: "d", stufen: true,
+            id: 9, name: "Zug", permissions: ["members.view", "partners.view", "obligations.view"], scope: "d",
             modules: ["qualifications", "obligations"]
         )
         XCTAssertFalse(zug.showsPartners)

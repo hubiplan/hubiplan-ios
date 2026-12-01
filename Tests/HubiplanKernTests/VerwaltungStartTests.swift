@@ -7,8 +7,7 @@ final class VerwaltungStartTests: XCTestCase {
     private let verein = AdminUnit(
         id: 1,
         name: "Verein",
-        permissions: ["todos.view", "members.view", "events.view", "finance.view", "finance.edit", "billing.view"],
-        stufen: true
+        permissions: ["todos.view", "members.view", "events.view", "finance.view", "finance.edit", "billing.view"]
     )
 
     func testBereicheInVierGruppen() {
@@ -71,11 +70,11 @@ final class VerwaltungStartTests: XCTestCase {
     func testNeuJeNachRechten() {
         XCTAssertEqual(verein.neuAktionen, [.quittung, .buchung, .termin, .aufgabe])
         // Ohne „Kasse bearbeiten“ keine Quittung und keine Buchung
-        let ohneKasse = AdminUnit(id: 1, name: "Verein", permissions: ["todos.view", "events.view", "finance.view"], stufen: true)
+        let ohneKasse = AdminUnit(id: 1, name: "Verein", permissions: ["todos.view", "events.view", "finance.view"])
         XCTAssertEqual(ohneKasse.neuAktionen, [.termin, .aufgabe])
         // Untereinheit: nie Kasse
-        let zug = AdminUnit(id: 4, name: "Zug", permissions: ["todos.view", "events.view", "finance.edit"], scope: "d", stufen: true)
+        let zug = AdminUnit(id: 4, name: "Zug", permissions: ["todos.view", "events.view", "finance.edit"], scope: "d")
         XCTAssertEqual(zug.neuAktionen, [.termin, .aufgabe])
-        XCTAssertEqual(AdminUnit(id: 2, name: "Verein", permissions: ["members.view"], stufen: true).neuAktionen, [])
+        XCTAssertEqual(AdminUnit(id: 2, name: "Verein", permissions: ["members.view"]).neuAktionen, [])
     }
 }
