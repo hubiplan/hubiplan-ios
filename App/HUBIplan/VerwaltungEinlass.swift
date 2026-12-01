@@ -89,8 +89,10 @@ struct EinlassView: View {
             }
             .refreshable { await load() }
             .task {
+                var auto = false
                 while !Task.isCancelled {
-                    await load()
+                    await load(auto: auto)
+                    auto = true
                     try? await Task.sleep(nanoseconds: checkInRefreshSeconds * 1_000_000_000)
                 }
             }
@@ -102,6 +104,7 @@ struct EinlassView: View {
                 scanning = false
                 Task { await send(nil, code: text) }
             }
+            .verwaltungsBlatt()
         }
     }
 
@@ -142,10 +145,11 @@ struct EinlassView: View {
         }
     }
 
-    private func load() async {
+    /// `auto`: Nachladen im Takt, zählt nicht als Bedienung (Sperre nach fünf Minuten Pause).
+    private func load(auto: Bool = false) async {
         let id = eventId
         let queue = pending
-        let result = await model.verwaltung(unit) { client -> CheckInList? in
+        let result = await model.verwaltung(unit, touch: !auto) { client -> CheckInList? in
             do {
                 // Erst nachreichen, was ohne Netz abgehakt wurde
                 for step in queue {

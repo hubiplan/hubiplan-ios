@@ -125,7 +125,12 @@ public actor DeviceSession: TokenStore {
     private func renewNow() async -> String? {
         guard let key = signer(), let idText = store.read(Self.deviceIdKey), let id = Int(idText)
         else { return nil }
+        let before = store.read(Self.tokenKey)
         guard let renewed = try? await api().renew(deviceId: id, signer: key) else { return nil }
+        // Während der Anfrage getrennt oder neu verbunden (`forget`, `connect`): Der neue
+        // Schlüssel gehört zum alten Gerät und darf nicht zurück in den Schlüsselbund.
+        guard before != nil, store.read(Self.tokenKey) == before, store.read(Self.deviceIdKey) == idText
+        else { return nil }
         store.write(Self.tokenKey, renewed.token)
         return renewed.token
     }

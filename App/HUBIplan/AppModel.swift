@@ -435,9 +435,12 @@ final class AppModel: ObservableObject {
             }
             let entry = AccountEntry(id: id, server: server, display: paired.user.display, email: paired.user.email)
             // Dasselbe Konto noch einmal verbunden: der alte Eintrag weicht dem neuen
-            if let replaced = accounts.add(entry) { await forget(replaced) }
+            // Erst speichern und zeigen, dann den alten Eintrag abmelden: Bricht die App beim
+            // Warten auf den Server ab, wäre das neue Gerät sonst nirgends vermerkt.
+            let replaced = accounts.add(entry)
             save()
             activate(session: new)
+            if let replaced { await forget(replaced) }
             if !Demo.active { Self.adopt(server: server, email: paired.user.email, account: id) }
             linkError = nil
             adding = false
@@ -958,21 +961,24 @@ final class AppModel: ObservableObject {
     func lockAdmin() async {
         guard let session else { return }
         let epoch = self.epoch
-        let tresor = self.tresor
-        try? await session.api().lockAdmin()
+        // Erst auf dem Gerät sperren, dann dem Server Bescheid geben: Ohne Netz dauert die
+        // Antwort bis zu 20 Sekunden, so lange bliebe die Verwaltung sonst offen.
         tresor?.clear()
-        guard epoch == self.epoch else { return }
         lockAdminNow()
         adminSealed = false
+        try? await session.api().lockAdmin()
+        guard epoch == self.epoch else { return }
         await loadAdmin()
     }
 
     /// Eine Anfrage der Verwaltung; nil mit Meldung in `adminError`, wenn sie nicht ging.
-    func verwaltung<T>(_ unit: AdminUnit, _ work: @MainActor (AdminClient) async throws -> T) async -> T? {
+    /// `touch: false` für automatisches Nachladen (Einlass, Versammlung leiten): Es verlängert die
+    /// fünf Minuten nicht, sonst griffe die Sperre auf diesen Seiten nie.
+    func verwaltung<T>(_ unit: AdminUnit, touch: Bool = true, _ work: @MainActor (AdminClient) async throws -> T) async -> T? {
         checkAdminIdle()
         guard let session, let access = adminAccess else { return nil }
         let epoch = self.epoch
-        adminUsed = .now
+        if touch { adminUsed = .now }
         do {
             let value = try await work(AdminClient(api: session.api().verwaltung(access), unit: unit))
             guard epoch == self.epoch else { return nil }
