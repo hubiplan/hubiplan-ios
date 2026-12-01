@@ -63,7 +63,10 @@ mit der HUBIplan-Instanz des eigenen Vereins, nie mit einem fremden Dienst.
   das Gerät, hell oder dunkel.
 - **Verwaltung als Arbeitsplatz** (`VerwaltungStart.swift`): oben „Ausweis prüfen“ und „Neu“
   (Quittung, Buchung, Termin, Aufgabe je nach Rechten), darunter „Zu erledigen“ mit Zähler, die
-  Kacheln und die Bereiche in den Gruppen des Hauptmenüs im Browser; die Suche schränkt ein.
+  Kacheln und die Bereiche in denselben Gruppen und derselben Reihenfolge wie die
+  Hauptmenüpunkte der Einheit im Browser (auch bei frei angeordnetem Menü); die Suche schränkt
+  ein. Stammdaten gehen mit ihrer Fassung an den Server: Hat jemand anderes inzwischen geändert,
+  lehnt er ab, statt zu überschreiben.
 - **Formulare schützen angefangene Eingaben:** Eingabeblätter mit `eingabeschutz` („Abbrechen“ fragt
   nach, Herunterwischen ruht), Formulare auf einer Seite melden mit `entwurf`, und die Seite fragt
   bei „Zurück“ nach (`zurueckSchutz`); `FormulareTests` prüft, dass keines fehlt.
@@ -81,7 +84,8 @@ scripts/test.sh
 ```
 
 `AntwortenTests` liest echte Antworten des Servers mit den Typen des Kerns: HUBIplan zeichnet für
-den Demoverein auf, was die Apps im Mitgliederbereich abrufen. Die Kopien liegen unter
+den Demoverein auf, was die Apps im Mitgliederbereich und in der Verwaltung (Verein und
+Untereinheit) abrufen. Die Kopien liegen unter
 `Tests/HubiplanKernTests/Schnittstelle/`; ändert der Server eine dieser Antworten, zieht
 `scripts/schnittstelle.sh` sie aus einem lokalen Klon von `hubiplan` nach.
 
