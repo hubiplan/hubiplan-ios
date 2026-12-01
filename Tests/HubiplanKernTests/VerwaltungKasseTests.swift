@@ -17,12 +17,12 @@ final class VerwaltungKasseTests: XCTestCase {
     }
 
     func testRechteUndBereich() {
-        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["members.view"], stufen: true).showsFinance)
-        let lesen = AdminUnit(id: 1, name: "A", permissions: ["finance.view"], stufen: true)
+        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["members.view"]).showsFinance)
+        let lesen = AdminUnit(id: 1, name: "A", permissions: ["finance.view"])
         XCTAssertTrue(lesen.showsFinance)
         XCTAssertFalse(lesen.canEditFinance)
         XCTAssertEqual(lesen.sections, [.tasks, .finance])
-        XCTAssertTrue(AdminUnit(id: 1, name: "A", permissions: ["finance.edit"], stufen: true).canEditFinance)
+        XCTAssertTrue(AdminUnit(id: 1, name: "A", permissions: ["finance.edit"]).canEditFinance)
     }
 
     func testBetragAusDerEingabe() {

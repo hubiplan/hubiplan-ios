@@ -27,7 +27,7 @@ extension AdminUnit {
 
     /// Anwesenheit und Einlass brauchen zusätzlich das Recht, Mitglieder zu lesen.
     public var canMeetingAttendance: Bool {
-        permissions.contains { $0.hasPrefix("members.") || $0.hasPrefix("dept.members.") }
+        permissions.contains { $0.hasPrefix("members.") }
     }
 }
 

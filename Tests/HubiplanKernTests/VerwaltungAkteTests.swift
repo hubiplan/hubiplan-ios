@@ -99,9 +99,9 @@ final class VerwaltungAkteTests: XCTestCase {
         draft.bic = " byladem1001 "
         XCTAssertNil(draft.error)
         XCTAssertEqual(try json(draft.body(member: 7)), #"{"bic":"BYLADEM1001","holder":"Erika Musterfrau","iban":"DE02120300000000202051","membership":7,"signed_on":"2026-11-14"}"#)
-        XCTAssertTrue(AdminUnit(id: 1, name: "A", permissions: ["billing.view"], stufen: true).showsBank)
-        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["billing.view"], stufen: true).canEditBank)
-        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["members.edit"], stufen: true).showsBank)
+        XCTAssertTrue(AdminUnit(id: 1, name: "A", permissions: ["billing.view"]).showsBank)
+        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["billing.view"]).canEditBank)
+        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["members.edit"]).showsBank)
     }
 
     func testAnfragen() async throws {

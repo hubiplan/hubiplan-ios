@@ -17,12 +17,12 @@ final class VerwaltungWettbewerbeTests: XCTestCase {
     }
 
     func testRechteModulUndBereich() {
-        let mit = AdminUnit(id: 1, name: "A", permissions: ["results.edit"], stufen: true, modules: ["competitions"])
+        let mit = AdminUnit(id: 1, name: "A", permissions: ["results.edit"], modules: ["competitions"])
         XCTAssertEqual(mit.sections, [.tasks, .competitions])
-        XCTAssertTrue(AdminUnit(id: 1, name: "A", permissions: ["competitions.manage"], modules: ["competitions"]).showsCompetitions)
-        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["results.edit"], stufen: true).showsCompetitions)
-        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["competitions.view"], stufen: true, modules: ["competitions"]).showsCompetitions)
-        XCTAssertFalse(AdminUnit(id: 9, name: "Zug", permissions: ["results.edit"], scope: "d", stufen: true, modules: ["competitions"]).showsCompetitions)
+        XCTAssertTrue(AdminUnit(id: 1, name: "A", permissions: ["competitions.edit"], modules: ["competitions"]).showsCompetitions)
+        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["results.edit"]).showsCompetitions)
+        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["competitions.view"], modules: ["competitions"]).showsCompetitions)
+        XCTAssertFalse(AdminUnit(id: 9, name: "Zug", permissions: ["results.edit"], scope: "d", modules: ["competitions"]).showsCompetitions)
     }
 
     func testOffeneWettbewerbeHeuteZuerst() throws {

@@ -4,9 +4,9 @@ import Foundation
 // Rückmeldungen ansehen und für ein Mitglied eintragen, einmaligen Termin anlegen.
 
 extension AdminUnit {
-    /// Bereich „Termine“ zeigen: mit Stufen nur bei „lesen“, früher sah jede Rolle die Termine.
+    /// Bereich „Termine“ zeigen: mindestens lesen.
     public var showsEvents: Bool {
-        !stufen || permissions.contains("events.view") || permissions.contains("events.edit")
+        permissions.contains("events.view") || permissions.contains("events.edit")
     }
 }
 

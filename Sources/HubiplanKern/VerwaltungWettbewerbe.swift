@@ -6,9 +6,8 @@ import Foundation
 
 extension AdminUnit {
     /// Bereich „Wettbewerbe“: Modul an und Ergebnisse erfassen dürfen, nur in der Einheit selbst.
-    /// Ältere Server kennen „competitions.manage“ und „competitions.results“.
     public var showsCompetitions: Bool {
-        let rights: Set<String> = ["competitions.manage", "competitions.results", "competitions.edit", "results.edit"]
+        let rights: Set<String> = ["competitions.edit", "results.edit"]
         return !isDepartment && modules.contains("competitions") && permissions.contains { rights.contains($0) }
     }
 }

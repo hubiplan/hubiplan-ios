@@ -19,12 +19,12 @@ final class VerwaltungRechnungenTests: XCTestCase {
     private let offen = #"{"id":7,"number":"RE-2026-0042","status":"open","status_label":"offen","recipient_name":"Erika Musterfrau\nz. Hd. Max Mustermann","department_name":"Zug 1","subject":"Jahresbeitrag 2026","date":"2026-11-01","due_date":"2026-11-15","total":"60.00","paid":"20.00","outstanding":"40.00","overdue":true,"lines":[{"text":"Beitrag","detail":"Erwachsene","amount":"60.00"}],"payments":[{"id":3,"date":"2026-11-05","amount":"20.00","method":"cash","method_label":"Bar","account_name":"Barkasse","booking_number":"2026-0030"}]}"#
 
     func testRechteUndBereich() {
-        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["finance.view"], stufen: true).showsBilling)
-        let lesen = AdminUnit(id: 1, name: "A", permissions: ["billing.view"], stufen: true)
+        XCTAssertFalse(AdminUnit(id: 1, name: "A", permissions: ["finance.view"]).showsBilling)
+        let lesen = AdminUnit(id: 1, name: "A", permissions: ["billing.view"])
         XCTAssertTrue(lesen.showsBilling)
         XCTAssertFalse(lesen.canEditBilling)
         XCTAssertEqual(lesen.sections, [.tasks, .billing])
-        let alles = AdminUnit(id: 1, name: "A", permissions: ["members.view", "finance.view", "billing.edit"], stufen: true)
+        let alles = AdminUnit(id: 1, name: "A", permissions: ["members.view", "finance.view", "billing.edit"])
         XCTAssertTrue(alles.canEditBilling)
         XCTAssertEqual(alles.sections, [.tasks, .members, .occasions, .finance, .billing])
     }
