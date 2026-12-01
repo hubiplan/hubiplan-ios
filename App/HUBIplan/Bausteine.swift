@@ -245,14 +245,6 @@ struct Zeile: View {
     }
 }
 
-/// Trennlinie zwischen Zeilen einer Karte, hinter dem Symbolkopf eingerückt.
-struct ZeilenTrenner: View {
-    var body: some View {
-        Rectangle().fill(Color.hubiLinie).frame(height: 1)
-            .padding(.leading, Design.Abstand.rand + Design.symbolKopf + Design.Abstand.mittel)
-    }
-}
-
 /// Leerer Zustand: Symbol, ein Satz, wahlweise ein Knopf für den nächsten Schritt.
 struct Leerzustand: View {
     let symbol: Strichsymbol
