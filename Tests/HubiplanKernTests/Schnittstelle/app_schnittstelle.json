@@ -1057,7 +1057,32 @@
   "form": "text",
   "from_call": "bool",
   "generation": "zahl",
-  "grants": [],
+  "grants": [
+   {
+    "competition": "zahl",
+    "competition_title": "text",
+    "dignity": "null",
+    "dignity_name": "text",
+    "dignity_state": "text",
+    "full_title": "text",
+    "id": "zahl",
+    "item": "text",
+    "manual": "bool",
+    "membership": "zahl",
+    "name": "text",
+    "note": "text",
+    "place": "null",
+    "reign": "null",
+    "scoring_name": "text",
+    "series": "zahl",
+    "title": "text",
+    "trophy": "zahl",
+    "trophy_name": "text",
+    "unit": "null",
+    "value_text": "text",
+    "year": "zahl"
+   }
+  ],
   "id": "zahl",
   "location": "text",
   "lots": "null",
@@ -2630,7 +2655,7 @@
        "uploaded_by": "text",
        "url": "text"
       },
-      "date": "text",
+      "date": "null|text",
       "folder": "zahl",
       "id": "zahl",
       "note": "text",
@@ -2660,7 +2685,20 @@
   ],
   "org_kind": "text"
  },
- "/api/portal/<zugang>/entries/": [],
+ "/api/portal/<zugang>/entries/": [
+  {
+   "confirmed": "bool",
+   "date": "text",
+   "event": "null",
+   "group": "text",
+   "id": "zahl",
+   "location": "text",
+   "organizer": "text",
+   "position": "text",
+   "substitute": "bool",
+   "title": "text"
+  }
+ ],
  "/api/portal/<zugang>/events/": {
   "can_manage": "bool",
   "categories": [
@@ -2957,8 +2995,64 @@
   "version": "zahl"
  },
  "/api/portal/<zugang>/fee-proofs/": {
-  "proofs": [],
-  "states": []
+  "proofs": [
+   {
+    "channel": "text",
+    "content_type": "text",
+    "discount": "zahl",
+    "discount_name": "text",
+    "file_name": "text",
+    "has_file": "bool",
+    "id": "zahl",
+    "kind": "text",
+    "late": "bool",
+    "member_note": "text",
+    "note": "text",
+    "outside_deadline": "bool",
+    "received_on": "text",
+    "reviewed_at": "null",
+    "status": "text",
+    "valid_until": "null",
+    "year": "zahl",
+    "year_label": "text"
+   }
+  ],
+  "states": [
+   {
+    "applies": "bool",
+    "discount": "zahl",
+    "discount_name": "text",
+    "due": "text",
+    "final": "text",
+    "kinds": [
+     "text"
+    ],
+    "proof": {
+     "?": "null",
+     "channel": "text",
+     "content_type": "text",
+     "discount": "zahl",
+     "discount_name": "text",
+     "file_name": "text",
+     "has_file": "bool",
+     "id": "zahl",
+     "kind": "text",
+     "late": "bool",
+     "member_note": "text",
+     "note": "text",
+     "outside_deadline": "bool",
+     "received_on": "text",
+     "reviewed_at": "null",
+     "status": "text",
+     "valid_until": "null",
+     "year": "zahl",
+     "year_label": "text"
+    },
+    "state": "text",
+    "year": "zahl",
+    "year_label": "text"
+   }
+  ]
  },
  "/api/portal/<zugang>/helpers/": {
   "mine": [
@@ -3164,11 +3258,115 @@
  },
  "/api/portal/<zugang>/music/absences/": {
   "enabled": "bool",
-  "items": []
+  "items": [
+   {
+    "ends_at": "text",
+    "id": "zahl",
+    "musician": "zahl",
+    "starts_at": "text",
+    "version": "zahl"
+   }
+  ]
  },
  "/api/portal/<zugang>/music/folders/": {
-  "events": [],
-  "folders": []
+  "events": [
+   {
+    "can_lead": "bool",
+    "cancelled": "bool",
+    "ends_at": "text",
+    "items": [
+     {
+      "arrangement": "null|zahl",
+      "arrangement_name": "text",
+      "arranger": "text",
+      "composer": "text",
+      "duration_seconds": "zahl",
+      "entry_kind": "fehlt|text",
+      "kind": "text",
+      "license_note": "text",
+      "note": "text",
+      "number": "text",
+      "position": "zahl",
+      "scores": [
+       {
+        "content_type": "text",
+        "filename": "text",
+        "formats": [],
+        "id": "zahl",
+        "instrument": "text",
+        "notation": "text",
+        "paper_format": "text",
+        "part_kind": "text",
+        "position": "zahl",
+        "register": "text",
+        "size": "zahl",
+        "title": "text",
+        "uploaded_at": "text",
+        "url": "text",
+        "usage_note": "text",
+        "version": "zahl"
+       }
+      ],
+      "title": "text"
+     }
+    ],
+    "key": "text",
+    "live_key": "text",
+    "location": "text",
+    "starts_at": "text",
+    "title": "text",
+    "type": "text"
+   }
+  ],
+  "folders": [
+   {
+    "can_lead": "bool",
+    "id": "zahl",
+    "items": [
+     {
+      "arrangement": "zahl",
+      "arrangement_name": "text",
+      "arranger": "text",
+      "composer": "text",
+      "duration_seconds": "zahl",
+      "kind": "text",
+      "license_note": "text",
+      "number": "text",
+      "position": "zahl",
+      "scores": [
+       {
+        "content_type": "text",
+        "filename": "text",
+        "formats": [],
+        "id": "zahl",
+        "instrument": "text",
+        "notation": "text",
+        "paper_format": "text",
+        "part_kind": "text",
+        "position": "zahl",
+        "register": "text",
+        "size": "zahl",
+        "title": "text",
+        "uploaded_at": "text",
+        "url": "text",
+        "usage_note": "text",
+        "version": "zahl"
+       }
+      ],
+      "title": "text"
+     }
+    ],
+    "key": "text",
+    "kind": "text",
+    "name": "text",
+    "note": "text"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/music/live/<ziel>/": {
+  "can_send": "bool",
+  "cue": "null",
+  "poll_seconds": "zahl"
  },
  "/api/portal/<zugang>/orders/": {
   "campaigns": [
@@ -3300,8 +3498,50 @@
   "poll_seconds": "zahl"
  },
  "/api/portal/<zugang>/results/": {
-  "grants": [],
-  "starts": []
+  "grants": [
+   {
+    "competition": "zahl",
+    "competition_title": "text",
+    "dignity": "null",
+    "dignity_name": "text",
+    "dignity_state": "text",
+    "full_title": "text",
+    "id": "zahl",
+    "item": "text",
+    "manual": "bool",
+    "name": "text",
+    "note": "text",
+    "place": "null",
+    "scoring_name": "text",
+    "series": "zahl",
+    "title": "text",
+    "trophy": "zahl",
+    "trophy_name": "text",
+    "unit": "null",
+    "value_text": "text",
+    "year": "zahl"
+   }
+  ],
+  "starts": [
+   {
+    "competition": "zahl",
+    "date": "text",
+    "own": "bool",
+    "results": [
+     {
+      "field": "null|zahl",
+      "place": "null|zahl",
+      "scoring": "text",
+      "unit_label": "text",
+      "value_text": "text"
+     }
+    ],
+    "status": "text",
+    "status_label": "text",
+    "title": "text",
+    "unit_name": "text"
+   }
+  ]
  },
  "/api/portal/<zugang>/start/": {
   "next_event": {
@@ -3592,7 +3832,33 @@
     "title": "text"
    }
   ],
-  "checkin": [],
+  "checkin": [
+   {
+    "caliber": "text",
+    "checkin_open": "bool",
+    "count": "zahl",
+    "date": "text",
+    "department": "zahl",
+    "department_name": "text",
+    "discipline": "text",
+    "ends_at": "text",
+    "event": "null",
+    "hours": "zahl",
+    "id": "zahl",
+    "kind": "text",
+    "kind_label": "text",
+    "leader": "text",
+    "location": "text",
+    "note": "text",
+    "permit_required": "bool",
+    "present": "bool",
+    "shooting": "bool",
+    "starts_at": "text",
+    "title": "text",
+    "version": "zahl",
+    "weapon_class": "text"
+   }
+  ],
   "count_12": "zahl",
   "count_year": "zahl",
   "shooting": {
@@ -3617,7 +3883,7 @@
      "id": "zahl",
      "membership": "zahl",
      "note": "text",
-     "own_weapon": "null",
+     "own_weapon": "bool|null",
      "permit_required": "bool",
      "place": "text",
      "source": "text",
@@ -3681,6 +3947,99 @@
    }
   },
   "shooting_enabled": "bool",
-  "targets": []
+  "targets": [
+   {
+    "department": "zahl",
+    "name": "text"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/training/manage/": {
+  "disciplines": [
+   {
+    "caliber": "text",
+    "name": "text",
+    "permit_required": "bool",
+    "weapon_class": "text"
+   }
+  ],
+  "kinds": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "sessions": [
+   {
+    "caliber": "text",
+    "checkin_open": "bool",
+    "count": "zahl",
+    "date": "text",
+    "department": "zahl",
+    "department_name": "text",
+    "discipline": "text",
+    "ends_at": "text",
+    "event": "null",
+    "hours": "zahl",
+    "id": "zahl",
+    "kind": "text",
+    "kind_label": "text",
+    "leader": "text",
+    "location": "text",
+    "note": "text",
+    "permit_required": "bool",
+    "shooting": "bool",
+    "starts_at": "text",
+    "title": "text",
+    "version": "zahl",
+    "weapon_class": "text"
+   }
+  ],
+  "shooting_enabled": "bool",
+  "targets": [
+   {
+    "department": "zahl",
+    "name": "text"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/training/manage/<id>/": {
+  "attendance": [
+   {
+    "first_name": "text",
+    "last_name": "text",
+    "membership": "zahl",
+    "name": "text",
+    "present": "bool",
+    "shooting": "bool",
+    "shooting_open": "bool",
+    "source": "null|text"
+   }
+  ],
+  "caliber": "text",
+  "can_edit": "bool",
+  "checkin_open": "bool",
+  "checkin_possible": "bool",
+  "count": "zahl",
+  "date": "text",
+  "department": "zahl",
+  "department_name": "text",
+  "discipline": "text",
+  "ends_at": "text",
+  "event": "null",
+  "hours": "zahl",
+  "id": "zahl",
+  "kind": "text",
+  "kind_label": "text",
+  "leader": "text",
+  "location": "text",
+  "note": "text",
+  "permit_required": "bool",
+  "shooting": "bool",
+  "shooting_enabled": "bool",
+  "starts_at": "text",
+  "title": "text",
+  "version": "zahl",
+  "weapon_class": "text"
  }
 }

@@ -39,6 +39,7 @@ final class AntwortenTests: XCTestCase {
         p + "meetings/<id>/live/": lesen(MeetingLive.self),
         p + "music/absences/": lesen(OwnAbsences.self),
         p + "music/folders/": lesen(ScoreFolders.self),
+        p + "music/live/<ziel>/": lesen(LiveState.self),
         p + "orders/": lesen(OrderCampaignList.self),
         p + "orders/<id>/": lesen(OrderCampaign.self),
         p + "pinboard/": lesen(PinboardList.self),
@@ -50,6 +51,7 @@ final class AntwortenTests: XCTestCase {
         p + "todos/": lesen(MemberTodoList.self),
         p + "todos/<id>/": lesen(MemberTodo.self),
         p + "training/": lesen(MemberTraining.self),
+        p + "training/manage/": lesen(ManageTrainings.self),
         p + "training/manage/<id>/": lesen(TrainingDetail.self),
         // Verwaltung (Vorstandsschlüssel): Typen, mit denen `Verwaltung` und `Api` lesen
         v: lesen(AdminOverview.self),
