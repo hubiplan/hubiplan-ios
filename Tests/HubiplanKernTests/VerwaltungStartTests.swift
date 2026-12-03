@@ -77,4 +77,68 @@ final class VerwaltungStartTests: XCTestCase {
         XCTAssertEqual(zug.neuAktionen, [.termin, .aufgabe])
         XCTAssertEqual(AdminUnit(id: 2, name: "Verein", permissions: ["members.view"]).neuAktionen, [])
     }
+
+    // Oberste Ebene der Verwaltung (wie `verwaltungOberste` in `VerwaltungStartTest` der Android-App)
+    func testObersteEbeneOhneReiterIstDieStartliste() {
+        let sections: [AdminSection] = [.tasks, .events, .members, .finance]
+        let oben = VerwaltungOberste(sections: sections, reiter: nil)
+        XCTAssertNil(oben.einzelBereich)
+        XCTAssertTrue(oben.istStart)
+        XCTAssertEqual(oben.bereiche, sections)
+    }
+
+    func testReiterMitEinemBereichOeffnetIhnDirekt() {
+        let sections: [AdminSection] = [.tasks, .events, .finance]
+        let kasse = VerwaltungReiter(key: "s:finance", titel: "Kasse", symbol: .start, bereiche: [.finance], einzeln: true)
+        let oben = VerwaltungOberste(sections: sections, reiter: kasse)
+        XCTAssertEqual(oben.einzelBereich, .finance)
+        XCTAssertFalse(oben.istStart)
+        XCTAssertEqual(oben.bereiche, [.finance])
+        // Bereich, den die gewählte Einheit nicht hat: keine Direktansicht, leere Liste
+        let fremd = VerwaltungOberste(sections: [.tasks, .events], reiter: kasse)
+        XCTAssertNil(fremd.einzelBereich)
+        XCTAssertEqual(fremd.bereiche, [])
+    }
+
+    func testReiterStartUndGruppen() {
+        let sections: [AdminSection] = [.tasks, .events, .todos, .members]
+        let start = VerwaltungReiter(key: VerwaltungReiter.start, titel: "Start", symbol: .start, bereiche: [.tasks])
+        XCTAssertTrue(VerwaltungOberste(sections: sections, reiter: start).istStart)
+        XCTAssertEqual(VerwaltungOberste(sections: sections, reiter: start).bereiche, [.tasks])
+        let planen = VerwaltungReiter(key: "g:planen", titel: "Planen", symbol: .start, bereiche: [.todos, .events])
+        let oben = VerwaltungOberste(sections: sections, reiter: planen)
+        XCTAssertNil(oben.einzelBereich)
+        XCTAssertFalse(oben.istStart)
+        // Reihenfolge der Einheit
+        XCTAssertEqual(oben.bereiche, [.events, .todos])
+    }
+
+    func testGewaehlteEinheitSonstDieErste() {
+        let a = AdminUnit(id: 1, name: "Verein")
+        let b = AdminUnit(id: 2, name: "Jägerzug", scope: "d")
+        XCTAssertEqual(VerwaltungOberste.einheit([a, b], key: "d:2"), b)
+        XCTAssertEqual(VerwaltungOberste.einheit([a, b], key: "d:9"), a)
+        XCTAssertEqual(VerwaltungOberste.einheit([a, b], key: nil), a)
+    }
+
+    func testKopfDerStartliste() {
+        let oben = VerwaltungOberste(sections: verein.sections, reiter: nil)
+        XCTAssertEqual(
+            oben.kopf(verein, suche: ""),
+            .init(arbeitsplatz: true, offenePunkte: true, kacheln: true, browserHinweis: true)
+        )
+        // Während einer Suche nur noch die Bereiche
+        XCTAssertEqual(
+            oben.kopf(verein, suche: "kasse"),
+            .init(arbeitsplatz: true, offenePunkte: false, kacheln: false, browserHinweis: false)
+        )
+        // Untereinheit: keine Kacheln, kein Ausweis
+        let zug = AdminUnit(id: 3, name: "Jägerzug", permissions: ["events.view"], scope: "d")
+        XCTAssertFalse(oben.kopf(zug, suche: "").kacheln)
+        // Anderer Reiter als Start: kein Arbeitsplatz, keine offenen Punkte
+        let planen = VerwaltungReiter(key: "g:planen", titel: "Planen", symbol: .start, bereiche: [.events])
+        let kopf = VerwaltungOberste(sections: verein.sections, reiter: planen).kopf(verein, suche: "")
+        XCTAssertFalse(kopf.arbeitsplatz)
+        XCTAssertFalse(kopf.offenePunkte)
+    }
 }

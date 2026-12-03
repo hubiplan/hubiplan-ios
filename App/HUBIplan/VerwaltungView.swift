@@ -326,22 +326,13 @@ private struct VerwaltungStart: View {
     /// Reiter der Leiste (Konto ohne Mitgliederbereich); nil: die ganze Startliste
     var reiter: VerwaltungReiter?
 
-    private var unit: AdminUnit { units.first { $0.key == unitKey } ?? units[0] }
+    private var unit: AdminUnit { VerwaltungOberste.einheit(units, key: unitKey) }
 
-    /// „Neu“, „Zu erledigen“ und die Kacheln stehen in den Reitern nur auf „Start“
-    private var istStart: Bool { reiter == nil || reiter?.key == VerwaltungReiter.start }
-
-    /// Reiter mit genau einem Bereich: Er zeigt den Bereich selbst, ohne Liste davor
-    private var einzelBereich: AdminSection? {
-        guard let reiter, reiter.einzeln, let bereich = reiter.bereiche.first, unit.sections.contains(bereich) else { return nil }
-        return bereich
-    }
-
-    /// Bereiche dieser Liste: alle oder nur die des Reiters
-    private var listenBereiche: [AdminSection] {
-        guard let reiter else { return unit.sections }
-        return unit.sections.filter { reiter.bereiche.contains($0) }
-    }
+    /// Oberste Ebene: Startliste, Liste des Reiters oder gleich sein einziger Bereich (Regel im Kern)
+    private var oben: VerwaltungOberste { VerwaltungOberste(sections: unit.sections, reiter: reiter) }
+    private var einzelBereich: AdminSection? { oben.einzelBereich }
+    private var listenBereiche: [AdminSection] { oben.bereiche }
+    private var kopf: VerwaltungOberste.Kopf { oben.kopf(unit, suche: suche) }
 
     @ViewBuilder
     private func ziel(_ bereich: AdminSection) -> some View {
@@ -392,7 +383,7 @@ private struct VerwaltungStart: View {
             }
             VerwaltungMeldung()
             // Arbeitsplatz (Gestaltung „Frisch mobil“): „Ausweis prüfen“ und „Neu“ ganz oben
-            if istStart, unit.canCheckCards || !unit.neuAktionen.isEmpty {
+            if kopf.arbeitsplatz {
                 Section {
                     HStack(spacing: Design.Abstand.klein) {
                         if unit.canCheckCards {
@@ -429,7 +420,7 @@ private struct VerwaltungStart: View {
                     .listRowInsets(EdgeInsets())
                 }
             }
-            if istStart, unit.sections.contains(.tasks), suche.isEmpty {
+            if kopf.offenePunkte {
                 Section {
                     NavigationLink {
                         OffenePunkteView(unit: unit)
@@ -442,7 +433,7 @@ private struct VerwaltungStart: View {
                     }
                 }
             }
-            if istStart, !unit.isDepartment, suche.isEmpty {
+            if kopf.kacheln {
                 Section {
                     KachelnUebersicht(
                         reloadKey: unit.key,
@@ -491,7 +482,7 @@ private struct VerwaltungStart: View {
                     }
                 }
             }
-            if !unit.sections.isEmpty, suche.isEmpty {
+            if kopf.browserHinweis {
                 Section {
                 } footer: {
                     Text(tr("Alles Weitere verwaltest du zurzeit im Browser."))

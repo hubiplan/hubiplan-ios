@@ -43,9 +43,19 @@ public struct SoftwareDeviceKeys: DeviceKeyStore {
     }
 }
 
+/// Hält den Schlüssel als Rohdaten: `P256.Signing.PrivateKey` ist unter Linux (swift-crypto)
+/// nicht `Sendable`, `Data` überall.
 struct SoftwareSigner: DeviceKeySigner {
-    let key: P256.Signing.PrivateKey
-    var publicKey: String { SignedFormat.publicKey(key.publicKey) }
+    private let raw: Data
+    let publicKey: String
     var inHardware: Bool { false }
-    func sign(_ message: Data) throws -> String { try SignedFormat.sign(message, with: key) }
+
+    init(key: P256.Signing.PrivateKey) {
+        raw = key.rawRepresentation
+        publicKey = SignedFormat.publicKey(key.publicKey)
+    }
+
+    func sign(_ message: Data) throws -> String {
+        try SignedFormat.sign(message, with: P256.Signing.PrivateKey(rawRepresentation: raw))
+    }
 }
