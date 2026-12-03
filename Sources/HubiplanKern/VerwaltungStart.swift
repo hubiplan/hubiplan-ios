@@ -200,3 +200,50 @@ extension AdminUnit {
         return liste
     }
 }
+
+/// Was die oberste Ebene der Verwaltung zeigt, ohne Oberfläche prüfbar (`VerwaltungView`).
+/// Gleiche Regel wie `verwaltungOberste` der Android-App, gleiche Fälle in den Tests.
+public struct VerwaltungOberste: Equatable, Sendable {
+    /// Reiter mit genau einem Bereich, den die Einheit hat: dieser Bereich statt der Startliste
+    public var einzelBereich: AdminSection?
+    /// Startliste mit „Neu“, „Zu erledigen“ und Kacheln: ohne Reiter oder im Reiter „Start“
+    public var istStart: Bool
+    /// Bereiche der Liste: alle der Einheit oder nur die des Reiters
+    public var bereiche: [AdminSection]
+
+    public init(sections: [AdminSection], reiter: VerwaltungReiter?) {
+        if let reiter, reiter.einzeln, let bereich = reiter.bereiche.first, sections.contains(bereich) {
+            einzelBereich = bereich
+        } else {
+            einzelBereich = nil
+        }
+        istStart = reiter == nil || reiter?.key == VerwaltungReiter.start
+        bereiche = reiter.map { r in sections.filter { r.bereiche.contains($0) } } ?? sections
+    }
+
+    /// Gewählte Einheit; unbekannter oder fehlender Schlüssel: die erste
+    public static func einheit(_ units: [AdminUnit], key: String?) -> AdminUnit {
+        units.first { $0.key == key } ?? units[0]
+    }
+
+    /// Zeilen über den Bereichen, die die Startliste der Einheit zeigt
+    public struct Kopf: Equatable, Sendable {
+        /// „Ausweis prüfen“ und „Neu“
+        public var arbeitsplatz: Bool
+        /// „Zu erledigen“ mit Zähler (nicht während einer Suche)
+        public var offenePunkte: Bool
+        /// Kacheln der Startseite (nur Verein, nicht während einer Suche)
+        public var kacheln: Bool
+        /// Hinweis „Alles Weitere im Browser“ unter der Liste
+        public var browserHinweis: Bool
+    }
+
+    public func kopf(_ unit: AdminUnit, suche: String) -> Kopf {
+        Kopf(
+            arbeitsplatz: istStart && (unit.canCheckCards || !unit.neuAktionen.isEmpty),
+            offenePunkte: istStart && unit.sections.contains(.tasks) && suche.isEmpty,
+            kacheln: istStart && !unit.isDepartment && suche.isEmpty,
+            browserHinweis: !unit.sections.isEmpty && suche.isEmpty
+        )
+    }
+}
