@@ -23,12 +23,9 @@ struct HauptView: View {
 
     /// Nur Verwaltung: nicht auf einem Reiter bleiben, den es (in dieser Einheit) nicht gibt
     private func reiterPruefen() {
-        guard model.nurVerwaltung else {
-            if tab.hasPrefix("v:") { tab = "start" }
-            return
+        if let neu = Reiterfuehrung.verwaltungKorrektur(tab: tab, nurVerwaltung: model.nurVerwaltung, reiter: verwaltungReiter.map(\.key)) {
+            tab = neu
         }
-        let erlaubt = verwaltungReiter.map { "v:\($0.key)" } + ["v:\(VerwaltungReiter.ich)"]
-        if !erlaubt.contains(tab) { tab = "v:\(VerwaltungReiter.start)" }
     }
 
     /// Eigene Teile, damit der Übersetzer `body` in vertretbarer Zeit prüfen kann
@@ -117,12 +114,12 @@ struct HauptView: View {
         }
         // Der fünfte Reiter wechselt (Rechte geladen, andere Wahl): nicht auf einem Reiter bleiben, den es nicht mehr gibt
         .onChange(of: fuenfter) { _, _ in
-            if !model.nurVerwaltung, !availableTabs.contains(tab) { tab = "start" }
+            if let neu = Reiterfuehrung.leistenKorrektur(tab: tab, nurVerwaltung: model.nurVerwaltung, leiste: availableTabs) { tab = neu }
             reiterPruefen()
         }
         .onChange(of: model.nurVerwaltung) { _, _ in reiterPruefen() }
         .onChange(of: model.ohneInhalt) { _, leer in
-            if leer, tab != "konto" { tab = "start" } else if !leer, tab == "konto" { tab = "start" }
+            if let neu = Reiterfuehrung.leerKorrektur(tab: tab, leer: leer) { tab = neu }
         }
         .onChange(of: verwaltungReiter.map(\.key)) { _, _ in reiterPruefen() }
         .task {
