@@ -28,7 +28,12 @@ struct NotenView: View {
     var body: some View {
         ListeDetail(path: $path, leer: tr("Mappe auswählen")) { auswahl in
             List(selection: auswahl) {
-                if let message = model.error {
+                if model.scoresOffline {
+                    Section {
+                        MeldungText(tr("Ohne Netz: Noten vom letzten Abgleich. Geöffnete Stücke und die Mappen der nächsten Proben und Auftritte liegen auf dem Gerät."), .hinweis)
+                        Button(tr("Erneut versuchen")) { Task { await model.refreshScores() } }
+                    }
+                } else if let message = model.error {
                     Section {
                         MeldungText(message, .fehler)
                         Button(tr("Erneut versuchen")) { Task { await model.refreshScores() } }
@@ -238,6 +243,8 @@ struct NotenPult: View {
     @State private var ownSeq: Int64 = 0
     @State private var choosing = false
     @State private var hint: String?
+    /// Nachtmodus: helle Noten auf Schwarz, bleibt auf diesem Gerät gemerkt (wie Android)
+    @AppStorage("notenpult.nacht") private var nacht = false
 
     /// Vorgabe mit dem Ort des Stücks in den eigenen Noten (nil: nicht dabei).
     struct Vorgabe: Equatable {
@@ -384,9 +391,15 @@ struct NotenPult: View {
     var body: some View {
         GeometryReader { area in
             ZStack {
-                Color.white.ignoresSafeArea()
+                (nacht ? Color.black : Color.white).ignoresSafeArea()
                 if let document {
-                    PdfSeite(document: document, page: at.page)
+                    Group {
+                        if nacht {
+                            PdfSeite(document: document, page: at.page).colorInvert()
+                        } else {
+                            PdfSeite(document: document, page: at.page)
+                        }
+                    }
                         .accessibilityLabel(tr("Seite {seite} von {seiten}", ["seite": at.page + 1, "seiten": pages]))
                         // Blättern und Schließen ohne Sehen: Wischen nach oben/unten und Aktionen
                         // (UX-Audit 16.11., IOS-13)
@@ -429,6 +442,15 @@ struct NotenPult: View {
                             .font(.hubi(.footnote)).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 12)
+                    Button {
+                        nacht.toggle()
+                    } label: {
+                        Label(tr("Nachtmodus"), systemImage: nacht ? "moon.fill" : "moon")
+                            .labelStyle(.iconOnly)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel(tr("Nachtmodus"))
+                    .accessibilityAddTraits(nacht ? .isSelected : [])
                     if canSend {
                         Button {
                             choosing = true
@@ -513,7 +535,7 @@ struct NotenPult: View {
                     .padding(.bottom, 8)
             }
         }
-        .preferredColorScheme(.light)
+        .preferredColorScheme(nacht ? .dark : .light)
         .statusBarHidden(!header)
         .focusable()
         .focused($focused)

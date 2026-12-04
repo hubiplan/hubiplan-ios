@@ -1493,5 +1493,12 @@
  "Nachweise": "Certificates",
  "Mehr": "More",
  "Für dieses Konto gibt es in der App nichts: Es hat weder Zugang zum Mitgliederbereich noch etwas zu verwalten. Bitte wende dich an deinen Verein.": "There is nothing in the app for this account: it has neither access to the member area nor anything to manage. Please contact your club.",
- "Was in der Verwaltung auf dich wartet": "What is waiting for you in administration"
+ "Was in der Verwaltung auf dich wartet": "What is waiting for you in administration",
+ "Nachtmodus": "Night mode",
+ "Ohne Netz: Noten vom letzten Abgleich. Geöffnete Stücke und die Mappen der nächsten Proben und Auftritte liegen auf dem Gerät.": "Offline: sheet music from the last sync. Pieces you have opened and the folders for upcoming rehearsals and performances are stored on this device.",
+ "{x1} offen": "{x1} open",
+ "Alles bezahlt": "All paid",
+ "Anschrift, Kontakt, Mitgliedschaft": "Address, contact, membership",
+ "Anschrift, Telefonnummer, Mitgliedschaft": "Address, phone, membership",
+ "Dienste übernehmen und absagen": "Take on and cancel shifts"
 }

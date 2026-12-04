@@ -168,9 +168,11 @@ public struct PortalAccess: Decodable, Equatable, Identifiable, Sendable {
     public var trainingEnabled: Bool
     public var shootingLogEnabled: Bool
     public var trainingCheckin: Int
+    /// Vereinsfarben der Einheit (mit Vererbung Zug ← Verein ← Dachverband; ältere Stände: fehlt)
+    public var theme: ClubTheme?
 
     enum CodingKeys: String, CodingKey {
-        case id, modules, musician, company
+        case id, modules, musician, company, theme
         case competitionsEnabled = "competitions_enabled"
         case entriesEnabled = "entries_enabled"
         case bookingsEnabled = "bookings_enabled"
@@ -235,6 +237,7 @@ public struct PortalAccess: Decodable, Equatable, Identifiable, Sendable {
         trainingEnabled = try c.decodeIfPresent(Bool.self, forKey: .trainingEnabled) ?? false
         shootingLogEnabled = try c.decodeIfPresent(Bool.self, forKey: .shootingLogEnabled) ?? false
         trainingCheckin = try c.decodeIfPresent(Int.self, forKey: .trainingCheckin) ?? 0
+        theme = try? c.decodeIfPresent(ClubTheme.self, forKey: .theme)
     }
 
     /// Name der Einheit (Anzeigename, sonst Vereinsname)

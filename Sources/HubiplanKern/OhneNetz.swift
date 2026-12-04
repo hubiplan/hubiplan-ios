@@ -1,7 +1,7 @@
 import Foundation
 
-// Ohne Netz lesen (UX-Audit 16.11., IOS-24, wie Android AND-07) und ungelesene Mitteilungen
-// (IOS-22, wie Android AND-15). Abgelegt werden nur Termine und Mitteilungen des Mitglieds,
+// Ohne Netz lesen (UX-Audit 16.11., IOS-24, wie Android AND-07; Noten siehe NotenAblage.swift) und ungelesene Mitteilungen
+// (IOS-22, wie Android AND-15). Abgelegt werden nur Termine, Mitteilungen und Noten des Mitglieds,
 // verschlüsselt mit einem Schlüssel aus dem Schlüsselbund des Kontos; beim Abmelden wird alles
 // gelöscht. Verwaltungsdaten kommen hier nie hinein.
 
@@ -59,12 +59,12 @@ public struct OfflineBox: Sendable {
         return secrets.read(OfflineBox.keyName) == text ? fresh : nil
     }
 
-    private func seal(_ plain: Data, _ name: String) {
+    func seal(_ plain: Data, _ name: String) {
         guard let key = key(create: true), let sealed = try? AES.GCM.seal(plain, using: key).combined else { return }
         _ = files.write(name, sealed)
     }
 
-    private func unseal(_ name: String) -> Data? {
+    func unseal(_ name: String) -> Data? {
         guard let key = key(create: false), let sealed = files.read(name),
               let box = try? AES.GCM.SealedBox(combined: sealed)
         else { return nil }

@@ -28,6 +28,11 @@ final class IchTests: XCTestCase {
         let paid = try JSONDecoder().decode(MyInvoices.self, from: Data(#"{"invoices":[{"id":8,"status":"paid"},{"id":7,"status":"paid"}]}"#.utf8))
         XCTAssertEqual(paid.preview.map(\.id), [8])
         XCTAssertEqual(list.openSum, "1.272,50\u{00A0}€")
+        // Kurzstand und Zähler in der Liste „Ich“ (wie Android)
+        XCTAssertEqual(list.summary, "1.272,50\u{00A0}€ offen")
+        XCTAssertEqual(list.openCount, 2)
+        XCTAssertEqual(paid.summary, "Alles bezahlt")
+        XCTAssertEqual(paid.openCount, 0)
         XCTAssertEqual(list.sorted[0].headline, "R-2026-0031 · 01.11.2026 · Zug 1")
         XCTAssertEqual(list.sorted[0].stateText, "Offen: 1.260,50\u{00A0}€, fällig am 30.11.2026")
         XCTAssertEqual(list.sorted[2].headline, "R-2026-0007 · 15.01.2026 · Schützenverein Musterstadt")
@@ -38,6 +43,7 @@ final class IchTests: XCTestCase {
         XCTAssertEqual(list.openSum, "€1,272.50")
         let none = try JSONDecoder().decode(MyInvoices.self, from: Data("{}".utf8))
         XCTAssertNil(none.openSum)
+        XCTAssertEqual(none.summary, "No invoices")
     }
 
     func testGeld() {

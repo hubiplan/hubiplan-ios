@@ -50,24 +50,44 @@ public enum IchGruppe: String, CaseIterable, Sendable {
     }
 
     /// Gruppe eines Bereichs; nil: der Bereich steht im Reiter „Neues“ (Pinnwand, Umfragen)
-    /// oder ist unbekannt.
+    /// oder ist unbekannt. Wie Android: Lastschrift steht bei den Rechnungen, die Kündigung bei den
+    /// eigenen Daten (UX-Evaluation 04.12.2026).
     public static func gruppe(_ bereich: String) -> IchGruppe? {
         switch bereich {
-        case "rechnungen", "lastschrift", "nachweise", "bestellungen", "auslagen": return .geld
-        case "training", "ergebnisse", "abwesenheiten", "belegung": return .mitmachen
+        case "rechnungen", "nachweise", "bestellungen", "auslagen": return .geld
+        case "training", "ergebnisse", "abwesenheiten", "helferdienste", "belegung": return .mitmachen
         case "versammlungen", "dokumente": return .verein
-        case "daten", "kuendigung", "mitarbeiter": return .daten
+        case "daten", "mitarbeiter": return .daten
         default: return nil
         }
     }
 
-    /// Reihenfolge der Bereiche innerhalb von „Mein Bereich“.
+    /// Reihenfolge der Bereiche innerhalb von „Mein Bereich“ (wie Android `IchBereich`).
     public static let bereiche = [
-        "rechnungen", "lastschrift", "nachweise", "bestellungen", "auslagen",
-        "training", "ergebnisse", "abwesenheiten", "belegung",
+        "rechnungen", "nachweise", "bestellungen", "auslagen",
+        "training", "ergebnisse", "abwesenheiten", "helferdienste", "belegung",
         "versammlungen", "dokumente",
-        "daten", "kuendigung", "mitarbeiter",
+        "daten", "mitarbeiter",
     ]
+
+    /// Symbol eines Bereichs in der Liste (wie Android `ichSymbol`).
+    public static func symbol(_ bereich: String) -> Strichsymbol {
+        switch bereich {
+        case "rechnungen": return .rechnung
+        case "nachweise": return .nachweis
+        case "bestellungen": return .bestellung
+        case "auslagen": return .geld
+        case "training": return .training
+        case "ergebnisse": return .wettbewerb
+        case "abwesenheiten": return .abwesenheit
+        case "helferdienste": return .helfer
+        case "belegung": return .belegung
+        case "versammlungen": return .versammlung
+        case "dokumente": return .dokument
+        case "mitarbeiter": return .firma
+        default: return .meineDaten
+        }
+    }
 
     /// Vorhandene Bereiche in ihren Gruppen, in fester Reihenfolge; leere Gruppen fallen weg.
     public static func gruppen(_ vorhanden: Set<String>) -> [(gruppe: IchGruppe, bereiche: [String])] {

@@ -16,10 +16,15 @@ func zeitraum(_ from: String, _ to: String) -> String {
 /// Reiter „Aufgaben“: freigegebene Aufgaben und Helferdienste des Mitgliederbereichs.
 struct AufgabenView: View {
     @EnvironmentObject private var model: AppModel
-    @State private var helpers = Demo.section == "helfer"
+    @State private var helpers: Bool
     @State private var done = false
     /// Geöffnete Aufgabe; auf dem iPad steht sie rechts neben der Liste
     @State private var path: [Int] = []
+
+    /// `helfer`: gleich die Helferdienste zeigen (aus „Ich“)
+    init(helfer: Bool = false) {
+        _helpers = State(initialValue: helfer || Demo.section == "helfer")
+    }
 
     private var both: Bool { model.access?.hasTodos == true && model.access?.hasHelpers == true }
     private var showHelpers: Bool {

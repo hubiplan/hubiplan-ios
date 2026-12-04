@@ -52,7 +52,7 @@ private struct KachelKarte: View {
             Text(tile.title).font(.hubi(.headline)).accessibilityAddTraits(.isHeader)
             if let c = tile.content {
                 if !c.reason.isEmpty {
-                    Text(c.reason).font(.hubi(.subheadline).weight(.semibold)).foregroundStyle(Color.accentColor)
+                    Text(c.reason).font(.hubi(.subheadline).weight(.semibold)).foregroundStyle(.tint)
                 }
                 if !c.figures.isEmpty {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), alignment: .leading)], alignment: .leading, spacing: 6) {
