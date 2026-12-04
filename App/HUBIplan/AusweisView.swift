@@ -118,7 +118,7 @@ struct AusweisView: View {
         let access = model.access
         switch schluessel {
         case "daten":
-            return (model.profile?.isOrganization == true ? tr("Anschrift, Kontakt, Mitgliedschaft") : tr("Anschrift, Telefon, Mitgliedschaft"), 0)
+            return (model.profile?.isOrganization == true ? tr("Anschrift, Kontakt, Mitgliedschaft") : tr("Anschrift, Telefonnummer, Mitgliedschaft"), 0)
         case "rechnungen":
             return (model.invoices?.summary ?? "", model.invoices?.openCount ?? 0)
         case "nachweise":
