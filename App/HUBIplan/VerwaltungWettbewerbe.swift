@@ -395,7 +395,8 @@ private struct StandWeb: UIViewRepresentable {
             if let url = action.request.url {
                 if StandLink.sameInstance(server: server, url: url.absoluteString) {
                     webView.load(action.request)
-                } else if url.scheme == "https" {
+                } else if url.scheme == "https", action.navigationType == .linkActivated {
+                    // Nur nach einem Tipp auf einen Link, wie beim Navigieren (MOB-L1)
                     UIApplication.shared.open(url)
                 }
             }

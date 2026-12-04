@@ -187,18 +187,26 @@ final class EntwurfsOrdner: DraftFiles, @unchecked Sendable {
         return dated.map { $0.name }
     }
 
+    /// Datei im Ordner; nur einfache Namen, nie ein Pfad nach außen (Sicherheitsprüfung 04.12.2026, MOB-L1)
+    private func datei(_ name: String) -> URL? {
+        guard !name.isEmpty, name != ".", name != "..", !name.contains("/"), !name.contains("\\") else { return nil }
+        return dir.appendingPathComponent(name)
+    }
+
     func read(_ name: String) -> Data? {
-        try? Data(contentsOf: dir.appendingPathComponent(name))
+        guard let url = datei(name) else { return nil }
+        return try? Data(contentsOf: url)
     }
 
     func write(_ name: String, _ data: Data) -> Bool {
+        guard let url = datei(name) else { return false }
         do {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             var folder = dir
             var values = URLResourceValues()
             values.isExcludedFromBackup = true
             try? folder.setResourceValues(values)
-            try data.write(to: dir.appendingPathComponent(name), options: [.atomic, .completeFileProtection])
+            try data.write(to: url, options: [.atomic, .completeFileProtection])
             return true
         } catch {
             return false
@@ -206,7 +214,8 @@ final class EntwurfsOrdner: DraftFiles, @unchecked Sendable {
     }
 
     func delete(_ name: String) {
-        try? FileManager.default.removeItem(at: dir.appendingPathComponent(name))
+        guard let url = datei(name) else { return }
+        try? FileManager.default.removeItem(at: url)
     }
 
     /// Änderungsdatum des Ordners (Alter einer Quarantäne ohne lesbares `konto.json`)
