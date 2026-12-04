@@ -69,6 +69,18 @@ final class VerwaltungEinlassTests: XCTestCase {
         XCTAssertEqual(l.participants[2].checkedInAt, "2099-07-03T15:00:00+02:00")
     }
 
+    /// UX-Evaluation 04.12. (P0): wartende Einlässe überstehen Verlassen und Sperre.
+    func testWartendeEinlaesseBleibenJeTerminErhalten() {
+        let store = EinlassWarteschlange()
+        let key = EinlassWarteschlange.key(account: "konto", scope: "u", unit: 1, event: 5)
+        let q = [PendingCheckIn(participant: 2, undo: false), PendingCheckIn(participant: 3, undo: false)]
+        store.set(key, q)
+        XCTAssertEqual(store.get(key), q)
+        XCTAssertEqual(store.get(EinlassWarteschlange.key(account: "konto", scope: "u", unit: 1, event: 6)), [])
+        store.set(key, [])
+        XCTAssertEqual(store.get(key), [])
+    }
+
     func testErgebnisGutOderAuffaellig() throws {
         let ok = try JSONDecoder().decode(CheckInResult.self, from: Data(#"{"result":"ok","message":"Eingelassen.","participant":null}"#.utf8))
         let schon = try JSONDecoder().decode(CheckInResult.self, from: Data(#"{"result":"already","message":"Schon eingelassen."}"#.utf8))
