@@ -198,6 +198,15 @@ public struct MyInvoices: Decodable, Equatable, Sendable {
         let amounts = invoices.filter(\.open).compactMap { Geld.cents($0.outstanding) }
         return amounts.isEmpty ? nil : Geld.format(cents: amounts.reduce(0, +))
     }
+
+    /// Zahl offener Rechnungen (Zähler in der Liste „Ich“, wie Android).
+    public var openCount: Int { invoices.filter(\.open).count }
+
+    /// Kurzstand unter „Rechnungen“ (wie Android `invoiceSummary`).
+    public var summary: String {
+        if let sum = openSum { return tr("{x1} offen", ["x1": sum]) }
+        return invoices.isEmpty && collective.isEmpty ? tr("Keine Rechnungen") : tr("Alles bezahlt")
+    }
 }
 
 /// Beträge der Schnittstelle („60.00“) für die Anzeige („60,00 €“), ohne Rundungsfehler.

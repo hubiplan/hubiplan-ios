@@ -353,11 +353,21 @@ struct TerminZeile: View {
 
 /// Zugang (Verein und Person) wählen, in jedem Reiter oben links (UX-Audit 16.11., IOS-07).
 /// Nur bei mehr als einem Zugang; zwei Zugänge desselben Vereins tragen den Namen der Person.
+/// Oben rechts in jedem Reiter „Mein Konto“, wie in der Android-App und im Browser
+/// (UX-Evaluation 04.12.2026).
 private struct ZugangsWahl: ViewModifier {
     @EnvironmentObject private var model: AppModel
+    @State private var konto = false
 
     func body(content: Content) -> some View {
         content.toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    konto = true
+                } label: {
+                    Label(tr("Mein Konto"), systemImage: "person.crop.circle")
+                }
+            }
             if model.accesses.count > 1 {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
@@ -379,6 +389,16 @@ private struct ZugangsWahl: ViewModifier {
                 }
             }
         }
+        .sheet(isPresented: $konto) {
+            NavigationStack {
+                KontoView()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(tr("Fertig")) { konto = false }
+                        }
+                    }
+            }
+        }
     }
 }
 
@@ -386,7 +406,7 @@ extension View {
     func zugangsWahl() -> some View { modifier(ZugangsWahl()) }
 }
 
-/// „Mein Konto“: Konten, Trennen, Gerätekalender. Erreichbar über den Knopf im Reiter „Ich“.
+/// „Mein Konto“: Konten, Trennen, Gerätekalender. Erreichbar oben rechts in jedem Reiter.
 /// Unterseiten von „Mein Konto“ wie in der Android-App (UX-Audit 16.11., AND-25 und IOS-17):
 /// jede Einstellung in zwei Tipps statt in einer langen Seite.
 enum KontoSeite: String, CaseIterable, Identifiable {

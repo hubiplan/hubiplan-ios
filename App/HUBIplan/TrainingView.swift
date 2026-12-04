@@ -65,7 +65,11 @@ struct TrainingView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("\(Zeit.plainDate(e.date)): \(e.discipline)").font(.hubi(.headline))
                                 if !e.details.isEmpty { Text(e.details).font(.hubi(.footnote)) }
-                                Text(e.statusLabel).font(.hubi(.caption)).foregroundStyle(e.status == "rejected" ? Color.fehlerText : Color.accentColor)
+                                if e.status == "rejected" {
+                                    Text(e.statusLabel).font(.hubi(.caption)).foregroundStyle(Color.fehlerText)
+                                } else {
+                                    Text(e.statusLabel).font(.hubi(.caption)).foregroundStyle(.tint)
+                                }
                                 if e.canWithdraw {
                                     Button(tr("Zurückziehen")) {
                                         act(done: tr("Meldung zurückgezogen.")) { api, id in

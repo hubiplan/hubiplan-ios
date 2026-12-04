@@ -82,7 +82,7 @@ private struct MitteilungenListe: View {
                     VStack(alignment: .leading, spacing: 4) {
                         // Neu: Punkt und Wort, nicht nur Farbe (IOS-22)
                         if unread {
-                            Text(tr("● neu")).font(.hubi(.footnote).bold()).foregroundStyle(Color.accentColor)
+                            Text(tr("● neu")).font(.hubi(.footnote).bold()).foregroundStyle(.tint)
                         }
                         Text(item.subject).font(unread ? .hubi(.headline).weight(.heavy) : .hubi(.headline))
                         Text(kopfzeile(item)).font(.hubi(.footnote)).foregroundStyle(.secondary)

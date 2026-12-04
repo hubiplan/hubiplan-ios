@@ -66,16 +66,18 @@ struct AusweisView: View {
     @State private var showBookings = Demo.active && Demo.section == "belegung"
     @State private var showAbsences = Demo.active && Demo.section == "abwesenheiten"
     @State private var showAccount = Demo.active && Demo.tab == "konto"
+    @State private var showInvoices = false
     @AppStorage(Reiter.wahlSchluessel) private var wahl = ""
     @State private var showAdmin = Demo.active && ["verwaltung", "freischalten", "offen", "meldungen", "mitglieder", "mitglied", "stammdaten", "austritt", "folgen", "akte", "ehrung", "zusatzfelder", "bank", "aufnahme", "dubletten", "anlaesse", "ausweispruefung", "vtermine", "vtermin", "neuertermin", "kasse", "buchung", "neuebuchung", "quittung", "entwuerfe", "vrechnungen", "vrechnung", "vaufgaben", "vaufgabe", "neueaufgabe", "partner", "qualifikationen", "fristen", "frist", "wettbewerbe", "standcode"].contains(Demo.section)
+
+    /// Helferdienste: Blatt mit dem Reiter „Aufgaben“ auf der Seite der Dienste
+    @State private var showHelpers = false
 
     /// Bereiche, die dieser Zugang gerade hat (Schlüssel wie `IchGruppe.bereiche`).
     private var vorhanden: Set<String> {
         var da: Set<String> = []
         if model.profile != nil { da.insert("daten") }
-        if model.profile?.cancellation?.shown == true { da.insert("kuendigung") }
-        if model.invoices != nil { da.insert("rechnungen") }
-        if model.mandate?.shown == true { da.insert("lastschrift") }
+        if model.invoices != nil || model.mandate?.shown == true { da.insert("rechnungen") }
         if model.meetings != nil { da.insert("versammlungen") }
         if model.orders != nil { da.insert("bestellungen") }
         if model.expenses != nil { da.insert("auslagen") }
@@ -85,58 +87,114 @@ struct AusweisView: View {
             if access.hasFeeProofs, model.feeProofs != nil { da.insert("nachweise") }
             if access.hasResults || access.hasEntries { da.insert("ergebnisse") }
             if access.hasAbsences { da.insert("abwesenheiten") }
+            if access.hasHelpers { da.insert("helferdienste") }
             if access.hasBookings { da.insert("belegung") }
             if access.company { da.insert("mitarbeiter") }
         }
         return da
     }
 
-    @ViewBuilder
-    private func bereich(_ schluessel: String) -> some View {
+    private func titel(_ schluessel: String) -> String {
+        switch schluessel {
+        case "daten": return tr("Meine Daten")
+        case "rechnungen": return tr("Rechnungen")
+        case "nachweise": return tr("Beitragsnachweise")
+        case "bestellungen": return tr("Bestellungen")
+        case "auslagen": return tr("Auslagen")
+        case "training": return tr("Training")
+        case "ergebnisse": return tr("Wettbewerbe")
+        case "abwesenheiten": return tr("Abwesenheiten")
+        case "helferdienste": return tr("Helferdienste")
+        case "belegung": return tr("Belegung")
+        case "versammlungen": return tr("Versammlungen")
+        case "dokumente": return tr("Dokumente")
+        case "mitarbeiter": return tr("Mitarbeiter")
+        default: return ""
+        }
+    }
+
+    /// Kurzstand unter dem Namen und Zahl dessen, was offen ist (wie Android).
+    private func kurzstand(_ schluessel: String) -> (detail: String, anzahl: Int) {
+        let access = model.access
         switch schluessel {
         case "daten":
-            if let profile = model.profile { MeineDaten(profile: profile) }
-        case "kuendigung":
-            if let cancellation = model.profile?.cancellation { KuendigungAbschnitt(info: cancellation) }
+            return (model.profile?.isOrganization == true ? tr("Anschrift, Kontakt, Mitgliedschaft") : tr("Anschrift, Telefon, Mitgliedschaft"), 0)
         case "rechnungen":
-            if let invoices = model.invoices {
-                MeineRechnungen(list: invoices, kurz: !(Demo.active && Demo.section == "rechnungen")).id("rechnungen")
-            }
-        case "lastschrift":
-            if let mandate = model.mandate { MeinMandat(state: mandate) }
+            return (model.invoices?.summary ?? "", model.invoices?.openCount ?? 0)
         case "nachweise":
-            IchVerweis(title: tr("Beitragsnachweise"), detail: feeProofSummary(due: model.access?.feeProofsDue ?? 0)) { BeitragsnachweiseView() }
+            return (feeProofSummary(due: access?.feeProofsDue ?? 0), access?.feeProofsDue ?? 0)
         case "bestellungen":
-            IchVerweis(title: tr("Bestellungen"), detail: model.orders?.summary ?? "") { BestellungenView() }
+            return (model.orders?.summary ?? "", model.orders?.openCount ?? access?.ordersOpen ?? 0)
         case "auslagen":
-            IchVerweis(title: tr("Auslagen"), detail: model.expenses?.summary ?? "") { AuslagenView() }
+            return (model.expenses?.summary ?? "", model.expenses?.claims.filter(\.asksMe).count ?? access?.expensesQuestions ?? 0)
         case "training":
-            IchVerweis(title: tr("Training"), detail: model.access?.trainingHint ?? "") { TrainingView() }
+            return (access?.trainingHint ?? "", access?.trainingCheckin ?? 0)
         case "ergebnisse":
-            IchVerweis(
-                title: tr("Wettbewerbe"),
-                detail: model.access?.hasEntries == true ? tr("Meldungen, Plätze, Werte und Titel") : tr("Meine Ergebnisse und Ranglisten")
-            ) { ErgebnisseView() }
+            return (access?.hasEntries == true ? tr("Meldungen, Plätze, Werte und Titel") : tr("Meine Ergebnisse und Ranglisten"), 0)
         case "abwesenheiten":
-            IchVerweis(title: tr("Abwesenheiten"), detail: tr("Wann du nicht mitspielen kannst")) { AbwesenheitenView() }
+            return (tr("Wann du nicht mitspielen kannst"), 0)
+        case "helferdienste":
+            return (tr("Dienste übernehmen und absagen"), 0)
         case "belegung":
-            IchVerweis(title: tr("Belegung"), detail: tr("Vereinsheim, Räume oder Material anfragen")) { BelegungView() }
+            return (tr("Vereinsheim, Räume oder Material anfragen"), 0)
         case "versammlungen":
-            if let meetings = model.meetings {
-                IchVerweis(title: tr("Versammlungen"), detail: versammlungenKurz(meetings)) { VersammlungenView() }
-            }
+            return (model.meetings.map(versammlungenKurz) ?? "", model.meetings?.upcoming.count ?? 0)
         case "dokumente":
-            IchVerweis(title: tr("Dokumente"), detail: trn("1 Dokument", "{n} Dokumente", model.documents?.count ?? 0)) { DokumenteView() }
+            return (trn("1 Dokument", "{n} Dokumente", model.documents?.count ?? 0), 0)
         case "mitarbeiter":
-            IchVerweis(title: tr("Mitarbeiter"), detail: tr("Für wen die Firma zahlt")) { MitarbeiterView() }
+            return (tr("Für wen die Firma zahlt"), 0)
         default:
-            EmptyView()
+            return ("", 0)
+        }
+    }
+
+    /// Seite hinter einer Zeile.
+    @ViewBuilder
+    private func ziel(_ schluessel: String) -> some View {
+        switch schluessel {
+        case "daten":
+            IchSeite(titel: tr("Meine Daten")) {
+                if let profile = model.profile { MeineDaten(profile: profile) }
+                if let cancellation = model.profile?.cancellation, cancellation.shown { KuendigungAbschnitt(info: cancellation) }
+            }
+        case "rechnungen":
+            IchSeite(titel: tr("Rechnungen"), dateien: true) {
+                if let invoices = model.invoices { MeineRechnungen(list: invoices, ueberschrift: false) }
+                if let mandate = model.mandate { MeinMandat(state: mandate) }
+            }
+        case "nachweise": BeitragsnachweiseView()
+        case "bestellungen": BestellungenView()
+        case "auslagen": AuslagenView()
+        case "training": TrainingView()
+        case "ergebnisse": ErgebnisseView()
+        case "abwesenheiten": AbwesenheitenView()
+        case "belegung": BelegungView()
+        case "versammlungen": VersammlungenView()
+        case "dokumente": DokumenteView()
+        case "mitarbeiter": MitarbeiterView()
+        default: EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func zeile(_ schluessel: String) -> some View {
+        let stand = kurzstand(schluessel)
+        if schluessel == "helferdienste" {
+            Zeile(titel: titel(schluessel), detail: stand.detail, symbol: IchGruppe.symbol(schluessel), anzahl: stand.anzahl, aktion: { showHelpers = true })
+        } else {
+            NavigationLink {
+                ziel(schluessel)
+            } label: {
+                Zeile(titel: titel(schluessel), detail: stand.detail, symbol: IchGruppe.symbol(schluessel), anzahl: stand.anzahl, verweis: true)
+            }
+            .buttonStyle(.plain)
+            .id(schluessel)
         }
     }
 
     var body: some View {
         NavigationStack {
-            ScrollViewReader { proxy in
+            ScrollViewReader { _ in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     switch CardAnzeige.from(stored: model.card, offline: model.cardOffline) {
@@ -176,12 +234,24 @@ struct AusweisView: View {
                     // wenn sie nicht selbst Reiter ist (dann gleich unter dem Ausweis, IOS-17).
                     if let units = model.adminOverview?.allUnits, !units.isEmpty,
                        Zustand.fuenfterReiter(model.fuenfteReiter, wahl: Demo.active ? Demo.tab : wahl) != "verwaltung" {
-                        IchVerweis(title: tr("Verwaltung"), detail: units.map(\.name).joined(separator: ", ")) { VerwaltungView() }
+                        Karte {
+                            NavigationLink { VerwaltungView() } label: {
+                                Zeile(titel: tr("Verwaltung"), detail: units.map(\.name).joined(separator: ", "), symbol: .verwaltung, verweis: true)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(.top, Design.Abstand.klein)
                     }
-                    // „Mein Bereich“ in vier Gruppen; Pinnwand und Umfragen stehen im Reiter „Neues“
+                    // „Mein Bereich“ in vier Gruppen als Karten mit Zeilen wie in der Android-App
+                    // (UX-Evaluation 04.12.2026); Pinnwand und Umfragen stehen im Reiter „Neues“
                     ForEach(IchGruppe.gruppen(vorhanden), id: \.gruppe) { eintrag in
                         Abschnittstitel(eintrag.gruppe.titel).padding(.top, Design.Abstand.mittel)
-                        ForEach(eintrag.bereiche, id: \.self) { bereich($0) }
+                        Karte {
+                            ForEach(Array(eintrag.bereiche.enumerated()), id: \.element) { nummer, schluessel in
+                                if nummer > 0 { Divider().overlay(Color.hubiLinie).padding(.leading, Design.Abstand.rand) }
+                                zeile(schluessel)
+                            }
+                        }
                     }
                 }
                 .frame(maxWidth: 520, alignment: .leading)
@@ -190,7 +260,7 @@ struct AusweisView: View {
             }
             .onChange(of: model.invoices) {
                 // Vorführmodus: für das Bildschirmfoto gleich zu den Rechnungen
-                if Demo.active && Demo.section == "rechnungen" { proxy.scrollTo("rechnungen", anchor: .bottom) }
+                if Demo.active && Demo.section == "rechnungen" { showInvoices = true }
             }
             }
             .navigationTitle(tr("Ich"))
@@ -201,16 +271,9 @@ struct AusweisView: View {
             .navigationDestination(isPresented: $showBookings) { BelegungView() }
             .navigationDestination(isPresented: $showAbsences) { AbwesenheitenView() }
             .navigationDestination(isPresented: $showAccount) { KontoView() }
+            .navigationDestination(isPresented: $showInvoices) { ziel("rechnungen") }
             .navigationDestination(isPresented: $showAdmin) { VerwaltungView() }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showAccount = true
-                    } label: {
-                        Label(tr("Mein Konto"), systemImage: "person.crop.circle")
-                    }
-                }
-            }
+            .sheet(isPresented: $showHelpers) { AufgabenView(helfer: true) }
             .refreshable { await model.refreshIch() }
             .task(id: model.accessId) { await model.refreshIch() }
             // Rechnungen als PDF; nur solange diese Ansicht oben liegt (die anderen haben ihre eigene)
@@ -247,7 +310,8 @@ struct AusweisKarte: View {
     var body: some View {
         if let display = stored.card.display {
             let primary = farbe(display.theme?.primary, sonst: Color(red: 14 / 255, green: 124 / 255, blue: 102 / 255))
-            let onPrimary = farbe(display.theme?.onPrimary, sonst: .white)
+            // Schrift immer lesbar, auch wenn die Vereinsfarben schlecht zusammenpassen
+            let onPrimary = farbe(Vereinsfarbe.schrift(auf: display.theme?.primary, gewuenscht: display.theme?.onPrimary), sonst: .white)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 12) {
                     if let data = stored.logo, let logo = UIImage(data: data) {
@@ -397,6 +461,29 @@ struct IchVerweis<Ziel: View>: View {
     }
 }
 
+/// Eigene Seite eines Bereichs unter „Ich“ (Meine Daten, Rechnungen), mit Neuladen.
+struct IchSeite<Inhalt: View>: View {
+    @EnvironmentObject private var model: AppModel
+    let titel: String
+    /// Zeigt Dateien (Rechnungen als PDF) selbst an
+    var dateien = false
+    @ViewBuilder var inhalt: () -> Inhalt
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) { inhalt() }
+                .frame(maxWidth: 520, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .padding()
+        }
+        .background(Color.hubiGrund)
+        .navigationTitle(titel)
+        .navigationBarTitleDisplayMode(.inline)
+        .refreshable { await model.refreshIch() }
+        .quickLookPreview(dateien ? $model.preview : .constant(nil))
+    }
+}
+
 struct MeineDaten: View {
     let profile: Profile
 
@@ -436,9 +523,11 @@ struct MeineRechnungen: View {
     let list: MyInvoices
     /// Auf „Ich“ nur offene (IOS-17); alle auf der eigenen Seite
     var kurz = false
+    /// Ohne eigene Überschrift, wenn die Seite schon „Rechnungen“ heißt
+    var ueberschrift = true
 
     var body: some View {
-        IchAbschnitt(title: tr("Rechnungen")) {
+        IchAbschnitt(title: ueberschrift ? tr("Rechnungen") : "") {
             if list.invoices.isEmpty && list.collective.isEmpty {
                 Text(tr("Keine Rechnungen")).foregroundStyle(.secondary)
             }

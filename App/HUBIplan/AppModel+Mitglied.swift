@@ -318,6 +318,7 @@ extension AppModel {
         feeProofs = nil
         startTodo = []
         scores = nil
+        scoresOffline = false
         sheetCache = [:]
         todos = []
         helpers = nil
@@ -411,26 +412,54 @@ extension AppModel {
 
     // MARK: Noten
 
+    /// Mappen holen. Ohne Netz zeigt die App den letzten Stand vom Gerät; Termin-Mappen kommen
+    /// am Vortag von selbst aufs Gerät (UX-Evaluation 04.12.2026, wie Android).
     func refreshScores() async {
         guard let access, access.hasScores else {
+            if let id = access?.id { offlineBox?.forgetScores(accessId: id) }
             scores = nil
+            scoresOffline = false
             return
         }
         let id = access.id
         let epoch = self.epoch
+        let box = offlineBox
+        if scores == nil, let stored = box?.scores(accessId: id) {
+            scores = stored
+            scoresOffline = true
+        }
         await run { api in
-            let fresh = try await api.scoreFolders(accessId: id)
+            let (folders, json) = try await api.scoreFoldersWithJson(accessId: id)
             guard epoch == self.epoch, self.access?.id == id else { return }
-            self.scores = fresh
+            self.scores = folders
+            self.scoresOffline = false
+            box?.saveScores(accessId: id, json: json)
+            box?.pruneSheets(accessId: id, keeping: folders)
+        }
+        // Nur mit frischem Stand vom Server vorladen
+        guard epoch == self.epoch, self.access?.id == id, !scoresOffline, let current = scores else { return }
+        await prefetchScores(current, accessId: id)
+    }
+
+    /// Blätter der Termin-Mappen der nächsten 36 Stunden still aufs Gerät laden.
+    private func prefetchScores(_ folders: ScoreFolders, accessId: Int) async {
+        guard let session, let box = offlineBox else { return }
+        let epoch = self.epoch
+        let api = session.api()
+        let files = folders.mappen.filter { NotenAblage.dueForPrefetch($0) }.flatMap { $0.playable.flatMap(\.sheets) }
+        for file in files where !box.hasSheet(accessId: accessId, file: file) {
+            guard let data = try? await api.scoreFile(accessId: accessId, file: file), epoch == self.epoch else { return }
+            box.saveSheet(accessId: accessId, file: file, data: data)
         }
     }
 
     /// Notenblätter eines Stücks in Spielreihenfolge (PDF oder Bild); `nil`, wenn eines fehlt.
-    /// Die App behält sie nur im Arbeitsspeicher, bis das Konto oder der Verein wechselt.
+    /// Geöffnete Blätter bleiben verschlüsselt auf dem Gerät, damit das Pult auch ohne Netz geht.
     func sheets(of piece: FolderItem) async -> [Data]? {
         guard let session, let access else { return nil }
         let epoch = self.epoch
         let api = session.api()
+        let box = offlineBox
         var result: [Data] = []
         for file in piece.sheets {
             let key = "\(access.id)-\(file.id)-\(file.version)"
@@ -438,11 +467,18 @@ extension AppModel {
                 result.append(known)
                 continue
             }
+            if let stored = box?.sheet(accessId: access.id, file: file) {
+                if sheetCache.count >= 60 { sheetCache = [:] }
+                sheetCache[key] = stored
+                result.append(stored)
+                continue
+            }
             do {
                 let data = try await api.scoreFile(accessId: access.id, file: file)
                 guard epoch == self.epoch else { return nil }
                 if sheetCache.count >= 60 { sheetCache = [:] }
                 sheetCache[key] = data
+                box?.saveSheet(accessId: access.id, file: file, data: data)
                 result.append(data)
                 error = nil
             } catch let failure as ApiError {

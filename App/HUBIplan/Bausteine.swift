@@ -76,6 +76,15 @@ extension Color {
     static let hubiGedaempft = neutral { $0.gedaempft }
     /// Platzhalter beim Laden
     static let hubiPlatzhalter = neutral { $0.platzhalter }
+
+    /// Vereinsfarbe für `.tint`, im hellen und dunklen Modus lesbar (UX-Evaluation 04.12.2026)
+    static func verein(_ theme: ClubTheme?) -> Color {
+        Color(UIColor { traits in
+            let hex = Vereinsfarbe.tint(theme, dunkel: traits.userInterfaceStyle == .dark)
+            guard let rgb = Farbe.rgb(hex) else { return .tintColor }
+            return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
+        })
+    }
 }
 
 // MARK: Strichsymbole
@@ -137,9 +146,9 @@ struct SymbolKopf: View {
 
     var body: some View {
         SymbolBild(symbol, groesse: 20)
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(.tint)
             .frame(width: seite, height: seite)
-            .background(RoundedRectangle(cornerRadius: Design.radiusGross).fill(Color.accentColor.opacity(Design.getoent)))
+            .background(RoundedRectangle(cornerRadius: Design.radiusGross).fill(.tint.opacity(Design.getoent)))
     }
 }
 
@@ -211,6 +220,8 @@ struct Zeile: View {
     var symbol: Strichsymbol?
     var anzahl = 0
     var pfeil = true
+    /// Die Zeile steht in einem `NavigationLink`: Pfeil zeigen, obwohl `aktion` fehlt
+    var verweis = false
     var aktion: (() -> Void)?
 
     var body: some View {
@@ -233,7 +244,7 @@ struct Zeile: View {
             }
             Spacer(minLength: Design.Abstand.klein)
             Zaehler(anzahl)
-            if pfeil, aktion != nil {
+            if pfeil, aktion != nil || verweis {
                 SymbolBild(.weiter, groesse: 18).foregroundStyle(Color.hubiGedaempft)
             }
         }

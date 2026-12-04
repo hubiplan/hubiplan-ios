@@ -82,6 +82,8 @@ final class AppModel: ObservableObject {
     @Published var taskNotice: String?
     /// Notenmappen des gewählten Zugangs (nur mit Musikerprofil)
     @Published var scores: ScoreFolders?
+    /// Mappen stammen aus dem Speicher des Geräts (letzter Abgleich), nicht frisch vom Server
+    @Published var scoresOffline = false
     /// Verwaltung: Einheiten mit Rechten, Schlüssel im Tresor, Schlüssel gerade offen
     @Published private(set) var adminOverview: AdminOverview?
     /// Die Übersicht wurde für dieses Konto schon einmal abgefragt (vorher: Ladeanzeige)
@@ -279,6 +281,7 @@ final class AppModel: ObservableObject {
         feeProofs = nil
         startTodo = []
         scores = nil
+        scoresOffline = false
         sheetCache = [:]
         verwaltungGemerkt = false
         adminOverview = nil
@@ -917,9 +920,17 @@ final class AppModel: ObservableObject {
         if adminOpen { adminOpen = false }
     }
 
+    /// Der große QR-Code einer Live-Versammlung ist zu sehen: Das zählt als Bedienung, damit der
+    /// Code im Saal ohne Tippen stehen bleibt (Ralf 04.12.2026, wie Android). Hintergrund sperrt weiter.
+    var saalQrOffen = false
+
     /// Nach mehr als fünf Minuten ohne Bedienung neu entsperren.
     func checkAdminIdle() {
         guard adminAccess != nil, !Demo.active else { return }
+        if saalQrOffen {
+            adminUsed = .now
+            return
+        }
         if AdminPause.locked(sinceUse: seconds(since: adminUsed)) { lockAdminNow() }
     }
 

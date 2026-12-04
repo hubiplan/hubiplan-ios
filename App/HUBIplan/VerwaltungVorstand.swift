@@ -434,6 +434,9 @@ struct VersammlungLeitenView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.white)
             .verwaltungsBlatt()
+            // Solange der Code zu sehen ist, sperrt die Verwaltung nicht nach fünf Minuten
+            .onAppear { model.saalQrOffen = true }
+            .onDisappear { model.saalQrOffen = false }
         }
         .sheet(isPresented: $newPoll) {
             if let m = meeting {
