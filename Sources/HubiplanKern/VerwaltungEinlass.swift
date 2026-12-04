@@ -173,6 +173,35 @@ public struct PendingCheckIn: Equatable, Sendable {
     }
 }
 
+/// Ohne Netz abgehakte Einlässe je Konto, Einheit und Termin, solange die App läuft: Sie bleiben
+/// erhalten, wenn die Ansicht verlassen oder nach fünf Minuten Pause gesperrt wird, und werden beim
+/// nächsten Kontakt nachgereicht (UX-Evaluation 04.12., P0; wie Android). Nur Teilnehmernummern im
+/// Arbeitsspeicher, nichts auf dem Gerät gespeichert.
+public final class EinlassWarteschlange: @unchecked Sendable {
+    public static let shared = EinlassWarteschlange()
+
+    private let lock = NSLock()
+    private var queues: [String: [PendingCheckIn]] = [:]
+
+    public init() {}
+
+    public static func key(account: String, scope: String, unit: Int, event: Int) -> String {
+        "\(account)-\(scope)-\(unit)-\(event)"
+    }
+
+    public func get(_ key: String) -> [PendingCheckIn] {
+        lock.withLock { queues[key] ?? [] }
+    }
+
+    public func set(_ key: String, _ queue: [PendingCheckIn]) {
+        lock.withLock { queues[key] = queue.isEmpty ? nil : queue }
+    }
+
+    public func clear() {
+        lock.withLock { queues.removeAll() }
+    }
+}
+
 /// Wie oft die Einlassliste neu geladen wird (wie im Browser und in Android).
 public let checkInRefreshSeconds: UInt64 = 10
 

@@ -29,6 +29,17 @@ struct EinlassView: View {
         case offline
     }
 
+    /// Wartende Einlässe überstehen Verlassen und die Sperre nach fünf Minuten
+    private var queueKey: String {
+        EinlassWarteschlange.key(account: model.account.map { "\($0.server)-\($0.id)" } ?? "",
+                                 scope: unit.scope, unit: unit.id, event: eventId)
+    }
+
+    private func keep(_ queue: [PendingCheckIn]) {
+        pending = queue
+        EinlassWarteschlange.shared.set(queueKey, queue)
+    }
+
     var body: some View {
         VerwaltungSchutz {
             List {
@@ -89,6 +100,7 @@ struct EinlassView: View {
             }
             .refreshable { await load() }
             .task {
+                if pending.isEmpty { pending = EinlassWarteschlange.shared.get(queueKey) }
                 var auto = false
                 while !Task.isCancelled {
                     await load(auto: auto)
@@ -161,7 +173,7 @@ struct EinlassView: View {
             }
         }
         if let fresh = result ?? nil {
-            pending = pending.filter { step in !queue.contains(step) }
+            keep(pending.filter { step in !queue.contains(step) })
             list = fresh.with(pending: pending, now: Date().ISO8601Format())
             offline = false
         } else if result != nil {
@@ -187,7 +199,7 @@ struct EinlassView: View {
         case .offline?:
             if let row {
                 let step = PendingCheckIn(participant: row.id, undo: undo)
-                pending = PendingCheckIn.queue(pending, step)
+                keep(PendingCheckIn.queue(pending, step))
                 list = list?.with(pending: [step], now: Date().ISO8601Format())
                 offline = true
             }
