@@ -285,6 +285,48 @@ extension AppModel {
         }
     }
 
+    /// Ob sich die Rechnung online bezahlen lässt (Anbieter des Vereins); nil ohne Angebot.
+    func payInfo(_ invoice: MyInvoice) async -> PayInfo? {
+        guard let session, let access, invoice.open, !Demo.active else { return nil }
+        guard let info = try? await session.api().payInfo(accessId: access.id, invoiceId: invoice.id),
+              info.available else { return nil }
+        return info
+    }
+
+    /// Bezahlvorgang anlegen; Antwort ist die Bezahlseite des Anbieters (nur bekannte Anbieter).
+    func startPayment(_ invoice: MyInvoice) async -> URL? {
+        guard let session, let access else { return nil }
+        payNotice = nil
+        do {
+            let info = try await session.api().startPayment(accessId: access.id, invoiceId: invoice.id)
+            guard let url = Bezahlseite.url(info.url) else {
+                payNotice = tr("Die Bezahlseite lässt sich nicht öffnen.")
+                return nil
+            }
+            paying = (access.id, invoice.id)
+            return url
+        } catch let failure as ApiError {
+            payNotice = failure.text
+            return nil
+        } catch {
+            payNotice = ApiError(status: 0, code: "offline").text
+            return nil
+        }
+    }
+
+    /// Nach der Rückkehr in die App beim Verein nachfragen, ob die Zahlung angekommen ist.
+    func checkPaymentAfterReturn() async {
+        guard let session, let target = paying else { return }
+        paying = nil
+        guard let check = try? await session.api().checkPayment(accessId: target.access, invoiceId: target.invoice)
+        else { return }
+        guard access?.id == target.access else { return }
+        payNotice = Bezahlseite.meldung(check.status)
+        if let list = try? await session.api().myInvoices(accessId: target.access), access?.id == target.access {
+            invoices = list
+        }
+    }
+
     /// Eintrittskarten einer Anmeldung ansehen (nur online, wird nicht gespeichert).
     func openTickets(eventId: Int, registration: MyRegistration) async {
         guard let access else { return }

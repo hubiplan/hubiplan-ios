@@ -108,6 +108,10 @@ final class AppModel: ObservableObject {
     @Published private(set) var adminUndo: AdminUndo?
     @Published var loading = false
     @Published var error: String?
+    /// Meldung nach der Rückkehr von der Bezahlseite eines Anbieters
+    @Published var payNotice: String?
+    /// Rechnung, deren Bezahlseite gerade im Browser offen ist (Zugang, Rechnung)
+    var paying: (access: Int, invoice: Int)?
     /// Link, den die App zum Verbinden bekommen hat und der noch bestätigt werden muss
     @Published var pending: PairingLink?
     /// Geheimnis zum Prüfwert, mit dem die App den Code im Browser angefordert hat (APP-01);
@@ -960,6 +964,7 @@ final class AppModel: ObservableObject {
         backgroundSince = nil
         checkAdminIdle()
         Task { await recheckAdmin() }
+        if paying != nil { Task { await checkPaymentAfterReturn() } }
         // Mitgliederbereich: Termine, Neues und „Ich“ still neu laden, wenn der Stand alt ist.
         // Die Listen der Verwaltung laden nach dem Entsperren ohnehin frisch.
         if !Demo.active, session != nil, !loading, let stand = loadedAt,
