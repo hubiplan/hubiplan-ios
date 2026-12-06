@@ -21,6 +21,9 @@ public struct HttpRequest: Equatable, Sendable {
     public var url: String
     public var headers: [String: String]
     public var body: Data?
+    /// Höchstens so viele Bytes Antwort lesen; der Transport bricht darüber ab, statt alles in
+    /// den Speicher zu holen (Sicherheitsprüfung 06.12.2026, M-04)
+    public var maxBytes: Int? = nil
 }
 
 public struct HttpResponse: Sendable {
@@ -134,7 +137,7 @@ public struct Api: Sendable {
         }
         let response: HttpResponse
         do {
-            response = try await transport.send(HttpRequest(method: method, url: url, headers: headers, body: body))
+            response = try await transport.send(HttpRequest(method: method, url: url, headers: headers, body: body, maxBytes: limit))
         } catch let error as ApiError {
             throw error
         } catch {

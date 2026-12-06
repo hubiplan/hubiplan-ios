@@ -53,6 +53,9 @@ final class UrlSessionTransport: NSObject, Transport, URLSessionTaskDelegate, @u
         config.httpShouldSetCookies = false
         config.urlCache = nil
         config.timeoutIntervalForRequest = 20
+        // Gesamtdauer je Anfrage wie in der Android-App (2 Minuten); sonst hielte ein Server, der
+        // tröpfchenweise sendet, eine Anfrage bis zu 7 Tage offen (Sicherheitsprüfung 06.12.2026, M-04)
+        config.timeoutIntervalForResource = 120
         return URLSession(configuration: config, delegate: self, delegateQueue: nil)
     }()
 
@@ -66,13 +69,45 @@ final class UrlSessionTransport: NSObject, Transport, URLSessionTaskDelegate, @u
         for (name, value) in request.headers {
             urlRequest.setValue(value, forHTTPHeaderField: name)
         }
-        let (data, response) = try await session.data(for: urlRequest)
-        guard let http = response as? HTTPURLResponse else { throw ApiError(status: 0, code: "offline") }
+        let (bytes, response) = try await session.bytes(for: urlRequest)
+        guard let http = response as? HTTPURLResponse else {
+            bytes.task.cancel()
+            throw ApiError(status: 0, code: "offline")
+        }
+        let data = try await Self.read(bytes, limit: request.maxBytes ?? Int.max, expected: http.expectedContentLength)
         var headers: [String: String] = [:]
         for (name, value) in http.allHeaderFields {
             if let name = name as? String, let value = value as? String { headers[name] = value }
         }
         return HttpResponse(status: http.statusCode, body: data, headers: headers)
+    }
+
+    /// Antwort stückweise lesen und abbrechen, sobald sie größer wird als erlaubt: nie erst
+    /// alles in den Speicher holen und dann zählen (Sicherheitsprüfung 06.12.2026, M-04,
+    /// wie `readLimited` in der Android-App).
+    private static func read(_ bytes: URLSession.AsyncBytes, limit: Int, expected: Int64) async throws -> Data {
+        if expected > Int64(limit) {
+            bytes.task.cancel()
+            throw ApiError(status: 0, code: "too_large")
+        }
+        var data = Data()
+        if expected > 0 { data.reserveCapacity(Int(expected)) }
+        var chunk = [UInt8]()
+        chunk.reserveCapacity(64 * 1024)
+        for try await byte in bytes {
+            chunk.append(byte)
+            if chunk.count == 64 * 1024 {
+                data.append(contentsOf: chunk)
+                chunk.removeAll(keepingCapacity: true)
+                if data.count > limit {
+                    bytes.task.cancel()
+                    throw ApiError(status: 0, code: "too_large")
+                }
+            }
+        }
+        data.append(contentsOf: chunk)
+        if data.count > limit { throw ApiError(status: 0, code: "too_large") }
+        return data
     }
 
     func urlSession(
@@ -109,7 +144,18 @@ enum Konten {
         } else if let data = defaults.data(forKey: oldKey) {
             list = AccountList.migrate(single: data)
         }
-        guard let list else { return AccountList() }
+        guard let list else {
+            // Weder Kontenliste noch alte Ablage: frisch installiert. Der Schlüsselbund überlebt
+            // unter iOS das Löschen der App; Geheimnisse einer früheren Installation (Geräte-
+            // und Vorstandsschlüssel) einmal wegräumen (Sicherheitsprüfung 06.12.2026, M-05).
+            // Nur nach Dasein der Datei fragen, nicht lesen: Vor dem ersten Entsperren ist sie
+            // nicht lesbar, aber vorhanden; dann bleibt alles, wie es ist.
+            if !FileManager.default.fileExists(atPath: file.path) {
+                verwaisteGeheimnisseLoeschen()
+                save(AccountList())
+            }
+            return AccountList()
+        }
         if save(list) {
             defaults.removeObject(forKey: key)
             defaults.removeObject(forKey: oldKey)
@@ -131,6 +177,11 @@ enum Konten {
         } catch {
             return false
         }
+    }
+
+    /// Alle Einträge dieser App im Schlüsselbund (Passwörter, Geräte- und Vorstandsschlüssel).
+    private static func verwaisteGeheimnisseLoeschen() {
+        SecItemDelete([kSecClass as String: kSecClassGenericPassword] as CFDictionary)
     }
 
     /// Schlüsselbund eines Kontos; das Konto aus der Zeit vor mehreren Konten behält seinen Platz.

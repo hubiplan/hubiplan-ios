@@ -82,6 +82,9 @@ final class VersammlungenTests: XCTestCase {
         let data = try await api.minutesPdf(accessId: 3, meetingId: 2)
         XCTAssertEqual(data.count, Api.maxJsonBytes + 10)
         XCTAssertEqual(net.seen[0].url, "https://verein.example.de/api/portal/3/meetings/2/minutes/")
+        // Der Transport kennt die Grenze und liest nicht mehr (Sicherheitsprüfung 06.12.2026, M-04)
+        XCTAssertNotNil(net.seen[0].maxBytes)
+        XCTAssertGreaterThan(net.seen[0].maxBytes ?? 0, Api.maxJsonBytes)
         do {
             _ = try await api.minutesPdf(accessId: 3, meetingId: 5)
             XCTFail("404 erwartet")
