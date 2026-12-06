@@ -534,6 +534,9 @@ struct MeineRechnungen: View {
             if let sum = list.openSum {
                 Text(tr("Offen insgesamt: {betrag}", ["betrag": sum])).font(.hubi(.body).weight(.semibold))
             }
+            if let notice = model.payNotice {
+                MeldungText(notice, .hinweis).font(.hubi(.footnote))
+            }
             if model.previewBusy {
                 Laedt(text: tr("Datei wird geladen …")).font(.hubi(.footnote))
             } else if let message = model.error {
@@ -561,6 +564,7 @@ struct MeineRechnungen: View {
                     }
                     // Standardgröße: verkleinerte Knöpfe lagen unter 44 pt (IOS-15)
                     .disabled(model.previewBusy)
+                    if invoice.open { OnlineBezahlen(invoice: invoice) }
                 }
                 .padding(.vertical, 4)
             }
@@ -585,6 +589,36 @@ struct MeineRechnungen: View {
                     .font(.hubi(.footnote)).foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+/// „Jetzt online bezahlen“ bei offenen Rechnungen, wenn der Verein einen Anbieter eingerichtet hat.
+/// Bezahlt wird im Browser auf der Seite des Anbieters; nach der Rückkehr fragt die App nach.
+struct OnlineBezahlen: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.openURL) private var openURL
+    let invoice: MyInvoice
+    @State private var info: PayInfo?
+    @State private var busy = false
+
+    var body: some View {
+        Group {
+            if let info {
+                VStack(alignment: .leading, spacing: 2) {
+                    Button(tr("Jetzt online bezahlen")) {
+                        busy = true
+                        Task {
+                            if let url = await model.startPayment(invoice) { openURL(url) }
+                            busy = false
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(busy)
+                    Text(info.hinweis).font(.hubi(.footnote)).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .task(id: invoice.id) { info = await model.payInfo(invoice) }
     }
 }
 
