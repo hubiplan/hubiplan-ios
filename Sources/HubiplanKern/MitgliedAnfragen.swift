@@ -12,10 +12,15 @@ public struct BookableItem: Decodable, Equatable, Identifiable, Sendable {
     public var kind: String
     public var title: String
     public var horizonDays: Int
+    /// Freie Zeiten sofort buchen statt anfragen (Platz, Bahn); ältere Server: false.
+    public var instant: Bool
+    /// Höchstens so viele Stunden je Sofortbuchung (0 = ohne Grenze).
+    public var maxHours: Int
 
     enum CodingKeys: String, CodingKey {
-        case id, kind, title
+        case id, kind, title, instant
         case horizonDays = "horizon_days"
+        case maxHours = "max_hours"
     }
 
     public init(from decoder: Decoder) throws {
@@ -24,6 +29,8 @@ public struct BookableItem: Decodable, Equatable, Identifiable, Sendable {
         kind = try c.decodeIfPresent(String.self, forKey: .kind) ?? ""
         title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
         horizonDays = try c.decodeIfPresent(Int.self, forKey: .horizonDays) ?? 0
+        instant = try c.decodeIfPresent(Bool.self, forKey: .instant) ?? false
+        maxHours = try c.decodeIfPresent(Int.self, forKey: .maxHours) ?? 0
     }
 }
 

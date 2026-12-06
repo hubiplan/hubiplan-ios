@@ -42,7 +42,7 @@ struct BelegungView: View {
                     Text(tr("Zurzeit lassen sich hier keine Objekte anfragen.")).foregroundStyle(.secondary)
                 } else {
                     woche(data)
-                    Section(tr("Anfrage stellen")) {
+                    Section(data.items.allSatisfy(\.instant) ? tr("Sofort buchen") : tr("Anfrage stellen")) {
                         BelegungAnfrage(items: data.items) { await load() }
                     }
                     Section(tr("Meine Anfragen und Buchungen")) {
@@ -166,9 +166,19 @@ private struct BelegungAnfrage: View {
     private var item: BookableItem? { items.first { $0.id == itemId } ?? items.first }
     private var times: (from: String, to: String)? { Belegung.requestTimes(start: start, end: end, allDay: allDay) }
 
+    /// Sofortbuchung oder Anfrage, je nach gewähltem Objekt.
+    private var hint: String {
+        guard let item, item.instant else {
+            return tr("Die Verwaltung bestätigt deine Anfrage oder lehnt sie ab; du bekommst eine E-Mail.")
+        }
+        if item.maxHours > 0 {
+            return tr("Freie Zeiten buchst du hier sofort, höchstens {n} Stunden am Stück.", ["n": item.maxHours])
+        }
+        return tr("Freie Zeiten buchst du hier sofort.")
+    }
+
     var body: some View {
-        Text(tr("Die Verwaltung bestätigt deine Anfrage oder lehnt sie ab; du bekommst eine E-Mail."))
-            .font(.hubi(.footnote)).foregroundStyle(.secondary)
+        Text(hint).font(.hubi(.footnote)).foregroundStyle(.secondary)
         Picker(tr("Objekt"), selection: Binding(get: { item?.id ?? 0 }, set: { itemId = $0 })) {
             ForEach(items) { Text($0.title).tag($0.id) }
         }
@@ -188,7 +198,7 @@ private struct BelegungAnfrage: View {
         }
         if let problem { MeldungText(problem, .fehler) }
         if let notice { MeldungText(notice, .gut) }
-        Button(busy ? tr("Wird gesendet …") : tr("Anfrage senden")) { Task { await send() } }
+        Button(busy ? tr("Wird gesendet …") : (item?.instant == true ? tr("Jetzt buchen") : tr("Anfrage senden"))) { Task { await send() } }
             .buttonStyle(.borderedProminent)
             .disabled(busy || title.trimmingCharacters(in: .whitespaces).isEmpty || times == nil || item == nil)
             .onChange(of: start) { if end <= start { end = start.addingTimeInterval(allDay ? 0 : 2 * 3600) } }
@@ -208,8 +218,8 @@ private struct BelegungAnfrage: View {
             try await api.requestBooking(accessId: access, item: item.id, title: text, note: memo,
                                          startsAt: times.from, endsAt: times.to, allDay: whole)
         }) {
-        case .success:
-            notice = tr("Deine Anfrage ist eingegangen.")
+        case .success(let saved):
+            notice = saved.status == "confirmed" ? tr("Gebucht. Die Zeit ist für dich belegt.") : tr("Deine Anfrage ist eingegangen.")
             title = ""
             note = ""
             await onSent()
