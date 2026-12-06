@@ -68,6 +68,9 @@ final class MitgliedAnfragenTests: XCTestCase {
         let week = try await api.bookings(accessId: 5, monday: "2026-11-16")
         XCTAssertEqual(net.seen[0].url, "https://verein.example.de/api/portal/5/bookings/?start=2026-11-16")
         XCTAssertEqual(week.items.first?.horizonDays, 365)
+        // Ältere Server ohne Sofortbuchung: Anfrage
+        XCTAssertEqual(week.items.first?.instant, false)
+        XCTAssertEqual(week.items.first?.maxHours, 0)
         XCTAssertEqual(week.busy(3).count, 1)
         let own = try XCTUnwrap(week.own.first)
         XCTAssertTrue(own.cancellable)
