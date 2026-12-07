@@ -43,6 +43,7 @@ final class AntwortenTests: XCTestCase {
         p + "music/live/<ziel>/": lesen(LiveState.self),
         p + "orders/": lesen(OrderCampaignList.self),
         p + "orders/<id>/": lesen(OrderCampaign.self),
+        p + "tabs/": lesen(MyTab.self),
         p + "pinboard/": lesen(PinboardList.self),
         p + "rankings/": lesen(Rankings.self),
         p + "rankings/<id>/": lesen(RankingDetail.self),

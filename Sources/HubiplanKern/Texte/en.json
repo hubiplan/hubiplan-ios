@@ -1541,5 +1541,14 @@
  "{n} von {seats} Plätzen frei": "{n} of {seats} seats free",
  "voll": "full",
  "Abfahrt {time}": "Departs {time}",
- "Treffpunkt: {place}": "Meeting point: {place}"
+ "Treffpunkt: {place}": "Meeting point: {place}",
+ "Verzehrkonto": "Bar tab",
+ "{x} offen": "{x} open",
+ "Nichts offen": "Nothing open",
+ "Offen: {sum}": "Open: {sum}",
+ "Obergrenze: {sum}": "Limit: {sum}",
+ "Auf deinem Verzehrkonto steht gerade nichts.": "There is nothing on your bar tab right now.",
+ "Der Verein rechnet das Offene gesammelt per Rechnung ab. Fehlt ein Strich oder ist einer zu viel, sag dem Thekendienst Bescheid.": "The club bills open items collectively by invoice. If a tally mark is missing or one too many, let the bar staff know.",
+ "Abgerechnet": "Settled",
+ "Die Rechnungen findest du unter Rechnungen.": "You will find the invoices under Invoices."
 }

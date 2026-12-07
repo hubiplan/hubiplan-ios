@@ -107,12 +107,7 @@
   "can_edit": "bool",
   "can_hide": "bool",
   "cancel_note": "text",
-  "category": {
-   "?": "null",
-   "color": "text",
-   "id": "zahl",
-   "name": "text"
-  },
+  "category": "null",
   "changed_at": "null",
   "circulars": {
    "?": "fehlt",
@@ -120,7 +115,7 @@
   },
   "created_at": "fehlt|text",
   "created_by": "fehlt|text",
-  "department_id": "zahl",
+  "department_id": "null|zahl",
   "description": "text",
   "directions": "text",
   "ends_at": "text",
@@ -181,7 +176,7 @@
   "visibility_label": "text"
  },
  "/api/app/v1/admin/d/<untereinheit>/events/<id>/responses/": {
-  "capacity": "zahl",
+  "capacity": "null|zahl",
   "event_id": "zahl",
   "items": [
    {
@@ -532,7 +527,7 @@
     "overdue": "bool",
     "paid": "text",
     "partner": "null",
-    "payment_category": "null",
+    "payment_category": "null|zahl",
     "prepaid": "text",
     "project": "null",
     "project_name": "null",
@@ -585,10 +580,10 @@
     "id": "zahl",
     "is_dunning_fee": "bool",
     "is_fee": "bool",
-    "member_name": "text",
-    "membership": "zahl",
+    "member_name": "null|text",
+    "membership": "null|zahl",
     "text": "text",
-    "vat_rate": "null"
+    "vat_rate": "null|text"
    }
   ],
   "membership": "zahl",
@@ -598,7 +593,7 @@
   "overdue": "bool",
   "paid": "text",
   "partner": "null",
-  "payment_category": "null",
+  "payment_category": "null|zahl",
   "payments": [],
   "prepaid": "text",
   "project": "null",
@@ -614,7 +609,14 @@
   "status_label": "text",
   "subject": "text",
   "total": "text",
-  "vat": [],
+  "vat": [
+   {
+    "gross": "text",
+    "net": "text",
+    "rate": "text",
+    "vat": "text"
+   }
+  ],
   "version": "zahl"
  },
  "/api/app/v1/admin/u/<einheit>/billing/mandates/": {
@@ -2194,6 +2196,8 @@
     "shooting_log_enabled": "bool",
     "surveys_enabled": "bool",
     "surveys_open": "zahl",
+    "tabs_balance": "text",
+    "tabs_enabled": "bool",
     "terms": {
      "Akk": "text",
      "Beim": "text",
@@ -3202,7 +3206,7 @@
     "overdue": "bool",
     "paid": "text",
     "partner": "null",
-    "payment_category": "null",
+    "payment_category": "null|zahl",
     "prepaid": "text",
     "project": "null",
     "project_name": "null",
@@ -3587,14 +3591,9 @@
    "address": "text",
    "all_day": "bool",
    "can_edit": "bool",
-   "category": {
-    "?": "null",
-    "color": "text",
-    "id": "zahl",
-    "name": "text"
-   },
+   "category": "null",
    "changed_at": "null",
-   "department_id": "null|zahl",
+   "department_id": "null",
    "ends_at": "text",
    "event_id": "zahl",
    "hide_end_time": "bool",
@@ -3609,9 +3608,9 @@
    "original_start": "text",
    "own": "bool",
    "owner": "text",
-   "rsvp_deadline": "null|text",
+   "rsvp_deadline": "null",
    "rsvp_enabled": "bool",
-   "source": "null|text",
+   "source": "null",
    "starts_at": "text",
    "title": "text",
    "video": "null",
@@ -3790,6 +3789,35 @@
     "status": "text",
     "title": "text",
     "unit": "text"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/tabs/": {
+  "balance": "text",
+  "invoices": [
+   {
+    "date": "text",
+    "id": "zahl",
+    "number": "text",
+    "subject": "text",
+    "total": "text"
+   }
+  ],
+  "limit": "null",
+  "open": [
+   {
+    "created_at": "text",
+    "day": "text",
+    "event": "zahl",
+    "event_title": "text",
+    "id": "zahl",
+    "invoice": "null",
+    "invoice_number": "text",
+    "name": "text",
+    "price": "text",
+    "quantity": "zahl",
+    "state": "text",
+    "total": "text"
    }
   ]
  },
