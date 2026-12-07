@@ -2838,6 +2838,39 @@
   "visibility": "text",
   "visibility_label": "text"
  },
+ "/api/portal/<zugang>/events/<id>/rides/": {
+  "closed_reason": "text",
+  "date": "text",
+  "driving": "bool",
+  "offers": [
+   {
+    "departs_at": "text",
+    "driver_name": "text",
+    "free": "zahl",
+    "id": "zahl",
+    "joined": "bool",
+    "meeting_point": "text",
+    "mine": "bool",
+    "note": "text",
+    "passengers": [
+     "text"
+    ],
+    "seats": "zahl"
+   }
+  ],
+  "open": "bool",
+  "requests": [
+   {
+    "id": "zahl",
+    "mine": "bool",
+    "name": "text",
+    "note": "text",
+    "place": "text"
+   }
+  ],
+  "searching": "bool",
+  "seat": "null|zahl"
+ },
  "/api/portal/<zugang>/expenses/": {
   "claims": [
    {

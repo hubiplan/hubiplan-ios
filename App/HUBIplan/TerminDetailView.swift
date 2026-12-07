@@ -59,6 +59,9 @@ struct TerminDetailView: View {
                 if let reg = detail.registration, reg.enabled, reg.canRegister {
                     TeilnahmeSection(eventId: detail.id, start: event.startsAt)
                 }
+                if !event.isCancelled, !detail.isCancelled {
+                    FahrtenSection(eventId: detail.id, date: rideDay(event.startsAt))
+                }
             } else if loadError == nil {
                 Section { Laedt() }
             }

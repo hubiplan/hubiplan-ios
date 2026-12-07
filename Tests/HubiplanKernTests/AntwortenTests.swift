@@ -28,6 +28,7 @@ final class AntwortenTests: XCTestCase {
         p + "events/": lesen(EventList.self),
         p + "events/<id>/": lesen(EventDetail.self),
         p + "events/<id>/registration/": lesen(MemberRegistration.self),
+        p + "events/<id>/rides/": lesen(RideDay.self),
         p + "expenses/": lesen(ExpenseOverview.self),
         p + "expenses/<id>/": lesen(ExpenseClaim.self),
         p + "fee-proofs/": lesen(FeeProofOverview.self),
