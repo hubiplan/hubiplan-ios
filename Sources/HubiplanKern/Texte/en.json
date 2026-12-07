@@ -1513,5 +1513,9 @@
  "Alles bezahlt": "All paid",
  "Anschrift, Kontakt, Mitgliedschaft": "Address, contact, membership",
  "Anschrift, Telefonnummer, Mitgliedschaft": "Address, phone, membership",
- "Dienste übernehmen und absagen": "Take on and cancel shifts"
+ "Dienste übernehmen und absagen": "Take on and cancel shifts",
+  "Meine Punktekarten": "My punch cards",
+  "noch {n} von {units}": "{n} of {units} left",
+  "ohne Ablauf": "no expiry",
+  "gültig bis {date}": "valid until {date}"
 }

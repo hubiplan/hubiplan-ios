@@ -313,12 +313,15 @@ public struct MemberTraining: Decodable, Equatable, Sendable {
     /// Wo dieses Konto Trainings leiten darf
     public var targets: [TrainingTarget]
     public var shooting: OwnShootingLog?
+    /// Eigene Zehner- und Punktekarten (leer ohne Modul „Punktekarten“)
+    public var punchCards: [PunchCard]
 
     enum CodingKeys: String, CodingKey {
         case attendance, checkin, targets, shooting
         case countYear = "count_year"
         case count12 = "count_12"
         case shootingEnabled = "shooting_enabled"
+        case punchCards = "punch_cards"
     }
 
     public init(from decoder: Decoder) throws {
@@ -330,6 +333,7 @@ public struct MemberTraining: Decodable, Equatable, Sendable {
         shootingEnabled = try c.decodeIfPresent(Bool.self, forKey: .shootingEnabled) ?? false
         targets = try c.decodeIfPresent([TrainingTarget].self, forKey: .targets) ?? []
         shooting = try c.decodeIfPresent(OwnShootingLog.self, forKey: .shooting)
+        punchCards = try c.decodeIfPresent([PunchCard].self, forKey: .punchCards) ?? []
     }
 
     /// Kurzstand neben „Training“, wie in Android (`trainingSummary`).
@@ -541,5 +545,75 @@ extension Api {
 
     public func openTrainingCheckin(accessId: Int, sessionId: Int, open: Bool) async throws -> TrainingDetail {
         try await portalSend("POST", "/api/portal/\(accessId)/training/manage/\(sessionId)/checkin/", json: ["open": open])
+    }
+}
+
+/// Stempel auf einer Punktekarte (nur gültige, wie im Mitgliederbereich).
+public struct PunchCardStamp: Decodable, Equatable, Identifiable, Sendable {
+    public var id: Int
+    public var date: String
+    public var sessionTitle: String
+    public var sourceLabel: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, date
+        case sessionTitle = "session_title"
+        case sourceLabel = "source_label"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        date = try c.decodeIfPresent(String.self, forKey: .date) ?? ""
+        sessionTitle = try c.decodeIfPresent(String.self, forKey: .sessionTitle) ?? ""
+        sourceLabel = try c.decodeIfPresent(String.self, forKey: .sourceLabel) ?? ""
+    }
+}
+
+/// Eigene Zehner- oder Punktekarte (hubiplan docs/training.md, Punktekarten).
+public struct PunchCard: Decodable, Equatable, Identifiable, Sendable {
+    public var id: Int
+    public var typeName: String
+    public var units: Int
+    public var used: Int
+    public var remaining: Int
+    public var validUntil: String?
+    public var state: String
+    public var stateLabel: String
+    public var stamps: [PunchCardStamp]
+
+    enum CodingKeys: String, CodingKey {
+        case id, units, used, remaining, state, stamps
+        case typeName = "type_name"
+        case validUntil = "valid_until"
+        case stateLabel = "state_label"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        typeName = try c.decodeIfPresent(String.self, forKey: .typeName) ?? ""
+        units = try c.decodeIfPresent(Int.self, forKey: .units) ?? 0
+        used = try c.decodeIfPresent(Int.self, forKey: .used) ?? 0
+        remaining = try c.decodeIfPresent(Int.self, forKey: .remaining) ?? 0
+        validUntil = try c.decodeIfPresent(String.self, forKey: .validUntil)
+        state = try c.decodeIfPresent(String.self, forKey: .state) ?? "active"
+        stateLabel = try c.decodeIfPresent(String.self, forKey: .stateLabel) ?? ""
+        stamps = try c.decodeIfPresent([PunchCardStamp].self, forKey: .stamps) ?? []
+    }
+
+    /// „noch 9 von 10 · gültig bis 31.12.2099“ bzw. Stand bei aufgebrauchten/abgelaufenen Karten,
+    /// wie Android (`PunchCard.summary`).
+    public var summary: String {
+        let left = tr("noch {n} von {units}", ["n": remaining, "units": units])
+        let until: String
+        if state != "active" {
+            until = stateLabel
+        } else if let validUntil {
+            until = tr("gültig bis {date}", ["date": Zeit.plainDate(validUntil)])
+        } else {
+            until = tr("ohne Ablauf")
+        }
+        return [left, until].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

@@ -40,6 +40,21 @@ struct TrainingView: View {
                             .filter { !$0.isEmpty }.joined(separator: " · "))
                     }
                 }
+                if !d.punchCards.isEmpty {
+                    Section(tr("Meine Punktekarten")) {
+                        ForEach(d.punchCards) { c in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(c.typeName).font(.hubi(.headline))
+                                Text(c.summary).font(.hubi(.subheadline))
+                                ForEach(c.stamps.prefix(10)) { st in
+                                    Text("\(Zeit.plainDate(st.date)): \(st.sessionTitle.isEmpty ? st.sourceLabel : st.sessionTitle)")
+                                        .font(.hubi(.footnote))
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
                 Section(tr("Meine Anwesenheit")) {
                     Text(tr("Dieses Jahr {year}-mal da, in den letzten 12 Monaten {last}-mal.", ["year": d.countYear, "last": d.count12]))
                     if d.attendance.isEmpty {

@@ -2548,7 +2548,9 @@
     "facility": "null",
     "horizon_days": "zahl",
     "id": "zahl",
+    "instant": "bool",
     "kind": "text",
+    "max_hours": "zahl",
     "title": "text"
    }
   ],
@@ -3861,6 +3863,42 @@
   ],
   "count_12": "zahl",
   "count_year": "zahl",
+  "punch_cards": [
+   {
+    "id": "zahl",
+    "invoice": "null",
+    "invoice_number": "text",
+    "member_name": "text",
+    "membership": "zahl",
+    "note": "text",
+    "payment": "text",
+    "payment_label": "text",
+    "price": "text",
+    "remaining": "zahl",
+    "scope_label": "text",
+    "sold_on": "text",
+    "stamps": [
+     {
+      "cancelled": "bool",
+      "cancelled_at": "null",
+      "date": "text",
+      "id": "zahl",
+      "note": "text",
+      "session": "zahl",
+      "session_title": "text",
+      "source": "text",
+      "source_label": "text"
+     }
+    ],
+    "state": "text",
+    "state_label": "text",
+    "type": "zahl",
+    "type_name": "text",
+    "units": "zahl",
+    "used": "zahl",
+    "valid_until": "text"
+   }
+  ],
   "shooting": {
    "disciplines": [
     {
