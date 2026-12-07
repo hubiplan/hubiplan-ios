@@ -83,6 +83,7 @@ struct AusweisView: View {
         if model.expenses != nil { da.insert("auslagen") }
         if model.documents != nil { da.insert("dokumente") }
         if let access = model.access {
+            if access.hasTab { da.insert("verzehrkonto") }
             if access.hasTraining { da.insert("training") }
             if access.hasFeeProofs, model.feeProofs != nil { da.insert("nachweise") }
             if access.hasResults || access.hasEntries { da.insert("ergebnisse") }
@@ -100,6 +101,7 @@ struct AusweisView: View {
         case "rechnungen": return tr("Rechnungen")
         case "nachweise": return tr("Beitragsnachweise")
         case "bestellungen": return tr("Bestellungen")
+        case "verzehrkonto": return tr("Verzehrkonto")
         case "auslagen": return tr("Auslagen")
         case "training": return tr("Training")
         case "ergebnisse": return tr("Wettbewerbe")
@@ -125,6 +127,8 @@ struct AusweisView: View {
             return (feeProofSummary(due: access?.feeProofsDue ?? 0), access?.feeProofsDue ?? 0)
         case "bestellungen":
             return (model.orders?.summary ?? "", model.orders?.openCount ?? access?.ordersOpen ?? 0)
+        case "verzehrkonto":
+            return (tabSummary(access?.tabsBalance), 0)
         case "auslagen":
             return (model.expenses?.summary ?? "", model.expenses?.claims.filter(\.asksMe).count ?? access?.expensesQuestions ?? 0)
         case "training":
@@ -164,6 +168,7 @@ struct AusweisView: View {
             }
         case "nachweise": BeitragsnachweiseView()
         case "bestellungen": BestellungenView()
+        case "verzehrkonto": VerzehrkontoView()
         case "auslagen": AuslagenView()
         case "training": TrainingView()
         case "ergebnisse": ErgebnisseView()

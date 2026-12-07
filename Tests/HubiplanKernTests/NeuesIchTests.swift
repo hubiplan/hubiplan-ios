@@ -20,7 +20,7 @@ final class NeuesIchTests: XCTestCase {
     func testIchInVierGruppen() {
         let gruppen = IchGruppe.gruppen(Set(IchGruppe.bereiche))
         XCTAssertEqual(gruppen.map(\.gruppe), [.geld, .mitmachen, .verein, .daten])
-        XCTAssertEqual(gruppen[0].bereiche, ["rechnungen", "nachweise", "bestellungen", "auslagen"])
+        XCTAssertEqual(gruppen[0].bereiche, ["rechnungen", "nachweise", "bestellungen", "verzehrkonto", "auslagen"])
         // Helferdienste wie in der Android-App (UX-Evaluation 04.12.2026)
         XCTAssertEqual(gruppen[1].bereiche, ["training", "ergebnisse", "abwesenheiten", "helferdienste", "belegung"])
         XCTAssertEqual(gruppen[2].bereiche, ["versammlungen", "dokumente"])
