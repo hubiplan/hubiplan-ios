@@ -12,9 +12,9 @@ struct FahrtenSection: View {
     @State private var day: RideDay?
     @State private var failure: String?
     @State private var busy = false
-    @State private var form: Form?
+    @State private var form: Eingabe?
 
-    enum Form { case offer, search }
+    enum Eingabe { case offer, search }
 
     var body: some View {
         if let d = day, d.open || !d.empty {
@@ -157,9 +157,10 @@ private struct AngebotForm: View {
         Stepper(tr("Freie Plätze: {n}", ["n": seats]), value: $seats, in: 1...8).disabled(busy)
         TextField(tr("Abfahrt (z. B. 17:30)"), text: $time)
             .keyboardType(.numbersAndPunctuation)
+            .weiterFeld()
             .disabled(busy)
         if !Fahrten.validTime(zeit) { MeldungText(tr("Abfahrt bitte als Uhrzeit angeben, z. B. 17:30."), .fehler) }
-        TextField(tr("Treffpunkt"), text: $place).disabled(busy)
+        TextField(tr("Treffpunkt"), text: $place).weiterFeld().disabled(busy)
         TextField(tr("Hinweis"), text: $note, axis: .vertical).disabled(busy)
         Button(initial != nil ? tr("Angebot ändern") : tr("Fahrt anbieten")) {
             senden(seats, place.trimmingCharacters(in: .whitespaces), zeit.isEmpty ? nil : zeit, note.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -179,7 +180,7 @@ private struct GesuchForm: View {
     @State private var note = ""
 
     var body: some View {
-        TextField(tr("Abfahrtsort"), text: $place).disabled(busy)
+        TextField(tr("Abfahrtsort"), text: $place).weiterFeld().disabled(busy)
         TextField(tr("Hinweis"), text: $note, axis: .vertical).disabled(busy)
         Button(tr("Gesuch eintragen")) {
             senden(place.trimmingCharacters(in: .whitespaces), note.trimmingCharacters(in: .whitespacesAndNewlines))
