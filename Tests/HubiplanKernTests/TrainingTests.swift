@@ -91,4 +91,26 @@ final class TrainingTests: XCTestCase {
         XCTAssertEqual(draft.json["discipline"] as? String, "Sportpistole")
         XCTAssertEqual(draft.json["external"] as? Bool, true)
     }
+
+    func testPunktekarten() throws {
+        let json = #"""
+        {"attendance":[],"count_year":0,"count_12":0,"checkin":[],"shooting_enabled":false,"targets":[],
+         "punch_cards":[{"id":11,"type":3,"type_name":"Zehnerkarte Schießstand","scope_label":"jedes Training",
+           "membership":4,"member_name":"Anna Muster","units":10,"used":1,"remaining":9,"price":"45.00",
+           "sold_on":"2099-03-01","valid_until":"2099-12-31","payment":"cash","payment_label":"bar",
+           "invoice":null,"invoice_number":"","state":"active","state_label":"gültig","note":"",
+           "stamps":[{"id":21,"date":"2099-03-04","session":5,"session_title":"Übungsabend",
+             "source":"auto","source_label":"bei der Anwesenheit","note":"","cancelled":false,"cancelled_at":null}]},
+           {"id":12,"type_name":"Kurs","units":5,"used":5,"remaining":0,"valid_until":null,
+            "state":"used","state_label":"aufgebraucht","stamps":[]}]}
+        """#
+        let t = try JSONDecoder().decode(MemberTraining.self, from: Data(json.utf8))
+        XCTAssertEqual(t.punchCards.count, 2)
+        XCTAssertEqual(t.punchCards[0].summary, "noch 9 von 10 · gültig bis 31.12.2099")
+        XCTAssertEqual(t.punchCards[0].stamps.first?.sessionTitle, "Übungsabend")
+        XCTAssertEqual(t.punchCards[1].summary, "noch 0 von 5 · aufgebraucht")
+        // Ohne Modul fehlt das Feld
+        let ohne = try JSONDecoder().decode(MemberTraining.self, from: Data(text.utf8))
+        XCTAssertTrue(ohne.punchCards.isEmpty)
+    }
 }
