@@ -57,7 +57,10 @@ struct MannschaftenView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(m.title).font(.hubi(.headline)).accessibilityAddTraits(.isHeader)
             if !m.anpfiff.isEmpty { Text(m.anpfiff) }
-            if m.status != "scheduled" {
+            if !resultLine(m.result).isEmpty {
+                Text(resultLine(m.result)).font(.hubi(.headline))
+            }
+            if m.status != "scheduled" && m.status != "played" {
                 Text(choiceLabel(d.statuses, m.status)).foregroundStyle(.red)
             }
             let ort = [m.location, m.address].filter { !$0.isEmpty }.joined(separator: ", ")

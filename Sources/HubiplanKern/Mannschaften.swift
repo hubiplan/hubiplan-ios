@@ -63,6 +63,40 @@ public struct MatchSummary: Decodable, Equatable, Sendable {
     }
 }
 
+/// Ergebnis eines Spiels; die Zählweise (Tore, Sätze, Endstand) steckt schon im Text.
+public struct MatchResult: Decodable, Equatable, Sendable {
+    public var text: String
+    /// win, draw, loss
+    public var outcome: String?
+
+    public init(text: String, outcome: String? = nil) {
+        self.text = text
+        self.outcome = outcome
+    }
+
+    enum CodingKeys: String, CodingKey { case text, outcome }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        text = try c.decodeIfPresent(String.self, forKey: .text) ?? ""
+        outcome = try c.decodeIfPresent(String.self, forKey: .outcome)
+    }
+}
+
+/// „Ergebnis 3:1 · Sieg“, leer ohne Ergebnis (wie Android).
+public func resultLine(_ r: MatchResult?) -> String {
+    guard let r, !r.text.isEmpty else { return "" }
+    let how: String
+    switch r.outcome {
+    case "win": how = tr("Sieg")
+    case "draw": how = tr("Unentschieden")
+    case "loss": how = tr("Niederlage")
+    default: how = ""
+    }
+    let line = tr("Ergebnis {ergebnis}", ["ergebnis": r.text])
+    return how.isEmpty ? line : "\(line) · \(how)"
+}
+
 /// Ampel wie im Browser: reicht, knapp, zu wenige.
 public func lightLabel(_ light: String) -> String {
     switch light {
@@ -194,6 +228,8 @@ public struct TeamMatch: Decodable, Equatable, Identifiable, Sendable {
     public var squadSentAt: String?
     /// Kader-Mitglieder ohne gültigen Spielerpass (nur Trainer)
     public var passMissing: [Int]
+    /// Ergebnis, sobald eingetragen (Heim zuerst, etwa „3:1 (25:20, …)“)
+    public var result: MatchResult?
 
     struct TeamRef: Decodable {
         var id: Int
@@ -209,6 +245,7 @@ public struct TeamMatch: Decodable, Equatable, Identifiable, Sendable {
         case myReply = "my_reply"
         case squadSentAt = "squad_sent_at"
         case passMissing = "pass_missing"
+        case result
     }
 
     public init(from decoder: Decoder) throws {
@@ -235,6 +272,7 @@ public struct TeamMatch: Decodable, Equatable, Identifiable, Sendable {
         squad = try c.decodeIfPresent([MatchSquadRow].self, forKey: .squad) ?? []
         squadSentAt = try c.decodeIfPresent(String.self, forKey: .squadSentAt)
         passMissing = try c.decodeIfPresent([Int].self, forKey: .passMissing) ?? []
+        result = try c.decodeIfPresent(MatchResult.self, forKey: .result)
     }
 
     /// Anpfiff als Text in Ortszeit, leer ohne lesbares Datum.

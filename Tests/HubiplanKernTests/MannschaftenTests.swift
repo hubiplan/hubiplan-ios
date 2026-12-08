@@ -53,6 +53,14 @@ final class MannschaftenTests: XCTestCase {
         XCTAssertEqual(MatchSummary().text, "0 zugesagt, 0 vielleicht, 0 abgesagt, 0 offen")
     }
 
+    func testErgebnisZeile() throws {
+        let json = #"{"id":1,"team":{"id":2},"result":{"own":3,"opponent":1,"sets":[],"note":"","text":"3:1","outcome":"win"}}"#
+        let m = try JSONDecoder().decode(TeamMatch.self, from: Data(json.utf8))
+        XCTAssertEqual(resultLine(m.result), "Ergebnis 3:1 · Sieg")
+        XCTAssertEqual(resultLine(MatchResult(text: "2:2")), "Ergebnis 2:2")
+        XCTAssertEqual(resultLine(nil), "")
+    }
+
     func testAmpelUndNominierung() {
         XCTAssertEqual(lightLabel("green"), "reicht")
         XCTAssertEqual(lightLabel("red"), "zu wenige")

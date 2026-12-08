@@ -1582,5 +1582,9 @@
   "zu wenige": "too few",
   "{n} Spiel wartet auf deine Zusage": "{n} match is waiting for your answer",
   "{n} Spiele warten auf deine Zusage": "{n} matches are waiting for your answer",
-  "{yes} zugesagt, {maybe} vielleicht, {no} abgesagt, {open} offen": "{yes} available, {maybe} maybe, {no} unavailable, {open} open"
+  "{yes} zugesagt, {maybe} vielleicht, {no} abgesagt, {open} offen": "{yes} available, {maybe} maybe, {no} unavailable, {open} open",
+  "Sieg": "Win",
+  "Unentschieden": "Draw",
+  "Niederlage": "Loss",
+  "Ergebnis {ergebnis}": "Result {ergebnis}"
 }
