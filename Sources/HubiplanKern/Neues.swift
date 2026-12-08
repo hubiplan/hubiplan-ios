@@ -55,7 +55,7 @@ public enum IchGruppe: String, CaseIterable, Sendable {
     public static func gruppe(_ bereich: String) -> IchGruppe? {
         switch bereich {
         case "rechnungen", "nachweise", "bestellungen", "verzehrkonto", "auslagen": return .geld
-        case "training", "ergebnisse", "abwesenheiten", "helferdienste", "belegung": return .mitmachen
+        case "training", "mannschaften", "ergebnisse", "abwesenheiten", "helferdienste", "belegung": return .mitmachen
         case "versammlungen", "dokumente": return .verein
         case "daten", "mitarbeiter": return .daten
         default: return nil
@@ -65,7 +65,7 @@ public enum IchGruppe: String, CaseIterable, Sendable {
     /// Reihenfolge der Bereiche innerhalb von „Mein Bereich“ (wie Android `IchBereich`).
     public static let bereiche = [
         "rechnungen", "nachweise", "bestellungen", "verzehrkonto", "auslagen",
-        "training", "ergebnisse", "abwesenheiten", "helferdienste", "belegung",
+        "training", "mannschaften", "ergebnisse", "abwesenheiten", "helferdienste", "belegung",
         "versammlungen", "dokumente",
         "daten", "mitarbeiter",
     ]
@@ -79,6 +79,7 @@ public enum IchGruppe: String, CaseIterable, Sendable {
         case "verzehrkonto": return .kassenbuch
         case "auslagen": return .geld
         case "training": return .training
+        case "mannschaften": return .mitglieder
         case "ergebnisse": return .wettbewerb
         case "abwesenheiten": return .abwesenheit
         case "helferdienste": return .helfer

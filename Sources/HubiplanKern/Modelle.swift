@@ -149,6 +149,9 @@ public struct PortalAccess: Decodable, Equatable, Identifiable, Sendable {
     /// Verzehrkonto eingeschaltet und offener Betrag als Text (ältere Stände: fehlt)
     public var tabsEnabled: Bool
     public var tabsBalance: String?
+    /// Mannschaften: in einem Kader (oder Eltern eines Kindes darin) und offene Spiel-Abfragen
+    public var teamsEnabled: Bool
+    public var teamsOpen: Int
     /// Auslagen erstatten eingeschaltet und Zahl offener Rückfragen der Kasse
     public var expensesEnabled: Bool
     public var expensesQuestions: Int
@@ -199,6 +202,8 @@ public struct PortalAccess: Decodable, Equatable, Identifiable, Sendable {
         case ordersOpen = "orders_open"
         case tabsEnabled = "tabs_enabled"
         case tabsBalance = "tabs_balance"
+        case teamsEnabled = "teams_enabled"
+        case teamsOpen = "teams_open"
         case expensesEnabled = "expenses_enabled"
         case expensesQuestions = "expenses_questions"
         case feeProofsEnabled = "fee_proofs_enabled"
@@ -231,6 +236,8 @@ public struct PortalAccess: Decodable, Equatable, Identifiable, Sendable {
         ordersOpen = try c.decodeIfPresent(Int.self, forKey: .ordersOpen) ?? 0
         tabsEnabled = try c.decodeIfPresent(Bool.self, forKey: .tabsEnabled) ?? false
         tabsBalance = try c.decodeIfPresent(String.self, forKey: .tabsBalance)
+        teamsEnabled = try c.decodeIfPresent(Bool.self, forKey: .teamsEnabled) ?? false
+        teamsOpen = try c.decodeIfPresent(Int.self, forKey: .teamsOpen) ?? 0
         expensesEnabled = try c.decodeIfPresent(Bool.self, forKey: .expensesEnabled) ?? false
         expensesQuestions = try c.decodeIfPresent(Int.self, forKey: .expensesQuestions) ?? 0
         feeProofsEnabled = try c.decodeIfPresent(Bool.self, forKey: .feeProofsEnabled) ?? false
