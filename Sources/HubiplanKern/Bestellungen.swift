@@ -251,7 +251,7 @@ public func orderPayload(_ inputs: [OrderInput], note: String) -> [String: Any] 
 
 extension PortalAccess {
     /// „Bestellungen“ unter „Ich“ (ältere Server ohne Modul: aus)
-    public var hasOrders: Bool { ordersEnabled }
+    public var hasOrders: Bool { kann("orders", fallback: ordersEnabled) }
 }
 
 extension Api {

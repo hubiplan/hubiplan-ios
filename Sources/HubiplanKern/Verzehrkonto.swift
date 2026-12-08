@@ -91,7 +91,7 @@ public func tabSummary(_ balance: String?) -> String {
 
 extension PortalAccess {
     /// „Verzehrkonto“ unter „Ich“ (ältere Server ohne Modul: aus)
-    public var hasTab: Bool { tabsEnabled }
+    public var hasTab: Bool { kann("tabs", fallback: tabsEnabled) }
 }
 
 extension Api {

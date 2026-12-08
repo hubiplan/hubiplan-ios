@@ -321,7 +321,7 @@ public enum Blaettern {
 
 extension PortalAccess {
     /// Bereich „Noten“: Musiker, Module Musik und Notenarchiv an.
-    public var hasScores: Bool { musician && has(module: "music") && has(module: "scores") }
+    public var hasScores: Bool { kann("scores", fallback: musician && has(module: "music") && has(module: "scores")) }
 }
 
 extension Api {

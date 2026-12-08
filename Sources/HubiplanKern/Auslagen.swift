@@ -353,5 +353,5 @@ extension Api {
 
 extension PortalAccess {
     /// Bereich „Auslagen“ unter „Ich“ (Modul Auslagen erstatten; Ansprechpartner von Firmen nicht).
-    public var hasExpenses: Bool { expensesEnabled && !(memberKind == "organization" && !memberName.isEmpty) }
+    public var hasExpenses: Bool { kann("expenses", fallback: expensesEnabled && !(memberKind == "organization" && !memberName.isEmpty)) }
 }

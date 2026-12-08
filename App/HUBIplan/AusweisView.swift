@@ -91,7 +91,7 @@ struct AusweisView: View {
             if access.hasAbsences { da.insert("abwesenheiten") }
             if access.hasHelpers { da.insert("helferdienste") }
             if access.hasBookings { da.insert("belegung") }
-            if access.company { da.insert("mitarbeiter") }
+            if access.hasCompany { da.insert("mitarbeiter") }
         }
         return da
     }

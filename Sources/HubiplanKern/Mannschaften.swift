@@ -352,7 +352,7 @@ public func teamsSummary(_ open: Int) -> String {
 
 extension PortalAccess {
     /// „Mannschaften“ unter „Ich“ (ältere Server ohne Modul: aus)
-    public var hasTeams: Bool { teamsEnabled }
+    public var hasTeams: Bool { kann("teams", fallback: teamsEnabled) }
 }
 
 extension Api {

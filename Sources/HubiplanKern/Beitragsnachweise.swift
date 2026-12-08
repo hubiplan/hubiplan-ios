@@ -182,5 +182,5 @@ extension Api {
 extension PortalAccess {
     /// Bereich „Beitragsnachweise“ unter „Ich“ (Ermäßigung mit Nachweis; für Ansprechpartner
     /// von Firmen meldet der Server ihn nie an).
-    public var hasFeeProofs: Bool { feeProofsEnabled }
+    public var hasFeeProofs: Bool { kann("fee_proofs", fallback: feeProofsEnabled) }
 }

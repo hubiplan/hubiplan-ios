@@ -314,7 +314,7 @@ public struct RankingVersion: Decodable, Equatable, Sendable {
 
 extension PortalAccess {
     /// „Ergebnisse“ unter „Ich“ (Modul Wettbewerbe)
-    public var hasResults: Bool { has(module: "competitions", fallback: competitionsEnabled) }
+    public var hasResults: Bool { kann("results", fallback: has(module: "competitions", fallback: competitionsEnabled)) }
 }
 
 extension Api {

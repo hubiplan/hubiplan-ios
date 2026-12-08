@@ -2181,6 +2181,9 @@
     "helpers_enabled": "bool",
     "id": "zahl",
     "imprint_key": "text",
+    "kann": [
+     "text"
+    ],
     "last_name": "text",
     "meetings_enabled": "bool",
     "member_kind": "text",
