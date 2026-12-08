@@ -22,7 +22,7 @@ final class NeuesIchTests: XCTestCase {
         XCTAssertEqual(gruppen.map(\.gruppe), [.geld, .mitmachen, .verein, .daten])
         XCTAssertEqual(gruppen[0].bereiche, ["rechnungen", "nachweise", "bestellungen", "verzehrkonto", "auslagen"])
         // Helferdienste wie in der Android-App (UX-Evaluation 04.12.2026)
-        XCTAssertEqual(gruppen[1].bereiche, ["training", "ergebnisse", "abwesenheiten", "helferdienste", "belegung"])
+        XCTAssertEqual(gruppen[1].bereiche, ["training", "mannschaften", "ergebnisse", "abwesenheiten", "helferdienste", "belegung"])
         XCTAssertEqual(gruppen[2].bereiche, ["versammlungen", "dokumente"])
         XCTAssertEqual(gruppen[3].bereiche, ["daten", "mitarbeiter"])
         XCTAssertEqual(IchGruppe.symbol("helferdienste"), .helfer)

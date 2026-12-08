@@ -61,7 +61,7 @@ struct MannschaftenView: View {
                 Text(resultLine(m.result)).font(.hubi(.headline))
             }
             if m.status != "scheduled" && m.status != "played" {
-                Text(choiceLabel(d.statuses, m.status)).foregroundStyle(.red)
+                Text(choiceLabel(d.statuses, m.status)).foregroundStyle(Color.fehlerText)
             }
             let ort = [m.location, m.address].filter { !$0.isEmpty }.joined(separator: ", ")
             if !ort.isEmpty { Text(ort).font(.hubi(.footnote)).foregroundStyle(.secondary) }
@@ -80,11 +80,8 @@ struct MannschaftenView: View {
                     }
                 }
                 .disabled(busy)
-                TextField(
-                    tr("Bemerkung (freiwillig)"),
-                    text: Binding(get: { notes[m.id] ?? m.myReply?.note ?? "" }, set: { notes[m.id] = String($0.prefix(200)) }),
-                    axis: .vertical
-                )
+                let bemerkung = Binding(get: { notes[m.id] ?? m.myReply?.note ?? "" }, set: { notes[m.id] = String($0.prefix(200)) })
+                TextField(tr("Bemerkung (freiwillig)"), text: bemerkung, axis: .vertical)
                 .lineLimit(1...3)
                 Text(tr("z. B. komme später")).font(.hubi(.footnote)).foregroundStyle(.secondary)
                 if m.myReply != nil {
