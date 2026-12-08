@@ -3860,6 +3860,12 @@
      "text"
     ],
     "department": "null",
+    "feed": {
+     "error": "text",
+     "portal": "text",
+     "set": "bool",
+     "synced_at": "null"
+    },
     "gender": "text",
     "gender_label": "text",
     "id": "zahl",
@@ -3887,6 +3893,7 @@
       "asked_at": "text",
       "ends_at": "text",
       "event": "zahl",
+      "from_feed": "bool",
       "id": "zahl",
       "kind": "text",
       "location": "text",
@@ -3909,6 +3916,9 @@
         "role": "text"
        }
       ],
+      "result": "null",
+      "score_mode": "text",
+      "scorers": [],
       "squad": [
        {
         "membership": "zahl",
@@ -3949,13 +3959,16 @@
       "value": "text"
      }
     ],
+    "score_mode": "text",
+    "score_mode_effective": "text",
     "season_end": "text",
     "season_start": "text",
     "short_name": "text",
     "sport": "text",
     "training_groups": [],
     "trainings": [],
-    "version": "zahl"
+    "version": "zahl",
+    "website": "bool"
    }
   ],
   "venues": [
@@ -3983,8 +3996,10 @@
    {
     "address": "text",
     "asked_at": "text",
+    "changes": [],
     "ends_at": "text",
     "event": "zahl",
+    "from_feed": "bool",
     "id": "zahl",
     "kind": "text",
     "location": "text",
@@ -4012,6 +4027,9 @@
       "role": "text"
      }
     ],
+    "result": "null",
+    "score_mode": "text",
+    "scorers": [],
     "squad": [
      {
       "membership": "zahl",
@@ -4066,8 +4084,10 @@
   "address": "text",
   "asked_at": "text",
   "can_manage": "bool",
+  "changes": [],
   "ends_at": "text",
   "event": "zahl",
+  "from_feed": "bool",
   "id": "zahl",
   "kind": "text",
   "location": "text",
@@ -4095,6 +4115,9 @@
     "role": "text"
    }
   ],
+  "result": "null",
+  "score_mode": "text",
+  "scorers": [],
   "squad": [
    {
     "membership": "zahl",
