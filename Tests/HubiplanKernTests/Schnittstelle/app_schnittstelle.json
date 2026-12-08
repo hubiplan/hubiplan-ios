@@ -2198,6 +2198,8 @@
     "surveys_open": "zahl",
     "tabs_balance": "text",
     "tabs_enabled": "bool",
+    "teams_enabled": "bool",
+    "teams_open": "zahl",
     "terms": {
      "Akk": "text",
      "Beim": "text",
@@ -3820,6 +3822,308 @@
     "total": "text"
    }
   ]
+ },
+ "/api/portal/<zugang>/teams/": {
+  "answers": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "guardian": "bool",
+  "kinds": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "squad_statuses": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "statuses": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "teams": [
+   {
+    "age_group": "text",
+    "ask_days": "zahl",
+    "birth_year_from": "null|zahl",
+    "birth_year_to": "null|zahl",
+    "can_manage": "bool",
+    "coaches": [
+     "text"
+    ],
+    "department": "null",
+    "gender": "text",
+    "gender_label": "text",
+    "id": "zahl",
+    "league": "text",
+    "match_minutes": "zahl",
+    "matches_public": "bool",
+    "members": [
+     {
+      "birth_year": "fehlt|zahl",
+      "id": "zahl",
+      "me": "bool",
+      "membership": "zahl",
+      "name": "text",
+      "number": "text",
+      "position": "text",
+      "role": "text",
+      "role_label": "text"
+     }
+    ],
+    "min_players": "null|zahl",
+    "name": "text",
+    "next_matches": [
+     {
+      "address": "text",
+      "asked_at": "text",
+      "ends_at": "text",
+      "event": "zahl",
+      "id": "zahl",
+      "kind": "text",
+      "location": "text",
+      "meeting_at": "text",
+      "meeting_point": "text",
+      "my_reply": {
+       "answer": "text",
+       "by": "text",
+       "note": "text"
+      },
+      "note": "text",
+      "number": "text",
+      "open": "bool",
+      "opponent": "text",
+      "replies": [
+       {
+        "answer": "text",
+        "membership": "zahl",
+        "name": "text",
+        "role": "text"
+       }
+      ],
+      "squad": [
+       {
+        "membership": "zahl",
+        "name": "text",
+        "number": "text",
+        "position": "text",
+        "starting": "bool",
+        "status": "text"
+       }
+      ],
+      "squad_sent_at": "text",
+      "starts_at": "text",
+      "status": "text",
+      "summary": {
+       "light": "text",
+       "maybe": "zahl",
+       "min_players": "zahl",
+       "no": "zahl",
+       "open": "zahl",
+       "players": "zahl",
+       "yes": "zahl"
+      },
+      "team": {
+       "id": "zahl",
+       "name": "text"
+      },
+      "title": "text",
+      "venue": "text",
+      "version": "zahl"
+     }
+    ],
+    "pass_kind": "null|zahl",
+    "players_count": "zahl",
+    "previous": "null",
+    "roles": [
+     {
+      "label": "text",
+      "value": "text"
+     }
+    ],
+    "season_end": "text",
+    "season_start": "text",
+    "short_name": "text",
+    "sport": "text",
+    "training_groups": [],
+    "trainings": [],
+    "version": "zahl"
+   }
+  ],
+  "venues": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/teams/<id>/matches/": {
+  "answers": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "can_manage": "bool",
+  "kinds": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "matches": [
+   {
+    "address": "text",
+    "asked_at": "text",
+    "ends_at": "text",
+    "event": "zahl",
+    "id": "zahl",
+    "kind": "text",
+    "location": "text",
+    "meeting_at": "text",
+    "meeting_point": "text",
+    "my_reply": {
+     "answer": "text",
+     "by": "text",
+     "note": "text"
+    },
+    "note": "text",
+    "number": "text",
+    "open": "bool",
+    "opponent": "text",
+    "pass_missing": [
+     "zahl"
+    ],
+    "replies": [
+     {
+      "answer": "text",
+      "by": "fehlt|text",
+      "membership": "zahl",
+      "name": "text",
+      "note": "fehlt|text",
+      "role": "text"
+     }
+    ],
+    "squad": [
+     {
+      "membership": "zahl",
+      "name": "text",
+      "number": "text",
+      "position": "text",
+      "starting": "bool",
+      "status": "text"
+     }
+    ],
+    "squad_sent_at": "text",
+    "starts_at": "text",
+    "status": "text",
+    "summary": {
+     "light": "text",
+     "maybe": "zahl",
+     "min_players": "zahl",
+     "no": "zahl",
+     "open": "zahl",
+     "players": "zahl",
+     "yes": "zahl"
+    },
+    "team": {
+     "id": "zahl",
+     "name": "text"
+    },
+    "title": "text",
+    "venue": "text",
+    "version": "zahl"
+   }
+  ],
+  "squad_statuses": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "statuses": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "venues": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ]
+ },
+ "/api/portal/<zugang>/teams/matches/<id>/": {
+  "address": "text",
+  "asked_at": "text",
+  "can_manage": "bool",
+  "ends_at": "text",
+  "event": "zahl",
+  "id": "zahl",
+  "kind": "text",
+  "location": "text",
+  "meeting_at": "text",
+  "meeting_point": "text",
+  "my_reply": {
+   "answer": "text",
+   "by": "text",
+   "note": "text"
+  },
+  "note": "text",
+  "number": "text",
+  "open": "bool",
+  "opponent": "text",
+  "pass_missing": [
+   "zahl"
+  ],
+  "replies": [
+   {
+    "answer": "text",
+    "by": "fehlt|text",
+    "membership": "zahl",
+    "name": "text",
+    "note": "fehlt|text",
+    "role": "text"
+   }
+  ],
+  "squad": [
+   {
+    "membership": "zahl",
+    "name": "text",
+    "number": "text",
+    "position": "text",
+    "starting": "bool",
+    "status": "text"
+   }
+  ],
+  "squad_sent_at": "text",
+  "starts_at": "text",
+  "status": "text",
+  "summary": {
+   "light": "text",
+   "maybe": "zahl",
+   "min_players": "zahl",
+   "no": "zahl",
+   "open": "zahl",
+   "players": "zahl",
+   "yes": "zahl"
+  },
+  "team": {
+   "id": "zahl",
+   "name": "text"
+  },
+  "title": "text",
+  "venue": "text",
+  "version": "zahl"
  },
  "/api/portal/<zugang>/todos/": {
   "items": [

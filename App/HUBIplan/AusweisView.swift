@@ -85,6 +85,7 @@ struct AusweisView: View {
         if let access = model.access {
             if access.hasTab { da.insert("verzehrkonto") }
             if access.hasTraining { da.insert("training") }
+            if access.hasTeams { da.insert("mannschaften") }
             if access.hasFeeProofs, model.feeProofs != nil { da.insert("nachweise") }
             if access.hasResults || access.hasEntries { da.insert("ergebnisse") }
             if access.hasAbsences { da.insert("abwesenheiten") }
@@ -104,6 +105,7 @@ struct AusweisView: View {
         case "verzehrkonto": return tr("Verzehrkonto")
         case "auslagen": return tr("Auslagen")
         case "training": return tr("Training")
+        case "mannschaften": return tr("Mannschaften")
         case "ergebnisse": return tr("Wettbewerbe")
         case "abwesenheiten": return tr("Abwesenheiten")
         case "helferdienste": return tr("Helferdienste")
@@ -131,6 +133,8 @@ struct AusweisView: View {
             return (tabSummary(access?.tabsBalance), 0)
         case "auslagen":
             return (model.expenses?.summary ?? "", model.expenses?.claims.filter(\.asksMe).count ?? access?.expensesQuestions ?? 0)
+        case "mannschaften":
+            return (teamsSummary(access?.teamsOpen ?? 0), access?.teamsOpen ?? 0)
         case "training":
             return (access?.trainingHint ?? "", access?.trainingCheckin ?? 0)
         case "ergebnisse":
@@ -171,6 +175,7 @@ struct AusweisView: View {
         case "verzehrkonto": VerzehrkontoView()
         case "auslagen": AuslagenView()
         case "training": TrainingView()
+        case "mannschaften": MannschaftenView()
         case "ergebnisse": ErgebnisseView()
         case "abwesenheiten": AbwesenheitenView()
         case "belegung": BelegungView()

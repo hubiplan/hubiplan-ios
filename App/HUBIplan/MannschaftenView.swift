@@ -1,0 +1,243 @@
+import HubiplanKern
+import SwiftUI
+
+/// „Ich“ › Mannschaften: die nächsten Spiele der eigenen Mannschaften, Zu- oder Absage (Eltern für
+/// ihr Kind), die Ampel der Zusagen und die bekanntgegebene Aufstellung. Trainer sehen alle
+/// Antworten und stellen die Aufstellung auf. Wie `MannschaftenSection` in Android; Spiele anlegen
+/// und den Kader pflegen geht im Browser.
+struct MannschaftenView: View {
+    @EnvironmentObject private var model: AppModel
+    @State private var data: MyTeams?
+    @State private var failure: String?
+    @State private var notice: String?
+    @State private var busy = false
+    @State private var notes: [Int: String] = [:]
+
+    var body: some View {
+        List {
+            if let failure {
+                Section {
+                    MeldungText(failure, .fehler)
+                    Button(tr("Erneut versuchen")) { Task { await load() } }
+                }
+            }
+            if let notice {
+                Section { MeldungText(notice, .gut) }
+            }
+            if let d = data {
+                if d.guardian {
+                    Text(tr("Du antwortest für dein Kind.")).font(.hubi(.footnote)).foregroundStyle(.secondary)
+                }
+                if d.teams.isEmpty {
+                    Text(tr("Du stehst gerade in keinem Kader.")).foregroundStyle(.secondary)
+                }
+                ForEach(d.teams) { team in
+                    Section {
+                        if team.nextMatches.isEmpty {
+                            Text(tr("Keine kommenden Spiele.")).foregroundStyle(.secondary)
+                        }
+                        ForEach(team.nextMatches) { match in karte(match, team: team, d: d) }
+                    } header: {
+                        Text(team.name)
+                    } footer: {
+                        if !team.detail.isEmpty { Text(team.detail) }
+                    }
+                }
+            } else if failure == nil {
+                Laedt()
+            }
+        }
+        .navigationTitle(tr("Mannschaften"))
+        .task { await load() }
+        .refreshable { await load() }
+    }
+
+    @ViewBuilder
+    private func karte(_ m: TeamMatch, team: PortalTeam, d: MyTeams) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(m.title).font(.hubi(.headline)).accessibilityAddTraits(.isHeader)
+            if !m.anpfiff.isEmpty { Text(m.anpfiff) }
+            if !resultLine(m.result).isEmpty {
+                Text(resultLine(m.result)).font(.hubi(.headline))
+            }
+            if m.status != "scheduled" && m.status != "played" {
+                Text(choiceLabel(d.statuses, m.status)).foregroundStyle(Color.fehlerText)
+            }
+            let ort = [m.location, m.address].filter { !$0.isEmpty }.joined(separator: ", ")
+            if !ort.isEmpty { Text(ort).font(.hubi(.footnote)).foregroundStyle(.secondary) }
+            if !m.treffpunkt.isEmpty { Text(m.treffpunkt).font(.hubi(.footnote)).foregroundStyle(.secondary) }
+            if !m.note.isEmpty { Text(m.note).font(.hubi(.footnote)) }
+            Text(m.summary.text).font(.hubi(.footnote)).foregroundStyle(.secondary)
+            if m.open {
+                Text(tr("Zu- oder Absage")).font(.hubi(.subheadline).weight(.semibold))
+                KnopfReihe {
+                    ForEach([("yes", tr("Zusage")), ("maybe", tr("Vielleicht")), ("no", tr("Absage"))], id: \.0) { option in
+                        if m.myReply?.answer == option.0 {
+                            Button(option.1) { Task { await reply(m, option.0) } }.buttonStyle(.borderedProminent)
+                        } else {
+                            Button(option.1) { Task { await reply(m, option.0) } }.buttonStyle(.bordered)
+                        }
+                    }
+                }
+                .disabled(busy)
+                let bemerkung = Binding(get: { notes[m.id] ?? m.myReply?.note ?? "" }, set: { notes[m.id] = String($0.prefix(200)) })
+                TextField(tr("Bemerkung (freiwillig)"), text: bemerkung, axis: .vertical)
+                .lineLimit(1...3)
+                Text(tr("z. B. komme später")).font(.hubi(.footnote)).foregroundStyle(.secondary)
+                if m.myReply != nil {
+                    Button(tr("Antwort zurücknehmen")) { Task { await reply(m, "") } }.disabled(busy)
+                }
+            } else if let mine = m.myReply {
+                Text(tr("Deine Antwort: {antwort}", ["antwort": choiceLabel(d.answers, mine.answer)]))
+            }
+            if !m.squad.isEmpty {
+                Text(tr("Aufstellung")).font(.hubi(.subheadline).weight(.semibold))
+                ForEach(m.squad) { Text($0.text(d.squadStatuses)) }
+            }
+            if team.canManage {
+                NavigationLink(tr("Zu- und Absagen")) { AufstellungView(matchId: m.id, statuses: d) }
+            }
+        }
+        .buttonStyle(.borderless)
+    }
+
+    private func reply(_ m: TeamMatch, _ answer: String) async {
+        busy = true
+        defer { busy = false }
+        let id = m.id
+        let note = answer.isEmpty ? "" : (notes[m.id] ?? m.myReply?.note ?? "")
+        switch await model.portalCall({ api, a in try await api.replyMatch(accessId: a, id: id, answer: answer, note: note) }) {
+        case .success:
+            notice = answer.isEmpty ? tr("Antwort zurückgenommen.") : tr("Danke für deine Antwort.")
+            notes[m.id] = nil
+            await load()
+        case .failure(let error):
+            failure = error.text
+        case nil:
+            break
+        }
+    }
+
+    private func load() async {
+        switch await model.portalCall({ api, a in try await api.myTeams(accessId: a) }) {
+        case .success(let fresh):
+            data = fresh
+            failure = nil
+        case .failure(let error):
+            failure = error.text
+        case nil:
+            break
+        }
+    }
+}
+
+/// Trainer: alle Antworten, Nominierung antippen (nominiert, Ersatz, nicht dabei), bekanntgeben.
+private struct AufstellungView: View {
+    @EnvironmentObject private var model: AppModel
+    let matchId: Int
+    let statuses: MyTeams
+    @State private var match: TeamMatch?
+    @State private var state: [Int: String] = [:]
+    @State private var failure: String?
+    @State private var notice: String?
+    @State private var busy = false
+
+    var body: some View {
+        List {
+            if let failure { Section { MeldungText(failure, .fehler) } }
+            if let notice { Section { MeldungText(notice, .gut) } }
+            if let m = match {
+                Section {
+                    Text(m.title).font(.hubi(.headline)).accessibilityAddTraits(.isHeader)
+                    if !m.anpfiff.isEmpty { Text(m.anpfiff) }
+                    Text(m.summary.text).font(.hubi(.footnote)).foregroundStyle(.secondary)
+                }
+                Section {
+                    ForEach(m.replies) { r in
+                        let mark = state[r.membership].map { choiceLabel(statuses.squadStatuses, $0) } ?? tr("nicht dabei")
+                        Button {
+                            if let next = nextSquadStatus(state[r.membership]) { state[r.membership] = next } else { state[r.membership] = nil }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(r.name): \(r.answer.isEmpty ? tr("offen") : choiceLabel(statuses.answers, r.answer)) · \(mark)")
+                                let extra = [
+                                    r.note,
+                                    r.by == "guardian" ? tr("von Erziehungsberechtigten") : "",
+                                    m.passMissing.contains(r.membership) ? tr("ohne Spielberechtigung") : "",
+                                ].filter { !$0.isEmpty }.joined(separator: ", ")
+                                if !extra.isEmpty { Text(extra).font(.hubi(.footnote)).foregroundStyle(.secondary) }
+                            }
+                        }
+                        .accessibilityLabel(tr("Nominierung von {name}", ["name": r.name]) + ": " + mark)
+                        .disabled(busy)
+                    }
+                } header: {
+                    Text(tr("Nominierung und Aufstellung"))
+                } footer: {
+                    Text(tr("Antippen wechselt: nominiert, Ersatz, nicht dabei."))
+                }
+                Section {
+                    Button(tr("Aufstellung übernehmen")) { Task { await save(m) } }
+                        .buttonStyle(.borderedProminent).disabled(busy)
+                    Button(tr("Aufstellung bekanntgeben")) { Task { await publish(m) } }
+                        .buttonStyle(.bordered).disabled(busy || m.squad.isEmpty)
+                } footer: {
+                    if let sent = m.squadSentAt, let date = Zeit.parse(sent) {
+                        Text(tr("Bekanntgegeben am {datum}", ["datum": Zeit.datumUhrzeit(date)]))
+                    } else {
+                        Text(tr("Noch nicht bekanntgegeben."))
+                    }
+                }
+            } else if failure == nil {
+                Laedt()
+            }
+        }
+        .navigationTitle(tr("Aufstellung"))
+        .task { await load() }
+    }
+
+    private func take(_ m: TeamMatch) {
+        match = m
+        state = Dictionary(uniqueKeysWithValues: m.squad.map { ($0.membership, $0.status) })
+    }
+
+    private func load() async {
+        let id = matchId
+        await run(nil) { api, a in try await api.teamMatch(accessId: a, id: id) }
+    }
+
+    private func save(_ m: TeamMatch) async {
+        let old = Dictionary(uniqueKeysWithValues: m.squad.map { ($0.membership, $0) })
+        let rows = state.map { membership, status in
+            MatchSquadRow(
+                membership: membership,
+                status: status,
+                starting: status == "nominated" && old[membership]?.starting == true,
+                number: old[membership]?.number ?? "",
+                position: old[membership]?.position ?? ""
+            )
+        }
+        let id = matchId
+        await run(tr("Aufstellung gespeichert.")) { api, a in try await api.saveSquad(accessId: a, id: id, squad: rows) }
+    }
+
+    private func publish(_ m: TeamMatch) async {
+        let id = matchId
+        await run(tr("Aufstellung bekanntgegeben.")) { api, a in try await api.publishSquad(accessId: a, id: id) }
+    }
+
+    private func run(_ done: String?, _ work: @escaping @Sendable (Api, Int) async throws -> TeamMatch) async {
+        busy = true
+        defer { busy = false }
+        switch await model.portalCall(work) {
+        case .success(let fresh):
+            take(fresh)
+            failure = nil
+            notice = done
+        case .failure(let error):
+            failure = error.text
+        case nil:
+            break
+        }
+    }
+}

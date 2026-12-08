@@ -261,6 +261,7 @@ private struct StartBereich: View {
         case "fee_proofs": BeitragsnachweiseView()
         case "expenses": AuslagenView()
         case "training": TrainingView()
+        case "teams": MannschaftenView()
         default: PinnwandView()
         }
     }

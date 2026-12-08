@@ -64,7 +64,7 @@ extension Api {
 
 extension Startseite {
     /// Bereiche unter „Ich“, in die eine Zeile „Für dich zu tun“ führen kann.
-    public static let bereiche = ["surveys", "orders", "fee_proofs", "expenses", "training", "pinboard"]
+    public static let bereiche = ["surveys", "orders", "fee_proofs", "expenses", "training", "teams", "pinboard"]
 
     /// Zeilen unter „Für dich zu tun“: offene Rückmeldungen aus der Terminliste der App (sie
     /// stimmt gleich nach einer Zusage; `ohne`: der Termin, der schon oben steht), dazu vom
@@ -92,6 +92,7 @@ extension Startseite {
         case "fee_proofs": return .nachweis
         case "expenses": return .geld
         case "training": return .training
+        case "teams": return .mitglieder
         case "pinboard": return .pinnwand
         default: return .zuErledigen
         }

@@ -44,6 +44,8 @@ final class AntwortenTests: XCTestCase {
         p + "orders/": lesen(OrderCampaignList.self),
         p + "orders/<id>/": lesen(OrderCampaign.self),
         p + "tabs/": lesen(MyTab.self),
+        p + "teams/": lesen(MyTeams.self),
+        p + "teams/matches/<id>/": lesen(TeamMatch.self),
         p + "pinboard/": lesen(PinboardList.self),
         p + "rankings/": lesen(Rankings.self),
         p + "rankings/<id>/": lesen(RankingDetail.self),
@@ -114,6 +116,8 @@ final class AntwortenTests: XCTestCase {
         "/api/app/v1/me/language/",
         p + "circulars/<id>/",
         p + "photo/",
+        // Spiele einer Mannschaft samt vergangener: nur im Browser
+        p + "teams/<id>/matches/",
         v + "send/",
         u + "competitions/<id>/",
         u + "finance/cash-receipts/",
