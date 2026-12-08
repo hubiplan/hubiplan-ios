@@ -176,9 +176,12 @@ public struct PortalAccess: Decodable, Equatable, Identifiable, Sendable {
     public var trainingCheckin: Int
     /// Vereinsfarben der Einheit (mit Vererbung Zug ← Verein ← Dachverband; ältere Stände: fehlt)
     public var theme: ClubTheme?
+    /// Was die Person in diesem Zugang sieht, vom Server entschieden (ältere Stände: fehlt; dann
+    /// gelten die einzelnen Schalter)
+    public var kann: [String]?
 
     enum CodingKeys: String, CodingKey {
-        case id, modules, musician, company, theme
+        case id, modules, musician, company, theme, kann
         case competitionsEnabled = "competitions_enabled"
         case entriesEnabled = "entries_enabled"
         case bookingsEnabled = "bookings_enabled"
@@ -252,6 +255,7 @@ public struct PortalAccess: Decodable, Equatable, Identifiable, Sendable {
         shootingLogEnabled = try c.decodeIfPresent(Bool.self, forKey: .shootingLogEnabled) ?? false
         trainingCheckin = try c.decodeIfPresent(Int.self, forKey: .trainingCheckin) ?? 0
         theme = try? c.decodeIfPresent(ClubTheme.self, forKey: .theme)
+        kann = try c.decodeIfPresent([String].self, forKey: .kann)
     }
 
     /// Name der Einheit (Anzeigename, sonst Vereinsname)
@@ -282,18 +286,36 @@ public struct PortalAccess: Decodable, Equatable, Identifiable, Sendable {
     }
 
     /// Meldungen zu Wettbewerben und Anlässen („Gemeldet“ unter „Wettbewerbe“)
-    public var hasEntries: Bool { has(module: "entries", fallback: entriesEnabled) }
+    public var hasEntries: Bool { kann("entries", fallback: has(module: "entries", fallback: entriesEnabled)) }
 
     /// Bereich „Belegung“: nur, wenn der Server anfragbare Objekte meldet
-    public var hasBookings: Bool { bookingsEnabled }
+    public var hasBookings: Bool { kann("bookings", fallback: bookingsEnabled) }
 
     /// Bereich „Abwesenheiten“: aktives Musikerprofil
-    public var hasAbsences: Bool { musician && has(module: "music", fallback: true) }
+    public var hasAbsences: Bool { kann("absences", fallback: musician && has(module: "music", fallback: true)) }
 
     /// Modul eingeschaltet? Ohne Modulliste (ältere Instanz) gilt der einzelne Schalter.
     public func has(module: String, fallback: Bool = false) -> Bool {
         modules?.contains(module) ?? fallback
     }
+
+    /// Sieht die Person den Bereich? Der Server entscheidet (`kann`); ältere HUBIplan-Stände
+    /// liefern `kann` nicht, dann gilt die bisherige Regel (`fallback`).
+    public func kann(_ name: String, fallback: Bool) -> Bool {
+        kann?.contains(name) ?? fallback
+    }
+
+    /// Termine des Vereins (Kalender, Erinnerungen)
+    public var hasEvents: Bool { kann("events", fallback: eventsEnabled) }
+
+    /// „Mitarbeiter“: Ansprechpartner einer Firma, die für Mitarbeiter zahlt
+    public var hasCompany: Bool { kann("company", fallback: company) }
+
+    /// Schießbuch im Bereich Training (Modul Schießsport)
+    public var hasShootingLog: Bool { kann("shooting_log", fallback: shootingLogEnabled) }
+
+    /// „Rechnungen“: wie im Browser auch ohne Modul da (dann leer)
+    public var hasInvoices: Bool { kann("invoices", fallback: has(module: "billing", fallback: true)) }
 }
 
 public struct Me: Decodable, Equatable, Sendable {

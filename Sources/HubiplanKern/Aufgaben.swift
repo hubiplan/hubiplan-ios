@@ -252,8 +252,8 @@ public struct HelperOverview: Decodable, Equatable, Sendable {
 
 extension PortalAccess {
     /// Aufgaben und Helferdienste des Mitgliederbereichs (Reiter „Aufgaben“).
-    public var hasTodos: Bool { has(module: "todos") }
-    public var hasHelpers: Bool { has(module: "helpers", fallback: helpersEnabled) }
+    public var hasTodos: Bool { kann("todos", fallback: has(module: "todos")) }
+    public var hasHelpers: Bool { kann("helpers", fallback: has(module: "helpers", fallback: helpersEnabled)) }
 }
 
 extension Api {

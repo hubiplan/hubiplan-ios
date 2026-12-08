@@ -90,4 +90,19 @@ final class AufgabenTests: XCTestCase {
         XCTAssertFalse(old.hasTodos)
         XCTAssertTrue(old.hasHelpers)
     }
+
+    func testKannGiltVorModulenUndSchaltern() throws {
+        func access(_ json: String) throws -> PortalAccess { try JSONDecoder().decode(PortalAccess.self, from: Data(json.utf8)) }
+        // Der Server entscheidet: Ansprechpartner sehen Training nicht, auch wenn das Modul an ist
+        let a = try access(#"{"id":1,"club_name":"Verein","modules":["events","training","todos"],"training_enabled":true,"kann":["events","todos","company"]}"#)
+        XCTAssertTrue(a.hasEvents)
+        XCTAssertTrue(a.hasTodos)
+        XCTAssertTrue(a.hasCompany)
+        XCTAssertFalse(a.hasTraining)
+        XCTAssertFalse(a.hasHelpers)
+        // Ohne „kann“ gelten die alten Regeln
+        let alt = try access(#"{"id":1,"club_name":"Verein","modules":["training"],"training_enabled":true,"company":true}"#)
+        XCTAssertTrue(alt.hasTraining)
+        XCTAssertTrue(alt.hasCompany)
+    }
 }

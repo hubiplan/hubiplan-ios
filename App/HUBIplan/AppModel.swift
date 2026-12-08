@@ -662,7 +662,7 @@ final class AppModel: ObservableObject {
         let profile = try? await api.profile(accessId: id)
         var invoices: MyInvoices?
         var mandate: MandateState?
-        if access.has(module: "billing", fallback: true) {
+        if access.hasInvoices {
             invoices = try? await api.myInvoices(accessId: id)
             mandate = try? await api.myMandate(accessId: id)
         }
@@ -1237,7 +1237,7 @@ final class AppModel: ObservableObject {
         let to = Zeit.day(now.addingTimeInterval(400 * 86400))
         var keep = Set<String>()
         var complete = true
-        for access in accesses where access.eventsEnabled {
+        for access in accesses where access.hasEvents {
             let name = CalendarMark.name(server: account.server, accessId: access.id)
             keep.insert(name)
             let title = access.clubDisplayName.isEmpty ? access.clubName : access.clubDisplayName

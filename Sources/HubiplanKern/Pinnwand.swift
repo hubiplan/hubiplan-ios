@@ -147,7 +147,7 @@ public func pinNoticeFields(text: String, department: Int?, pinned: Bool, push: 
 
 extension PortalAccess {
     /// „Pinnwand“ unter „Ich“ (ältere Server ohne Pinnwand: aus)
-    public var hasPinboard: Bool { pinboardEnabled }
+    public var hasPinboard: Bool { kann("pinboard", fallback: pinboardEnabled) }
 }
 
 extension Api {

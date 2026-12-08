@@ -371,7 +371,7 @@ public func surveyValueLabel(_ value: String) -> String {
 
 extension PortalAccess {
     /// „Umfragen“ unter „Ich“
-    public var hasSurveys: Bool { has(module: "surveys", fallback: surveysEnabled) }
+    public var hasSurveys: Bool { kann("surveys", fallback: has(module: "surveys", fallback: surveysEnabled)) }
 }
 
 extension Api {

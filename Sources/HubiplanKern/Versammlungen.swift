@@ -266,8 +266,8 @@ public enum Ansicht {
 }
 
 extension PortalAccess {
-    public var hasMeetings: Bool { has(module: "meetings", fallback: meetingsEnabled) }
-    public var hasDocs: Bool { has(module: "docs", fallback: docsEnabled) }
+    public var hasMeetings: Bool { kann("meetings", fallback: has(module: "meetings", fallback: meetingsEnabled)) }
+    public var hasDocs: Bool { kann("docs", fallback: has(module: "docs", fallback: docsEnabled)) }
 }
 
 extension Api {

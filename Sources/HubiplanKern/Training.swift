@@ -490,12 +490,12 @@ public func trainingTime(_ startsAt: String?, _ endsAt: String?) -> String {
 
 extension PortalAccess {
     /// „Training“ unter „Ich“ (Ansprechpartner von Organisationen nicht)
-    public var hasTraining: Bool { trainingEnabled && !isContact }
+    public var hasTraining: Bool { kann("training", fallback: trainingEnabled && !isContact) }
 
     /// Kurzstand neben „Training“, bevor die Seite geladen ist.
     public var trainingHint: String {
         if trainingCheckin > 0 { return tr("Einchecken ist offen") }
-        return shootingLogEnabled ? tr("Anwesenheit und Schießbuch") : tr("Deine Anwesenheit bei Übungsabenden")
+        return hasShootingLog ? tr("Anwesenheit und Schießbuch") : tr("Deine Anwesenheit bei Übungsabenden")
     }
 }
 
