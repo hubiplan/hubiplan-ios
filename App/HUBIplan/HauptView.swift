@@ -366,6 +366,34 @@ struct KopfName: View {
     }
 }
 
+/// Breite des Vereinsnamens in der Werkzeugleiste: so breit wie der Name in einer Zeile, höchstens
+/// `hoechstens` Punkte, unabhängig davon, was die Leiste anbietet. Mit `.frame(maxWidth:)` bot
+/// iOS 26 dem Namen nur wenige Punkte an („Verei / n z…“), und mit zwei Zugängen hing die App bei
+/// einem langen Namen in einer Layout-Schleife (Prüfung im Simulator, 09.12.2026). Weil die Größe
+/// hier nicht vom Angebot abhängt, wählt `KopfName` seine Stufe stabil: kurz normal, lang kleiner
+/// und zweizeilig.
+private struct KopfBreite: Layout {
+    let hoechstens: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let inhalt = subviews.first else { return .zero }
+        let breite = min(inhalt.sizeThatFits(.unspecified).width, hoechstens).rounded(.up)
+        let hoehe = inhalt.sizeThatFits(ProposedViewSize(width: breite, height: nil)).height
+        return CGSize(width: breite, height: hoehe)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
+                              proposal: ProposedViewSize(width: bounds.width, height: nil))
+    }
+}
+
+private extension View {
+    func kopfBreite(_ hoechstens: CGFloat = 260) -> some View {
+        KopfBreite(hoechstens: hoechstens) { self }
+    }
+}
+
 /// Zugang (Verein und Person) wählen, in jedem Reiter oben links (UX-Audit 16.11., IOS-07).
 /// Wahl nur bei mehr als einem Zugang, sonst steht dort nur der Vereinsname; zwei Zugänge
 /// desselben Vereins tragen den Namen der Person.
@@ -402,7 +430,7 @@ private struct ZugangsWahl: ViewModifier {
                             Image(systemName: "person.2.circle")
                             KopfName(text: model.access?.title ?? tr("Zugang"))
                         }
-                        .frame(maxWidth: 240, alignment: .leading)
+                        .kopfBreite()
                     }
                     .accessibilityLabel(tr("Zugang"))
                     .accessibilityValue(model.access?.label ?? "")
@@ -412,7 +440,7 @@ private struct ZugangsWahl: ViewModifier {
                 // Ein Zugang: Vereinsname oben links wie in der Android-App
                 ToolbarItem(placement: .topBarLeading) {
                     KopfName(text: access.title)
-                        .frame(maxWidth: 240, alignment: .leading)
+                        .kopfBreite()
                         .accessibilityAddTraits(.isHeader)
                 }
             }
