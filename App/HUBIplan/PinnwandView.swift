@@ -26,7 +26,7 @@ struct PinnwandView: View {
                         notice = nil
                         writing = true
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.hauptknopf)
                 }
             }
             if list.notices.isEmpty {

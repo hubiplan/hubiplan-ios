@@ -56,6 +56,16 @@ public enum Vereinsfarbe {
             : mitKontrast(roh, flaechen, richtung: "#000000")
     }
 
+    /// Schrift auf Hauptknöpfen (`.borderedProminent`), deren Fläche die Farbe aus `tint` ist
+    /// (wie Android `onPrimary`). Im hellen Modus die gewünschte Schrift des Vereins oder Weiß,
+    /// sofern lesbar; im dunklen Modus ist die Fläche aufgehellt, dann gilt fast Schwarz
+    /// (Simulator-Prüfung 09.12.2026: Weiß auf #8ac1b8 hatte nur 2,0 : 1).
+    public static func knopfSchrift(_ theme: ClubTheme?, dunkel: Bool) -> String {
+        let flaeche = tint(theme, dunkel: dunkel)
+        if dunkel { return schrift(auf: flaeche, gewuenscht: nil) }
+        return schrift(auf: flaeche, gewuenscht: normalisiert(theme?.onPrimary) ?? "#ffffff")
+    }
+
     /// Schrift auf einer Fläche in Vereinsfarbe (Ausweis): die gewünschte Schriftfarbe, wenn sie
     /// mindestens 4,5 : 1 erreicht, sonst Weiß oder fast Schwarz (wie Android `readableOn`).
     public static func schrift(auf flaeche: String?, gewuenscht: String?) -> String {

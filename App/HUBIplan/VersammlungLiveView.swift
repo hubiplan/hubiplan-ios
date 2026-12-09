@@ -34,7 +34,7 @@ struct VersammlungLiveView: View {
                     }
                     if state.canCheckin {
                         Button(tr("QR-Code scannen: Ich bin da")) { scanning = true }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.hauptknopf)
                             .disabled(busy)
                     }
                     if state.canJoinRemote {
@@ -83,11 +83,21 @@ struct VersammlungLiveView: View {
     }
 
     /// Frisch gescannt: gleich anmelden, bevor der Code abläuft; danach nachfragen.
+    /// Liefert der Aufruf `nil` (Sitzung oder Zugang noch nicht geladen, z. B. direkt nach dem
+    /// Start oder nach einem Kontowechsel), wird kurz gewartet und erneut gefragt, statt
+    /// aufzuhören; sonst bliebe die Seite bei „Wird geladen …“ stehen (Simulator-Prüfung 09.12.).
     private func follow() async {
         if let code = target.code {
-            await apply(model.liveCall { api, access in
-                try await api.meetingCheckin(accessId: access, meetingId: target.meetingId, code: code)
-            })
+            while !Task.isCancelled {
+                let result = await model.liveCall { api, access in
+                    try await api.meetingCheckin(accessId: access, meetingId: target.meetingId, code: code)
+                }
+                if result != nil {
+                    await apply(result)
+                    break
+                }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
         }
         while !Task.isCancelled {
             let result = await model.liveCall { api, access in
@@ -104,7 +114,9 @@ struct VersammlungLiveView: View {
             case .failure(let failure):
                 error = failure.text
             case nil:
-                return
+                // Noch nicht bereit oder Konto gewechselt: gleich noch einmal versuchen
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                continue
             }
             try? await Task.sleep(nanoseconds: 4_000_000_000)
         }
@@ -181,7 +193,7 @@ private struct AbstimmungKarte: View {
                     for own in open { votes[own.attendance] = choice[own.attendance] }
                     vote(votes)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.hauptknopf)
                 .disabled(busy || open.contains { choice[$0.attendance] == nil })
             } else if poll.running && !poll.votes.isEmpty {
                 Text(tr("Danke, deine Stimme ist abgegeben. Das Ergebnis kommt nach dem Ende."))

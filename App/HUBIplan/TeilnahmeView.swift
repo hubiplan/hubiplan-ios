@@ -219,7 +219,7 @@ struct TeilnahmeSection: View {
         if let gap { MeldungText(gap.text(max: offer.maxPersons), .fehler) }
         if ohneTarif { Text(tr("Bitte für jede Person einen Tarif wählen.")).font(.hubi(.footnote)) }
         Button(offer.toWaitlist ? tr("Auf die Warteliste") : sum > 0 ? tr("Zahlungspflichtig anmelden") : tr("Verbindlich anmelden")) { anmelden(d) }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.hauptknopf)
             .disabled(busy || persons.isEmpty)
     }
 

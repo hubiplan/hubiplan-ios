@@ -107,7 +107,7 @@ private struct NachweisJahr: View {
                     MeldungText(failure, .fehler)
                 }
                 Button(tr("Nachweis einreichen")) { Task { await send() } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.hauptknopf)
                     .disabled(busy || (photo == nil && pdf == nil))
             }
         } header: {

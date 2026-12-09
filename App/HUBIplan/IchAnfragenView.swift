@@ -199,7 +199,7 @@ private struct BelegungAnfrage: View {
         if let problem { MeldungText(problem, .fehler) }
         if let notice { MeldungText(notice, .gut) }
         Button(busy ? tr("Wird gesendet …") : (item?.instant == true ? tr("Jetzt buchen") : tr("Anfrage senden"))) { Task { await send() } }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.hauptknopf)
             .disabled(busy || title.trimmingCharacters(in: .whitespaces).isEmpty || times == nil || item == nil)
             .onChange(of: start) { if end <= start { end = start.addingTimeInterval(allDay ? 0 : 2 * 3600) } }
             .entwurf(!title.isEmpty || !note.isEmpty)
@@ -505,7 +505,7 @@ struct KuendigungAbschnitt: View {
                 KnopfReihe {
                     // Gewöhnlicher Knopf; rot ist erst die Bestätigung in der Rückfrage (IOS-23)
                     Button(tr("Weiter")) { confirm = true }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.hauptknopf)
                         .disabled(busy || info.tooEarly(chosen))
                     Button(tr("Abbrechen")) { open = false }.disabled(busy)
                 }

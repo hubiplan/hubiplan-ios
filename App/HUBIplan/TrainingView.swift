@@ -30,7 +30,7 @@ struct TrainingView: View {
             if let d = data {
                 Section {
                     Button(tr("QR-Code scannen und einchecken")) { scanning = true }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.hauptknopf)
                         .disabled(busy)
                     if !d.targets.isEmpty {
                         NavigationLink(tr("Trainings leiten")) { TrainingLeitenView() }
@@ -363,7 +363,7 @@ private struct TrainingLeitungView: View {
                                 .disabled(busy)
                         } else {
                             Button(tr("Einchecken öffnen")) { change { api, id in try await api.openTrainingCheckin(accessId: id, sessionId: sessionId, open: true) } }
-                                .buttonStyle(.borderedProminent)
+                                .buttonStyle(.hauptknopf)
                                 .disabled(busy)
                         }
                     }

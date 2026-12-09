@@ -36,7 +36,7 @@ struct AuslagenView: View {
                         notice = nil
                         creating = true
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.hauptknopf)
                 }
             }
             if overview.claims.isEmpty {

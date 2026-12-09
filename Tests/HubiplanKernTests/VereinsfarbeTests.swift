@@ -38,6 +38,39 @@ final class VereinsfarbeTests: XCTestCase {
         XCTAssertEqual(Vereinsfarbe.schrift(auf: nil, gewuenscht: "kaputt"), "#ffffff")
     }
 
+    /// Simulator-Prüfung 09.12.2026: weiße Schrift auf aufgehellten Hauptknöpfen im Dunkelmodus.
+    func testKnopfSchriftAufVereinsfarbeLesbar() {
+        // Hubi-Grün im Dunkeln: aufgehellte Fläche, Weiß darauf zu schwach, also dunkle Schrift
+        XCTAssertLessThan(Design.kontrast("#ffffff", Vereinsfarbe.tint(nil, dunkel: true)) ?? 0, 4.5)
+        XCTAssertEqual(Vereinsfarbe.knopfSchrift(nil, dunkel: true), "#1d2421")
+        XCTAssertEqual(Vereinsfarbe.knopfSchrift(nil, dunkel: false), "#ffffff")
+        // Gewünschte Schrift des Vereins gilt im Hellen, wenn sie reicht
+        XCTAssertEqual(Vereinsfarbe.knopfSchrift(ClubTheme(primary: "1F3A93", onPrimary: "FFFF00"), dunkel: false), "#ffff00")
+        for hex in ["0E7C66", "F2B33D", "#ffff00", "87CEEB", "ffffff", "000000", "C8102E", "1F3A93", "kaputt"] {
+            for dunkel in [false, true] {
+                let theme = ClubTheme(primary: hex, onPrimary: "FFFFFF")
+                let flaeche = Vereinsfarbe.tint(theme, dunkel: dunkel)
+                let schrift = Vereinsfarbe.knopfSchrift(theme, dunkel: dunkel)
+                XCTAssertGreaterThanOrEqual(Design.kontrast(schrift, flaeche) ?? 0, 4.5, "\(schrift) auf \(flaeche), dunkel \(dunkel)")
+            }
+        }
+    }
+
+    /// `.borderedProminent` setzt immer weiße Schrift; außerhalb von `HauptknopfStil` daher `.hauptknopf`.
+    func testHauptknoepfeNutzenLesbareSchrift() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let folder = root.appendingPathComponent("App/HUBIplan")
+        var funde: [String] = []
+        for name in try FileManager.default.contentsOfDirectory(atPath: folder.path) where name.hasSuffix(".swift") && name != "Bausteine.swift" {
+            let text = try String(contentsOf: folder.appendingPathComponent(name), encoding: .utf8)
+            for (nummer, zeile) in text.components(separatedBy: "\n").enumerated() where zeile.contains(".buttonStyle(.borderedProminent)") {
+                funde.append("\(name):\(nummer + 1)")
+            }
+        }
+        XCTAssertEqual(funde, [], "Statt .borderedProminent: .buttonStyle(.hauptknopf)")
+    }
+
     func testUngueltigeFarbeGiltAlsStandard() {
         XCTAssertEqual(Vereinsfarbe.tint(ClubTheme(primary: "grün"), dunkel: false), "#0e7c66")
     }

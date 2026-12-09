@@ -89,7 +89,7 @@ struct BestellungenView: View {
                     Button(c.order == nil ? tr("Jetzt bestellen") : tr("Bestellung ansehen oder ändern")) {
                         Task { open = await model.orderCampaign(c.id) }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.hauptknopf)
                     .disabled(model.loading)
                 }
             }
@@ -155,7 +155,7 @@ private struct BestellFormular: View {
                 Button(campaign.order == nil ? tr("Bestellen") : tr("Bestellung ändern")) {
                     Task { await send(inputs, note) }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.hauptknopf)
                 .disabled(inputs.isEmpty || model.loading)
                 if let withdraw {
                     Button(tr("Bestellung zurückziehen"), role: .destructive) { withdraw() }

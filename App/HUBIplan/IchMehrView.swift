@@ -176,12 +176,15 @@ private struct RanglisteView: View {
 
     /// Laden; live nur den kleinen Stand abfragen und bei Änderung neu laden.
     private func follow() async {
-        switch await model.portalCall({ api, access in try await api.ranking(accessId: access, id: id) }) {
-        case .success(let fresh): detail = fresh
-        case .failure(let failure):
-            error = failure.text
-            return
-        case nil: return
+        // Sitzung noch nicht geladen (`nil`): kurz warten und erneut fragen statt endlos „lädt“
+        while detail == nil, !Task.isCancelled {
+            switch await model.portalCall({ api, access in try await api.ranking(accessId: access, id: id) }) {
+            case .success(let fresh): detail = fresh
+            case .failure(let failure):
+                error = failure.text
+                return
+            case nil: try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
         }
         while let current = detail, let pause = current.pollEvery, !Task.isCancelled {
             try? await Task.sleep(nanoseconds: UInt64(pause) * 1_000_000_000)
@@ -286,7 +289,7 @@ private struct MitarbeiterMelden: View {
             if let problem { MeldungText(problem, .fehler) }
             if let message { MeldungText(message, .gut) }
             Button(busy ? tr("Wird gesendet …") : tr("Melden")) { Task { await report() } }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.hauptknopf)
                 .disabled(busy || !ready)
         }
         .textFieldStyle(.roundedBorder)

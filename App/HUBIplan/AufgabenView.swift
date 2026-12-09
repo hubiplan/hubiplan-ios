@@ -248,7 +248,7 @@ struct HelferListe: View {
                                             confirmSignup = (duty, shift)
                                         }
                                     }
-                                        .buttonStyle(.borderedProminent)
+                                        .buttonStyle(.hauptknopf)
                                         .accessibilityLabel(tr("Mich eintragen: {title}", ["title": duty.line + ", " + zeitraum(shift.startsAt, shift.endsAt)]))
                                         .disabled(model.loading)
                                         .padding(.top, 2)

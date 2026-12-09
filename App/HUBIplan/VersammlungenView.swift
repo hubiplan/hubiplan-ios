@@ -153,7 +153,7 @@ struct VersammlungenView: View {
         if meeting.checkinOpen {
             Text(tr("Die Versammlung läuft: Melde dich mit dem QR-Code im Saal an."))
             Button(tr("QR-Code scannen: Ich bin da")) { scanning = true }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.hauptknopf)
             Button(meeting.remote ? tr("Online teilnehmen und abstimmen") : tr("Anmeldung und Abstimmungen")) {
                 live = LiveTarget(meetingId: meeting.id)
             }
