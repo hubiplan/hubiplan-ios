@@ -76,6 +76,18 @@ final class TrainingTests: XCTestCase {
         XCTAssertFalse(off.hasTraining)
     }
 
+    func testUebungsleiterSiehtSeineGruppen() throws {
+        let json = #"{"targets":[],"leads":true,"groups":[{"id":3,"name":"Jugend Luftgewehr","department_name":"","weekday":1,"starts_at":"17:00","ends_at":"19:00","location":"Luftgewehrstand","next_date":"2099-11-24"}]}"#
+        let t = try JSONDecoder().decode(MemberTraining.self, from: Data(json.utf8))
+        XCTAssertTrue(t.canLead)
+        XCTAssertEqual(t.groups.first?.line, "Dienstag 17:00–19:00 · Luftgewehrstand")
+        XCTAssertEqual(t.groups.first?.nextDate, "2099-11-24")
+        // Ältere Server ohne die Felder: nichts zu leiten
+        let alt = try JSONDecoder().decode(MemberTraining.self, from: Data(#"{"targets":[]}"#.utf8))
+        XCTAssertFalse(alt.canLead)
+        XCTAssertTrue(alt.groups.isEmpty)
+    }
+
     func testUebungsleitung() throws {
         let d = try JSONDecoder().decode(TrainingDetail.self, from: Data(#"""
         {"id":7,"date":"2099-11-20","title":"Training","checkin_open":true,"checkin_possible":true,

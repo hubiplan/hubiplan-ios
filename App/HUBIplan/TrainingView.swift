@@ -32,12 +32,29 @@ struct TrainingView: View {
                     Button(tr("QR-Code scannen und einchecken")) { scanning = true }
                         .buttonStyle(.hauptknopf)
                         .disabled(busy)
-                    if !d.targets.isEmpty {
+                    if d.canLead {
                         NavigationLink(tr("Trainings leiten")) { TrainingLeitenView() }
                     }
                     ForEach(d.checkin) { s in
                         Text([Zeit.plainDate(s.date), s.title, s.present ? tr("eingecheckt") : tr("Einchecken offen")]
                             .filter { !$0.isEmpty }.joined(separator: " · "))
+                    }
+                }
+                if !d.groups.isEmpty {
+                    Section(tr("Meine Gruppen")) {
+                        ForEach(d.groups) { g in
+                            NavigationLink { TrainingLeitenView() } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(g.name).font(.hubi(.headline))
+                                    Text(g.line).font(.hubi(.subheadline))
+                                    if let next = g.nextDate {
+                                        Text(tr("Nächstes Training: {date}", ["date": Zeit.plainDate(next)]))
+                                            .font(.hubi(.footnote))
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 if !d.punchCards.isEmpty {
