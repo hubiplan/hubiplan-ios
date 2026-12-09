@@ -107,7 +107,12 @@
   "can_edit": "bool",
   "can_hide": "bool",
   "cancel_note": "text",
-  "category": "null",
+  "category": {
+   "?": "null",
+   "color": "text",
+   "id": "zahl",
+   "name": "text"
+  },
   "changed_at": "null",
   "circulars": {
    "?": "fehlt",
@@ -128,7 +133,10 @@
   "level": "text",
   "location": "text",
   "longitude": "null",
-  "map_links": {},
+  "map_links": {
+   "google": "fehlt|text",
+   "osm": "fehlt|text"
+  },
   "owner": "text",
   "programme": "text",
   "registration": "null",
@@ -139,8 +147,8 @@
   "repeat_label": "text",
   "repeat_until": "null",
   "rsvp": {
-   "can_enter": "bool|fehlt",
-   "can_view_list": "bool|fehlt",
+   "can_enter": "bool",
+   "can_view_list": "bool",
    "capacity": "null|zahl",
    "deadline": "null|text",
    "enabled": "bool",
@@ -1597,7 +1605,23 @@
  "/api/app/v1/admin/u/<einheit>/honorary-titles/": [],
  "/api/app/v1/admin/u/<einheit>/jubilees/": {
   "bis": "text",
-  "results": [],
+  "results": [
+   {
+    "birth_date": "text",
+    "date": "text",
+    "first_name": "text",
+    "kind": "text",
+    "last_name": "text",
+    "member_id": "zahl",
+    "member_number": "null",
+    "organization": "text",
+    "organization_label": "text",
+    "organization_short": "text",
+    "precision": "text",
+    "units": "text",
+    "years": "zahl"
+   }
+  ],
   "von": "text"
  },
  "/api/app/v1/admin/u/<einheit>/meetings/": [
