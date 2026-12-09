@@ -659,7 +659,14 @@ final class AppModel: ObservableObject {
     /// Reiter „Ich“: Ausweis, eigene Daten und Rechnungen (soweit das Modul eingeschaltet ist).
     func refreshIch() async {
         await refreshCard()
-        guard let session, let access else { return }
+        guard let session else { return }
+        guard let access else {
+            // Konto nur mit Verwaltung (kein Zugang zum Mitgliederbereich): die Verwaltung trotzdem
+            // lesen, sonst würde `nurVerwaltung` nie wahr und die App zeigte „nichts“ (wie Android)
+            ichGeladen = true
+            await loadAdmin()
+            return
+        }
         let id = access.id
         let epoch = self.epoch
         let api = session.api()

@@ -167,7 +167,7 @@ struct StartView: View {
                 }
                 let naechster = Startseite.naechsterTermin(model.events)
                 Section {
-                    if model.accesses.isEmpty && !model.loading && model.error == nil {
+                    if model.ohneInhalt && !model.loading && model.error == nil {
                         Text(tr("Für dieses Konto gibt es in der App nichts: Es hat weder Zugang zum Mitgliederbereich noch etwas zu verwalten. Bitte wende dich an deinen Verein."))
                             .foregroundStyle(.secondary)
                     } else if let naechster {

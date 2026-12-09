@@ -2,6 +2,7 @@ import AuthenticationServices
 import HubiplanKern
 import SwiftUI
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 
 /// Verwaltung für Vorstand und Zugführung: freischalten, entsperren, offene Punkte, Mitglieder.
 /// Erreichbar über „Ich“. Der Inhalt ist nur sichtbar, solange der Vorstandsschlüssel offen ist.
@@ -131,7 +132,7 @@ struct VerwaltungSchutz<Inhalt: View>: View {
     var body: some View {
         if model.adminOpen || (geoeffnet && model.adminSealed) {
             inhalt()
-                .simultaneousGesture(TapGesture().onEnded { model.adminTouched() })
+                .background(BedienungsMelder { model.adminTouched() })
                 .allowsHitTesting(model.adminOpen)
                 .accessibilityHidden(!model.adminOpen)
                 .overlay {
@@ -190,7 +191,7 @@ private struct VerwaltungsBlatt: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .simultaneousGesture(TapGesture().onEnded { model.adminTouched() })
+            .background(BedienungsMelder { model.adminTouched() })
             .accessibilityHidden(!model.adminOpen)
             .overlay {
                 if !model.adminOpen {
@@ -1324,5 +1325,60 @@ struct AnlaesseView: View {
             birthdays = result.0
             jubilees = result.1
         }
+    }
+}
+
+/// Meldet jede Berührung im Fenster, ohne sie abzufangen. Eine SwiftUI-`TapGesture` an der ganzen
+/// Ansicht (vorher `simultaneousGesture`) schluckte die Taps auf `NavigationLink`-Zeilen in Listen:
+/// Mitglieder und Termine der Verwaltung ließen sich nicht öffnen (Prüfung 09.12.2026). Der
+/// Erkenner hier hängt am Fenster, schlägt sofort fehl und lässt alle anderen Gesten unberührt.
+private struct BedienungsMelder: UIViewRepresentable {
+    let beruehrt: () -> Void
+
+    func makeUIView(context: Context) -> Anker {
+        let anker = Anker()
+        anker.isUserInteractionEnabled = false
+        anker.beruehrt = beruehrt
+        return anker
+    }
+
+    func updateUIView(_ anker: Anker, context: Context) {
+        anker.beruehrt = beruehrt
+    }
+
+    final class Anker: UIView {
+        var beruehrt: () -> Void = {}
+        private var erkenner: Beobachter?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if let erkenner { erkenner.view?.removeGestureRecognizer(erkenner) }
+            erkenner = nil
+            guard let window else { return }
+            let neu = Beobachter { [weak self] in self?.beruehrt() }
+            window.addGestureRecognizer(neu)
+            erkenner = neu
+        }
+    }
+
+    /// Erkennt nie etwas: meldet nur den Beginn einer Berührung und scheidet gleich aus.
+    final class Beobachter: UIGestureRecognizer, UIGestureRecognizerDelegate {
+        private let melden: () -> Void
+
+        init(melden: @escaping () -> Void) {
+            self.melden = melden
+            super.init(target: nil, action: nil)
+            cancelsTouchesInView = false
+            delaysTouchesBegan = false
+            delaysTouchesEnded = false
+            delegate = self
+        }
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            melden()
+            state = .failed
+        }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
     }
 }
