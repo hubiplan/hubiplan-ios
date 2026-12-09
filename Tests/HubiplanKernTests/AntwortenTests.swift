@@ -60,6 +60,7 @@ final class AntwortenTests: XCTestCase {
         // Verwaltung (Vorstandsschlüssel): Typen, mit denen `Verwaltung` und `Api` lesen
         v: lesen(AdminOverview.self),
         u + "admission/": lesen(ApplicationList.self),
+        u + "admission/<id>/": lesen(ApplicationDetail.self),
         u + "bookings/": lesen(BookingRequests.self),
         u + "billing/invoices/": lesen(InvoicePage.self),
         u + "billing/invoices/<id>/": lesen(InvoiceItem.self),
