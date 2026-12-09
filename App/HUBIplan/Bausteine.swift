@@ -483,6 +483,8 @@ struct ListeDetail<Wert: Hashable, Liste: View, Detail: View>: View {
                             detail(wert).id(wert)
                         } else {
                             Leerzustand(symbol: .info, text: leer)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .background(Color.hubiListenGrund)
                         }
                     }
                     .navigationDestination(for: Wert.self) { detail($0) }
