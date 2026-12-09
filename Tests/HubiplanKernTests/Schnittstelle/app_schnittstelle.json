@@ -355,7 +355,9 @@
     "exit_date": "null",
     "first_name": "text",
     "gender": "text",
-    "honorary_titles": [],
+    "honorary_titles": [
+     "text"
+    ],
     "households": [],
     "id": "zahl",
     "kind": "text",
@@ -497,7 +499,30 @@
   },
   "enabled": "bool",
   "may_approve": "bool",
-  "results": [],
+  "results": [
+   {
+    "approvals_met": "bool",
+    "birth_date": "text",
+    "created_at": "text",
+    "disputed": "bool",
+    "first_name": "text",
+    "id": "zahl",
+    "kind": "text",
+    "last_name": "text",
+    "member_type": "text",
+    "member_type_id": "zahl",
+    "membership_id": "null",
+    "minor": "bool",
+    "missing": [],
+    "name": "text",
+    "number": "text",
+    "source": "text",
+    "status": "text",
+    "status_label": "text",
+    "unit": "text",
+    "unit_id": "null"
+   }
+  ],
   "rule": {
    "auto_admit": "bool",
    "min_count": "zahl",
@@ -509,6 +534,72 @@
   },
   "rule_text": "text"
  },
+ "/api/app/v1/admin/u/<einheit>/admission/<id>/": {
+  "approvals": [],
+  "approvals_met": "bool",
+  "birth_date": "text",
+  "confirmed_at": "text",
+  "consents": [],
+  "created_at": "text",
+  "data": {
+   "birth_date": "text",
+   "city": "text",
+   "email": "text",
+   "first_name": "text",
+   "last_name": "text",
+   "postal_code": "text",
+   "street": "text"
+  },
+  "data_purged": "bool",
+  "decided_at": "null",
+  "decided_by": "text",
+  "decision_note": "text",
+  "disputed": "bool",
+  "entry_date": "text",
+  "entry_wish": "null",
+  "events": [],
+  "fee_proof": "null",
+  "first_name": "text",
+  "guardians": [],
+  "id": "zahl",
+  "kind": "text",
+  "last_name": "text",
+  "mandate": "null",
+  "matches": {
+   "persons": []
+  },
+  "may_approve": "bool",
+  "may_decide": "bool",
+  "member_type": "text",
+  "member_type_id": "zahl",
+  "membership_id": "null",
+  "minor": "bool",
+  "missing": [],
+  "name": "text",
+  "number": "text",
+  "own_decision": "null",
+  "portal_available": "bool",
+  "rule": {
+   "auto_admit": "bool",
+   "min_count": "zahl",
+   "mode": "text",
+   "multi_role": "bool",
+   "pool": [],
+   "roles": [],
+   "unit": "bool"
+  },
+  "rule_text": "text",
+  "signed": "bool",
+  "signed_at": "null",
+  "source": "text",
+  "status": "text",
+  "status_label": "text",
+  "summary": [
+   "text"
+  ],
+  "unit": "text",
+  "unit_id": "null"
+ },
  "/api/app/v1/admin/u/<einheit>/billing/invoices/": {
   "count": "zahl",
   "next": "null",
@@ -518,8 +609,8 @@
     "club": "null",
     "club_name": "null",
     "date": "text",
-    "department": "null",
-    "department_name": "null",
+    "department": "null|zahl",
+    "department_name": "null|text",
     "document_kind": "text",
     "due_date": "text",
     "dunned_at": "null",
@@ -529,7 +620,7 @@
     "household_name": "null",
     "id": "zahl",
     "issuer_name": "text",
-    "membership": "zahl",
+    "membership": "null|zahl",
     "number": "text",
     "outstanding": "text",
     "overdue": "bool",
@@ -542,8 +633,8 @@
     "recipient_email": "text",
     "recipient_kind": "text",
     "recipient_name": "text",
-    "run": "null",
-    "run_label": "null",
+    "run": "null|zahl",
+    "run_label": "null|text",
     "sent_at": "null",
     "status": "text",
     "status_label": "text",
@@ -657,7 +748,60 @@
    }
   ]
  },
- "/api/app/v1/admin/u/<einheit>/billing/partners/": [],
+ "/api/app/v1/admin/u/<einheit>/billing/partners/": [
+  {
+   "artist": "bool",
+   "bank": {
+    "bic": "text",
+    "changed_at": "text",
+    "changed_by": "text",
+    "holder": "text",
+    "iban": "text"
+   },
+   "contacts": [],
+   "default_category": "null",
+   "details": {
+    "city": "text",
+    "contact": "text",
+    "country": "text",
+    "email": "text",
+    "endpoint_id": "text",
+    "endpoint_scheme": "text",
+    "identifier": "text",
+    "leitweg_id": "text",
+    "name": "text",
+    "phone": "text",
+    "postcode": "text",
+    "street": "text",
+    "tax_number": "text",
+    "vat_id": "text",
+    "website": "text"
+   },
+   "first_contact_note": "text",
+   "first_contact_on": "null",
+   "id": "zahl",
+   "is_active": "bool",
+   "is_customer": "bool",
+   "is_supplier": "bool",
+   "kind": "text",
+   "liaison": "null",
+   "liaison_name": "text",
+   "membership": "null",
+   "membership_name": "text",
+   "name": "text",
+   "notes": "text",
+   "number": "text",
+   "our_customer_number": "text",
+   "payment_terms_days": "null",
+   "roles": [],
+   "unit": "null",
+   "unit_name": "text",
+   "updated_at": "text",
+   "version": "zahl",
+   "website_consent": "bool",
+   "website_url": "text"
+  }
+ ],
  "/api/app/v1/admin/u/<einheit>/billing/settings/": {
   "account": "zahl",
   "accounts": [
@@ -1575,7 +1719,7 @@
      "figures": [
       {
        "label": "text",
-       "tone": "null",
+       "tone": "null|text",
        "value": "text"
       }
      ],
@@ -1602,7 +1746,25 @@
    }
   ]
  },
- "/api/app/v1/admin/u/<einheit>/honorary-titles/": [],
+ "/api/app/v1/admin/u/<einheit>/honorary-titles/": [
+  {
+   "fee_amount": "null",
+   "fee_discount_percent": "null",
+   "fee_mode": "text",
+   "fee_text": "text",
+   "id": "zahl",
+   "in_use": "bool",
+   "is_archived": "bool",
+   "is_public": "bool",
+   "name": "text",
+   "name_plural": "text",
+   "own": "bool",
+   "owner_name": "text",
+   "plural": "text",
+   "sort_order": "zahl",
+   "year_only": "bool"
+  }
+ ],
  "/api/app/v1/admin/u/<einheit>/jubilees/": {
   "bis": "text",
   "results": [
@@ -1787,7 +1949,9 @@
     "exit_date": "null",
     "first_name": "text",
     "gender": "text",
-    "honorary_titles": [],
+    "honorary_titles": [
+     "text"
+    ],
     "households": [],
     "id": "zahl",
     "kind": "text",
@@ -1976,11 +2140,42 @@
   }
  ],
  "/api/app/v1/admin/u/<einheit>/members/<id>/honorary-titles/": [],
- "/api/app/v1/admin/u/<einheit>/members/<id>/qualifications/": [],
+ "/api/app/v1/admin/u/<einheit>/members/<id>/qualifications/": [
+  {
+   "acquired_on": "text",
+   "current": "bool",
+   "id": "zahl",
+   "inspection_only": "bool",
+   "kind": "zahl",
+   "kind_name": "text",
+   "note": "text",
+   "status": "text",
+   "valid_until": "text",
+   "version": "zahl"
+  }
+ ],
  "/api/app/v1/admin/u/<einheit>/members/duplicates/": [],
  "/api/app/v1/admin/u/<einheit>/obligations/": {
   "can_edit": "bool",
-  "items": [],
+  "items": [
+   {
+    "active": "bool",
+    "days_after": "zahl",
+    "due_date": "text",
+    "history": [],
+    "id": "zahl",
+    "interval_months": "zahl",
+    "key": "text",
+    "note": "text",
+    "remind_days": "zahl",
+    "role": "null",
+    "role_name": "text",
+    "status": "text",
+    "title": "text",
+    "trigger": "text",
+    "version": "zahl"
+   }
+  ],
   "registered": "bool",
   "roles": [
    {
@@ -2001,7 +2196,20 @@
    }
   ]
  },
- "/api/app/v1/admin/u/<einheit>/qualifications/": [],
+ "/api/app/v1/admin/u/<einheit>/qualifications/": [
+  {
+   "acquired_on": "text",
+   "first_name": "text",
+   "id": "zahl",
+   "inspection_only": "bool",
+   "kind": "zahl",
+   "kind_name": "text",
+   "last_name": "text",
+   "member": "zahl",
+   "status": "text",
+   "valid_until": "text"
+  }
+ ],
  "/api/app/v1/admin/u/<einheit>/tasks/": {
   "items": [
    {
@@ -2835,7 +3043,17 @@
   },
   "owner": "text",
   "programme": "text",
-  "registration": "null",
+  "registration": {
+   "?": "null",
+   "can_register": "bool",
+   "can_setup": "bool",
+   "can_view_list": "bool",
+   "closes_at": "text",
+   "enabled": "bool",
+   "free": "zahl",
+   "state": "text",
+   "state_text": "text"
+  },
   "repeat": "text",
   "repeat_interval": "zahl",
   "repeat_label": "text",
@@ -2875,6 +3093,67 @@
   "visibility": "text",
   "visibility_label": "text"
  },
+ "/api/portal/<zugang>/events/<id>/registration/": {
+  "can_cancel": "bool",
+  "event_id": "zahl",
+  "mine": [],
+  "offer": {
+   "addons": [],
+   "cancel_fee_fixed": "null",
+   "cancel_rules": [],
+   "capacity": "zahl",
+   "category": "null",
+   "catering": "bool",
+   "closes_at": "text",
+   "club_registration": "bool",
+   "due_days": "zahl",
+   "expire_unpaid_days": "null",
+   "free": "zahl",
+   "guests_allowed": "bool",
+   "health_allowed": "bool",
+   "id": "zahl",
+   "is_open": "bool",
+   "max_persons": "zahl",
+   "minors": "bool",
+   "opens_at": "null",
+   "prices": [
+    {
+     "age_from": "null",
+     "age_to": "null|zahl",
+     "applies": "text",
+     "capacity": "null",
+     "current": "null",
+     "free": "null",
+     "id": "zahl",
+     "is_active": "bool",
+     "name": "text",
+     "name_en": "text",
+     "next": "null",
+     "vat_rate": "null"
+    }
+   ],
+   "public": "bool",
+   "public_url": "null",
+   "questions": [],
+   "state": "text",
+   "state_text": "text",
+   "substitute_allowed": "bool",
+   "taken": "zahl",
+   "terms": "text",
+   "waiting": "zahl",
+   "waitlist": "bool"
+  },
+  "persons": [
+   {
+    "has_birth_date": "bool",
+    "membership_id": "zahl",
+    "minor": "bool",
+    "name": "text",
+    "registered": "bool",
+    "self": "bool"
+   }
+  ]
+ },
  "/api/portal/<zugang>/events/<id>/rides/": {
   "closed_reason": "text",
   "date": "text",
@@ -2906,7 +3185,7 @@
    }
   ],
   "searching": "bool",
-  "seat": "null|zahl"
+  "seat": "null"
  },
  "/api/portal/<zugang>/expenses/": {
   "claims": [
@@ -3145,7 +3424,7 @@
       "description": "text",
       "id": "zahl",
       "location": "text",
-      "min_age": "zahl",
+      "min_age": "null|zahl",
       "name": "text",
       "qualification": "text",
       "shifts": [
@@ -3693,9 +3972,10 @@
     "answered": "bool",
     "can_answer": "bool",
     "can_change": "bool",
-    "closes_at": "text",
+    "closes_at": "null|text",
     "description": "text",
     "event": {
+     "?": "null",
      "id": "zahl",
      "starts_at": "text",
      "title": "text"
@@ -3775,7 +4055,9 @@
           "maybe": "fehlt|zahl",
           "maybe_names": {
            "?": "fehlt",
-           "?liste": []
+           "?liste": [
+            "text"
+           ]
           },
           "names": [
            "text"
@@ -3832,7 +4114,7 @@
     "total": "text"
    }
   ],
-  "limit": "null",
+  "limit": "text",
   "open": [
    {
     "created_at": "text",
