@@ -1586,5 +1586,14 @@
   "Sieg": "Win",
   "Unentschieden": "Draw",
   "Niederlage": "Loss",
-  "Ergebnis {ergebnis}": "Result {ergebnis}"
+  "Ergebnis {ergebnis}": "Result {ergebnis}",
+  "Meine Gruppen": "My groups",
+  "Nächstes Training: {date}": "Next session: {date}",
+  "Montag": "Monday",
+  "Dienstag": "Tuesday",
+  "Mittwoch": "Wednesday",
+  "Donnerstag": "Thursday",
+  "Freitag": "Friday",
+  "Samstag": "Saturday",
+  "Sonntag": "Sunday"
 }

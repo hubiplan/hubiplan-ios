@@ -312,12 +312,16 @@ public struct MemberTraining: Decodable, Equatable, Sendable {
     public var shootingEnabled: Bool
     /// Wo dieses Konto Trainings leiten darf
     public var targets: [TrainingTarget]
+    /// Gruppen, die die Person als Übungsleiter leitet („Meine Gruppen“)
+    public var groups: [LedGroup]
+    /// Leitet die Person Trainings (eigene Gruppe oder als Leitung eingetragen), auch ohne Recht?
+    public var leads: Bool
     public var shooting: OwnShootingLog?
     /// Eigene Zehner- und Punktekarten (leer ohne Modul „Punktekarten“)
     public var punchCards: [PunchCard]
 
     enum CodingKeys: String, CodingKey {
-        case attendance, checkin, targets, shooting
+        case attendance, checkin, targets, shooting, groups, leads
         case countYear = "count_year"
         case count12 = "count_12"
         case shootingEnabled = "shooting_enabled"
@@ -332,15 +336,62 @@ public struct MemberTraining: Decodable, Equatable, Sendable {
         checkin = try c.decodeIfPresent([TrainingSessionInfo].self, forKey: .checkin) ?? []
         shootingEnabled = try c.decodeIfPresent(Bool.self, forKey: .shootingEnabled) ?? false
         targets = try c.decodeIfPresent([TrainingTarget].self, forKey: .targets) ?? []
+        groups = try c.decodeIfPresent([LedGroup].self, forKey: .groups) ?? []
+        leads = try c.decodeIfPresent(Bool.self, forKey: .leads) ?? false
         shooting = try c.decodeIfPresent(OwnShootingLog.self, forKey: .shooting)
         punchCards = try c.decodeIfPresent([PunchCard].self, forKey: .punchCards) ?? []
     }
+
+    /// „Trainings leiten“ zeigen: mit Recht oder als Übungsleiter
+    public var canLead: Bool { !targets.isEmpty || leads }
 
     /// Kurzstand neben „Training“, wie in Android (`trainingSummary`).
     public var summary: String {
         checkin.contains(where: { !$0.present })
             ? tr("Einchecken ist offen")
             : tr("Dieses Jahr {n}-mal da", ["n": countYear])
+    }
+}
+
+/// Trainingsgruppe, die die Person als Übungsleiter leitet; `weekday` 0 = Montag.
+public struct LedGroup: Decodable, Equatable, Identifiable, Sendable {
+    public var id: Int
+    public var name: String
+    public var departmentName: String
+    public var weekday: Int
+    public var startsAt: String
+    public var endsAt: String
+    public var location: String
+    public var nextDate: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, weekday, location
+        case departmentName = "department_name"
+        case startsAt = "starts_at"
+        case endsAt = "ends_at"
+        case nextDate = "next_date"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        departmentName = try c.decodeIfPresent(String.self, forKey: .departmentName) ?? ""
+        weekday = try c.decodeIfPresent(Int.self, forKey: .weekday) ?? 0
+        startsAt = try c.decodeIfPresent(String.self, forKey: .startsAt) ?? ""
+        endsAt = try c.decodeIfPresent(String.self, forKey: .endsAt) ?? ""
+        location = try c.decodeIfPresent(String.self, forKey: .location) ?? ""
+        nextDate = try c.decodeIfPresent(String.self, forKey: .nextDate)
+    }
+
+    /// „Dienstag 17:00–19:00 · Luftgewehrstand“ wie in Android (`ledGroupLine`)
+    public var line: String {
+        let days = [
+            tr("Montag"), tr("Dienstag"), tr("Mittwoch"), tr("Donnerstag"), tr("Freitag"), tr("Samstag"), tr("Sonntag"),
+        ]
+        let day = days.indices.contains(weekday) ? days[weekday] : ""
+        let first = "\(day) \(trainingTime(startsAt, endsAt))".trimmingCharacters(in: .whitespaces)
+        return [first, location, departmentName].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
@@ -380,13 +431,16 @@ public struct ShootingDraft: Equatable, Sendable {
 public struct ManageTrainings: Decodable, Equatable, Sendable {
     public var sessions: [TrainingSessionInfo]
     public var targets: [TrainingTarget]
+    /// Gruppen, die die Person als Übungsleiter leitet
+    public var groups: [LedGroup]
 
-    enum CodingKeys: String, CodingKey { case sessions, targets }
+    enum CodingKeys: String, CodingKey { case sessions, targets, groups }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         sessions = try c.decodeIfPresent([TrainingSessionInfo].self, forKey: .sessions) ?? []
         targets = try c.decodeIfPresent([TrainingTarget].self, forKey: .targets) ?? []
+        groups = try c.decodeIfPresent([LedGroup].self, forKey: .groups) ?? []
     }
 }
 

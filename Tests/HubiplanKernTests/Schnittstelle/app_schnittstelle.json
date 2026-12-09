@@ -4564,6 +4564,19 @@
   ],
   "count_12": "zahl",
   "count_year": "zahl",
+  "groups": [
+   {
+    "department_name": "text",
+    "ends_at": "text",
+    "id": "zahl",
+    "location": "text",
+    "name": "text",
+    "next_date": "null",
+    "starts_at": "text",
+    "weekday": "zahl"
+   }
+  ],
+  "leads": "bool",
   "punch_cards": [
    {
     "id": "zahl",
@@ -4700,6 +4713,18 @@
     "name": "text",
     "permit_required": "bool",
     "weapon_class": "text"
+   }
+  ],
+  "groups": [
+   {
+    "department_name": "text",
+    "ends_at": "text",
+    "id": "zahl",
+    "location": "text",
+    "name": "text",
+    "next_date": "null",
+    "starts_at": "text",
+    "weekday": "zahl"
    }
   ],
   "kinds": [
