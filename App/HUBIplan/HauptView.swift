@@ -367,7 +367,8 @@ struct KopfName: View {
 }
 
 /// Zugang (Verein und Person) wählen, in jedem Reiter oben links (UX-Audit 16.11., IOS-07).
-/// Nur bei mehr als einem Zugang; zwei Zugänge desselben Vereins tragen den Namen der Person.
+/// Wahl nur bei mehr als einem Zugang, sonst steht dort nur der Vereinsname; zwei Zugänge
+/// desselben Vereins tragen den Namen der Person.
 /// Oben rechts in jedem Reiter „Mein Konto“, wie in der Android-App und im Browser
 /// (UX-Evaluation 04.12.2026).
 private struct ZugangsWahl: ViewModifier {
@@ -395,16 +396,24 @@ private struct ZugangsWahl: ViewModifier {
                             }
                         }
                     } label: {
-                        Label {
-                            KopfName(text: model.access?.title ?? tr("Zugang"))
-                        } icon: {
+                        // Eigene Zeile statt Label: In der Werkzeugleiste zeigt iOS 26 bei
+                        // einem Label nur das Symbol, der Vereinsname soll aber zu sehen sein.
+                        HStack(spacing: 6) {
                             Image(systemName: "person.2.circle")
+                            KopfName(text: model.access?.title ?? tr("Zugang"))
                         }
-                        .labelStyle(.titleAndIcon)
+                        .frame(maxWidth: 240, alignment: .leading)
                     }
                     .accessibilityLabel(tr("Zugang"))
                     .accessibilityValue(model.access?.label ?? "")
                     .accessibilityHint(tr("Wählt, für welchen Verein und welche Person die App Daten zeigt."))
+                }
+            } else if let access = model.access {
+                // Ein Zugang: Vereinsname oben links wie in der Android-App
+                ToolbarItem(placement: .topBarLeading) {
+                    KopfName(text: access.title)
+                        .frame(maxWidth: 240, alignment: .leading)
+                        .accessibilityAddTraits(.isHeader)
                 }
             }
         }
