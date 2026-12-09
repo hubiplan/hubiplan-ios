@@ -137,7 +137,7 @@ struct KassenbuchView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if veraltet {
                     Section { MeldungText(tr("Ohne Netz: Die Liste ist vielleicht nicht aktuell."), .fehler) }
@@ -461,7 +461,7 @@ struct BuchungView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let error { Section { MeldungText(error, .fehler) } }
                 if let booking {
@@ -564,7 +564,7 @@ private struct NeueBuchungBlatt: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 if let error { Section { MeldungText(error, .fehler) } }
                 Section {
                     if let jpeg, let image = UIImage(data: jpeg) {
@@ -713,7 +713,7 @@ private struct EntwurfKorrigierenBlatt: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 if let error { Section { MeldungText(error, .fehler) } }
                 Section {
                     Text(line)

@@ -20,7 +20,7 @@ struct VerbindenView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 Section {
                     Text(tr("Mit deinem Verein verbinden")).font(.hubi(.title2).bold())
                         .accessibilityAddTraits(.isHeader)

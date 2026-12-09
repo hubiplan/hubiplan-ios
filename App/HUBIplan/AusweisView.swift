@@ -68,7 +68,8 @@ struct AusweisView: View {
     @State private var showAccount = Demo.active && Demo.tab == "konto"
     @State private var showInvoices = false
     @AppStorage(Reiter.wahlSchluessel) private var wahl = ""
-    @State private var showAdmin = Demo.active && ["verwaltung", "freischalten", "offen", "meldungen", "mitglieder", "mitglied", "stammdaten", "austritt", "folgen", "akte", "ehrung", "zusatzfelder", "bank", "aufnahme", "dubletten", "anlaesse", "ausweispruefung", "vtermine", "vtermin", "neuertermin", "kasse", "buchung", "neuebuchung", "quittung", "entwuerfe", "vrechnungen", "vrechnung", "vaufgaben", "vaufgabe", "neueaufgabe", "partner", "qualifikationen", "fristen", "frist", "wettbewerbe", "standcode"].contains(Demo.section)
+    /// Vorführmodus: Verwaltungsabschnitte unter „Ich“, außer der Reiter „Verwalten“ ist gewählt
+    @State private var showAdmin = Demo.active && Demo.tab != "verwaltung" && ["verwaltung", "freischalten", "offen", "meldungen", "mitglieder", "mitglied", "stammdaten", "austritt", "folgen", "akte", "ehrung", "zusatzfelder", "bank", "aufnahme", "dubletten", "anlaesse", "ausweispruefung", "vtermine", "vtermin", "neuertermin", "kasse", "buchung", "neuebuchung", "quittung", "entwuerfe", "vrechnungen", "vrechnung", "vaufgaben", "vaufgabe", "neueaufgabe", "partner", "qualifikationen", "fristen", "frist", "wettbewerbe", "standcode"].contains(Demo.section)
 
     /// Helferdienste: Blatt mit dem Reiter „Aufgaben“ auf der Seite der Dienste
     @State private var showHelpers = false

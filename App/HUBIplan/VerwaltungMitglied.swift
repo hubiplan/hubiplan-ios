@@ -43,7 +43,7 @@ struct VorgangBlatt: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 if let error { Section { MeldungText(error, .fehler) } }
                 if let preview {
                     FolgenAbschnitt(preview: preview)

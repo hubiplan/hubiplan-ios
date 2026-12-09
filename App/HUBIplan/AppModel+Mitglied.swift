@@ -352,6 +352,7 @@ extension AppModel {
         invoices = nil
         mandate = nil
         meetings = nil
+        ichGeladen = false
         documents = nil
         surveys = nil
         pinboard = nil

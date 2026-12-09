@@ -49,7 +49,7 @@ struct TermineVerwaltungView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let list {
                     Section {
@@ -143,7 +143,7 @@ struct TerminVerwaltungView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let event {
                     let shown = event.shown(occurrence: occurrence)
@@ -333,7 +333,7 @@ private struct AbsageBlatt: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 if let error { Section { MeldungText(error, .fehler) } }
                 Section {
                     BeschriftetesFeld(label: tr("Hinweis (optional)"), text: $note, axis: .vertical)
@@ -403,7 +403,7 @@ private struct RueckmeldungBlatt: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 if let error { Section { MeldungText(error, .fehler) } }
                 Section {
                     Picker(tr("Rückmeldung"), selection: $status) {
@@ -519,7 +519,7 @@ struct NeuerTerminBlatt: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 if let error { Section { MeldungText(error, .fehler) } }
                 Section {
                     BeschriftetesFeld(label: tr("Titel"), text: $draft.title)

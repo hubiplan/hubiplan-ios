@@ -27,7 +27,7 @@ struct NotenView: View {
 
     var body: some View {
         ListeDetail(path: $path, leer: tr("Mappe auswählen")) { auswahl in
-            List(selection: auswahl) {
+            HubiListe(selection: auswahl) {
                 if model.scoresOffline {
                     Section {
                         MeldungText(tr("Ohne Netz: Noten vom letzten Abgleich. Geöffnete Stücke und die Mappen der nächsten Proben und Auftritte liegen auf dem Gerät."), .hinweis)
@@ -141,7 +141,7 @@ struct MappeView: View {
     }
 
     var body: some View {
-        List {
+        HubiListe {
             Section {
                 if mappe.cancelled {
                     ZustandText(tr("Abgesagt: Noten gibt es dafür nicht mehr."), .fehler)

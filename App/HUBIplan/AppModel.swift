@@ -61,6 +61,9 @@ final class AppModel: ObservableObject {
     @Published var mandate: MandateState?
     /// Versammlungen und Dokumente des gewählten Zugangs (soweit eingeschaltet)
     @Published var meetings: MyMeetings?
+    /// „Ich“ ist für diesen Zugang einmal geladen (auch wenn ein Teil fehlschlug): vorher zeigen
+    /// die Bereiche „Wird geladen …“ statt eines Leerzustands (Simulator-Prüfung 09.12.2026)
+    @Published var ichGeladen = false
     @Published var documents: MyDocuments?
     /// Umfragen des gewählten Zugangs (soweit eingeschaltet)
     @Published var surveys: SurveyList?
@@ -277,6 +280,7 @@ final class AppModel: ObservableObject {
         invoices = nil
         mandate = nil
         meetings = nil
+        ichGeladen = false
         documents = nil
         surveys = nil
         pinboard = nil
@@ -685,6 +689,7 @@ final class AppModel: ObservableObject {
         let start = try? await api.start(accessId: id)
         guard epoch == self.epoch, self.access?.id == id else { return }
         self.startTodo = start?.todo ?? []
+        self.ichGeladen = true
         if let profile { self.profile = profile }
         self.invoices = invoices ?? self.invoices
         self.mandate = mandate ?? self.mandate

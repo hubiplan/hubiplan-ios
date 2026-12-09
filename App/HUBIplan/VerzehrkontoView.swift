@@ -9,7 +9,7 @@ struct VerzehrkontoView: View {
     @State private var failure: String?
 
     var body: some View {
-        List {
+        HubiListe {
             if let failure {
                 Section {
                     MeldungText(failure, .fehler)

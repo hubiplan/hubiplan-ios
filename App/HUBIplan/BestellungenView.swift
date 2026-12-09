@@ -11,7 +11,7 @@ struct BestellungenView: View {
 
     var body: some View {
         let all = model.orders?.campaigns ?? []
-        List {
+        HubiListe {
             if let message = model.error {
                 Section { MeldungText(message, .fehler) }
             }

@@ -11,7 +11,7 @@ struct BeitragsnachweiseView: View {
 
     var body: some View {
         let overview = model.feeProofs ?? FeeProofOverview()
-        List {
+        HubiListe {
             if let message = model.error {
                 Section { MeldungText(message, .fehler) }
             }

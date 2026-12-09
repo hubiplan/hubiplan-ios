@@ -17,7 +17,7 @@ struct RechnungenView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 Picker(tr("Stand"), selection: $openOnly) {
                     Text(tr("Offen")).tag(true)
                     Text(tr("Alle")).tag(false)
@@ -116,7 +116,7 @@ struct RechnungView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let error { Section { MeldungText(error, .fehler) } }
                 if let invoice {

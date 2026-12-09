@@ -18,7 +18,7 @@ struct AufgabenVerwaltungView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 Picker(tr("Stand"), selection: $done) {
                     Text(tr("Offen")).tag(false)
                     Text(tr("Erledigt")).tag(true)
@@ -106,7 +106,7 @@ struct AufgabeVerwaltungView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung {
                     await load()
                     await changed()
@@ -202,7 +202,7 @@ private struct NeueAufgabeBlatt: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 if let error { Section { MeldungText(error, .fehler) } }
                 Section {
                     BeschriftetesFeld(label: tr("Titel"), text: $draft.title)

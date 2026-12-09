@@ -15,7 +15,11 @@ final class TastaturTests: XCTestCase {
 
     func testJedesFormularHatTastaturfuehrung() throws {
         for (name, text) in try quellen() {
+            // HubiFormular (Flächenfarben der Gestaltung) zählt wie Form; das Form in seiner
+            // Erklärung selbst ist kein eigenes Formular
             let formulare = text.components(separatedBy: "Form {").count - 1
+                + text.components(separatedBy: "HubiFormular {").count - 1
+                - (text.components(separatedBy: "struct HubiFormular").count - 1)
             let gefuehrt = text.components(separatedBy: ".tastaturFuehrung()").count - 1
             XCTAssertEqual(formulare, gefuehrt, "\(name): \(formulare) Formulare, \(gefuehrt) mit Tastaturführung")
         }

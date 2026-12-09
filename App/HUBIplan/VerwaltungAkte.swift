@@ -170,7 +170,7 @@ struct AkteBlattView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 if let error { Section { MeldungText(error, .fehler) } }
                 switch blatt {
                 case .ehrung:
