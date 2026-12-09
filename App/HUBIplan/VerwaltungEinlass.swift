@@ -136,7 +136,7 @@ struct EinlassView: View {
             HStack {
                 if list.canEdit && !row.checkedIn {
                     Button(tr("Einlassen")) { Task { await send(row, code: nil) } }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.hauptknopf)
                         .accessibilityLabel(tr("{name} einlassen", ["name": row.name]))
                 }
                 if list.canEdit && row.checkedIn {

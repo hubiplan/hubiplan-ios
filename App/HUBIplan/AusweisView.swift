@@ -406,7 +406,7 @@ struct GrosserQrCode: View {
                     .accessibilityLabel(tr("QR-Code zur Prüfung"))
             }
             Button(tr("Schließen"), action: close)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.hauptknopf)
         }
         .multilineTextAlignment(.center)
         .foregroundStyle(.black)
@@ -622,7 +622,7 @@ struct OnlineBezahlen: View {
                             busy = false
                         }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.hauptknopf)
                     .disabled(busy)
                     Text(info.hinweis).font(.hubi(.footnote)).foregroundStyle(.secondary)
                 }

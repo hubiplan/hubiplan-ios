@@ -87,7 +87,7 @@ struct UmfragenView: View {
                 }
                 if s.canFollow {
                     Button(tr("Zusage übernehmen")) { Task { await model.follow(s) } }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.hauptknopf)
                         .disabled(model.loading)
                 }
             }
@@ -155,7 +155,7 @@ private struct UmfrageFormular: View {
                 Button(survey.answered ? tr("Änderung speichern") : tr("Absenden")) {
                     Task { await send(draft) }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.hauptknopf)
                 .disabled(model.loading || !survey.ready(draft))
             }
         }

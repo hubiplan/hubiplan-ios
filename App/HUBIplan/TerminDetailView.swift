@@ -257,7 +257,7 @@ struct TerminDetailView: View {
     @ViewBuilder
     private func antwortKnoepfe(_ rsvp: Rsvp, _ sentNote: String) -> some View {
         Button(tr("Zusagen")) { antworten("yes", guests, sentNote) }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.hauptknopf)
         Button(tr("Absagen")) { antworten("no", 0, sentNote) }
             .buttonStyle(.bordered)
         if rsvp.maybeAllowed {

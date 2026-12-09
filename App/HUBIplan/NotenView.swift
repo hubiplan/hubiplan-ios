@@ -150,7 +150,7 @@ struct MappeView: View {
                 if !mappe.note.isEmpty { Text(mappe.note) }
                 if !mappe.playable.isEmpty {
                     Button(tr("Spielen")) { play = PultStart(mappe: mappe, piece: 0) }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.hauptknopf)
                 }
                 Picker(tr("Reihenfolge"), selection: $sort) {
                     Text(tr("Reihenfolge")).tag("reihenfolge")
@@ -341,7 +341,8 @@ struct NotenPult: View {
                 liveOk = false
                 if failure.status == 403 || failure.status == 404 { return }
             case nil:
-                return
+                // Sitzung noch nicht geladen oder Konto gewechselt: bald erneut fragen statt aufhören
+                pause = 1
             }
             try? await Task.sleep(nanoseconds: UInt64(pause) * 1_000_000_000)
         }
@@ -459,7 +460,7 @@ struct NotenPult: View {
                         }
                         .buttonStyle(.bordered)
                     }
-                    Button(tr("Schließen")) { dismiss() }.buttonStyle(.borderedProminent)
+                    Button(tr("Schließen")) { dismiss() }.buttonStyle(.hauptknopf)
                 }
                 .padding(12)
                 .background(.regularMaterial)
@@ -484,7 +485,7 @@ struct NotenPult: View {
                                 jump(target, shown.piece)
                                 vorgabe = nil
                             }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.hauptknopf)
                         }
                         Button(shown.mappe != nil ? tr("Bleiben") : tr("Schließen")) { vorgabe = nil }
                             .buttonStyle(.bordered)

@@ -73,7 +73,7 @@ struct MannschaftenView: View {
                 KnopfReihe {
                     ForEach([("yes", tr("Zusage")), ("maybe", tr("Vielleicht")), ("no", tr("Absage"))], id: \.0) { option in
                         if m.myReply?.answer == option.0 {
-                            Button(option.1) { Task { await reply(m, option.0) } }.buttonStyle(.borderedProminent)
+                            Button(option.1) { Task { await reply(m, option.0) } }.buttonStyle(.hauptknopf)
                         } else {
                             Button(option.1) { Task { await reply(m, option.0) } }.buttonStyle(.bordered)
                         }
@@ -178,7 +178,7 @@ private struct AufstellungView: View {
                 }
                 Section {
                     Button(tr("Aufstellung übernehmen")) { Task { await save(m) } }
-                        .buttonStyle(.borderedProminent).disabled(busy)
+                        .buttonStyle(.hauptknopf).disabled(busy)
                     Button(tr("Aufstellung bekanntgeben")) { Task { await publish(m) } }
                         .buttonStyle(.bordered).disabled(busy || m.squad.isEmpty)
                 } footer: {

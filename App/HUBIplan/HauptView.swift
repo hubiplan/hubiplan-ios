@@ -332,7 +332,7 @@ struct TerminZeile: View {
             if canRespond {
                 KnopfReihe {
                     Button(tr("Zusagen")) { Task { await model.respond(event, status: "yes") } }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.hauptknopf)
                         .accessibilityLabel(tr("Zusagen: {title}", ["title": event.title]))
                     Button(tr("Absagen")) { Task { await model.respond(event, status: "no") } }
                         .buttonStyle(.bordered)
@@ -770,7 +770,7 @@ struct HinweisAngebot: View {
                     .foregroundStyle(Color.secondary)
                 HStack(spacing: 12) {
                     Button(tr("Erinnern lassen")) { Task { await model.setHints(on: true) } }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.hauptknopf)
                     Button(tr("Nicht jetzt")) { model.dismissHintOffer() }
                         .buttonStyle(.bordered)
                 }

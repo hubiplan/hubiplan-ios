@@ -85,6 +85,49 @@ extension Color {
             return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
         })
     }
+
+    /// Schrift auf Hauptknöpfen in Vereinsfarbe; im Dunkelmodus fast Schwarz auf der
+    /// aufgehellten Fläche (Simulator-Prüfung 09.12.2026)
+    static func vereinKnopfSchrift(_ theme: ClubTheme?) -> Color {
+        Color(UIColor { traits in
+            let hex = Vereinsfarbe.knopfSchrift(theme, dunkel: traits.userInterfaceStyle == .dark)
+            guard let rgb = Farbe.rgb(hex) else { return .white }
+            return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
+        })
+    }
+}
+
+extension EnvironmentValues {
+    /// Schrift auf Hauptknöpfen, passend zur Vereinsfarbe in `.tint`
+    @Entry var knopfSchrift: Color = .white
+}
+
+/// Hauptknopf: `.borderedProminent` mit lesbarer Schrift auf der Vereinsfarbe. Apple setzt dort
+/// immer Weiß, das auf der im Dunkelmodus aufgehellten Vereinsfarbe zu schwach ist. Löschknöpfe
+/// (rot) und gesperrte Knöpfe behalten die Systemfarben.
+struct HauptknopfStil: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Hauptknopf(configuration: configuration)
+    }
+}
+
+private struct Hauptknopf: View {
+    let configuration: PrimitiveButtonStyleConfiguration
+    @Environment(\.knopfSchrift) private var schrift
+    @Environment(\.isEnabled) private var aktiv
+
+    var body: some View {
+        if aktiv && configuration.role != .destructive {
+            Button(configuration).buttonStyle(.borderedProminent).foregroundStyle(schrift)
+        } else {
+            Button(configuration).buttonStyle(.borderedProminent)
+        }
+    }
+}
+
+extension PrimitiveButtonStyle where Self == HauptknopfStil {
+    /// Hauptknopf in Vereinsfarbe mit lesbarer Schrift (statt `.borderedProminent`)
+    static var hauptknopf: HauptknopfStil { HauptknopfStil() }
 }
 
 // MARK: Strichsymbole

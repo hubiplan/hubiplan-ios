@@ -166,7 +166,7 @@ struct VerwaltungGesperrt: View {
                 Text(tr("Zum Öffnen mit Face ID, Touch ID oder Gerätecode entsperren."))
                 if let message = model.adminError { MeldungText(message, .fehler) }
                 Button(tr("Entsperren")) { Task { await model.openAdmin() } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.hauptknopf)
                     .disabled(model.adminBusy || !model.adminSealed)
                 if let close, !model.adminSealed {
                     Button(tr("Schließen"), action: close).buttonStyle(.bordered)
@@ -398,7 +398,7 @@ private struct VerwaltungStart: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
                             }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.hauptknopf)
                         }
                         if !unit.neuAktionen.isEmpty {
                             Menu {
@@ -771,7 +771,7 @@ struct MitgliedView: View {
                                     Text(tr("Dieses Foto wartet auf deine Freigabe für den Ausweis."))
                                         .font(.hubi(.footnote)).foregroundStyle(Color.secondary)
                                     Button(tr("Freigeben")) { Task { await decide(approve: true) } }
-                                        .buttonStyle(.borderedProminent)
+                                        .buttonStyle(.hauptknopf)
                                     Button(tr("Ablehnen")) { Task { await decide(approve: false) } }
                                         .buttonStyle(.bordered)
                                 }
@@ -1007,7 +1007,7 @@ struct AenderungenView: View {
                             }
                             KnopfReihe(spacing: 12) {
                                 Button(tr("Übernehmen")) { Task { await decide(request, accept: true) } }
-                                    .buttonStyle(.borderedProminent)
+                                    .buttonStyle(.hauptknopf)
                                 Button(tr("Ablehnen")) { Task { await decide(request, accept: false) } }
                                     .buttonStyle(.bordered)
                             }

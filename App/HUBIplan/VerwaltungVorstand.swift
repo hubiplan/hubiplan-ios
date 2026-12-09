@@ -429,7 +429,7 @@ struct VersammlungLeitenView: View {
                         .accessibilityLabel(tr("QR-Code zum Anmelden"))
                 }
                 Text(tr("Mit der HUBIplan-App scannen, um dich anzumelden.")).foregroundStyle(.black)
-                Button(tr("Schließen")) { bigQr = false }.buttonStyle(.borderedProminent)
+                Button(tr("Schließen")) { bigQr = false }.buttonStyle(.hauptknopf)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.white)
@@ -507,12 +507,12 @@ struct VersammlungLeitenView: View {
                     HStack {
                         switch p.status {
                         case "draft":
-                            Button(tr("Starten")) { pollAction(p, "open") }.buttonStyle(.borderedProminent)
+                            Button(tr("Starten")) { pollAction(p, "open") }.buttonStyle(.hauptknopf)
                             Button(tr("Löschen"), role: .destructive) {
                                 act(tr("Abstimmung gelöscht")) { live = try await $0.deletePoll(meeting: id, poll: p.id) }
                             }.buttonStyle(.bordered)
                         case "open":
-                            Button(tr("Beenden")) { pollAction(p, "close") }.buttonStyle(.borderedProminent)
+                            Button(tr("Beenden")) { pollAction(p, "close") }.buttonStyle(.hauptknopf)
                         case "closed":
                             if p.resolution == nil {
                                 Button(tr("Als Beschluss übernehmen")) { pollAction(p, "apply") }.buttonStyle(.bordered)
