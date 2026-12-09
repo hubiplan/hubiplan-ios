@@ -457,6 +457,20 @@ enum SymbolZeichner {
     }
 }
 
+/// Detailspalte neben der Seitenleiste. Unter iPadOS 26 schwebt die Seitenleiste über der
+/// Detailspalte und gilt dort als sicherer Bereich. Eine `List`, die an dessen Kante beginnt,
+/// reicht darunter weiter; gruppierte Karten setzt sie dann ab der Bildschirmkante, nur den Text
+/// hinter die Leiste. Die Karten wirken links abgeschnitten (nur rechts gerundet; Simulator-Prüfung
+/// 09.12.2026). Ein Punkt Abstand zur Kante verhindert das Unterlaufen; der Grund läuft weiter
+/// unter der Leiste durch.
+private struct DetailRand: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.leading, 1)
+            .background(Color.hubiListenGrund.ignoresSafeArea())
+    }
+}
+
 /// Liste und Detail: auf dem iPhone nacheinander, auf dem iPad nebeneinander (wie `ListDetail`
 /// der Android-App). `liste` bekommt auf dem iPad die Bindung für `List(selection:)`; die Zeilen
 /// bleiben `NavigationLink(value:)` und wählen dort aus, statt zu stapeln.
@@ -487,7 +501,8 @@ struct ListeDetail<Wert: Hashable, Liste: View, Detail: View>: View {
                                 .background(Color.hubiListenGrund)
                         }
                     }
-                    .navigationDestination(for: Wert.self) { detail($0) }
+                    .navigationDestination(for: Wert.self) { detail($0).modifier(DetailRand()) }
+                    .modifier(DetailRand())
                 }
             }
             .navigationSplitViewStyle(.balanced)
