@@ -351,6 +351,21 @@ struct TerminZeile: View {
     }
 }
 
+/// Vereinsname im Kopf: Passt er nicht in eine Zeile, steht er erst etwas kleiner und, wenn das
+/// nicht reicht, kleiner auf höchstens zwei Zeilen, statt mit „…“ abgeschnitten zu werden.
+/// Kurze Namen bleiben unverändert (wie `KopfName` in der Android-App und im Browser).
+struct KopfName: View {
+    let text: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(text).lineLimit(1)
+            Text(text).font(.hubi(.subheadline)).lineLimit(1)
+            Text(text).font(.hubi(.footnote)).lineLimit(2).multilineTextAlignment(.leading)
+        }
+    }
+}
+
 /// Zugang (Verein und Person) wählen, in jedem Reiter oben links (UX-Audit 16.11., IOS-07).
 /// Nur bei mehr als einem Zugang; zwei Zugänge desselben Vereins tragen den Namen der Person.
 /// Oben rechts in jedem Reiter „Mein Konto“, wie in der Android-App und im Browser
@@ -380,8 +395,12 @@ private struct ZugangsWahl: ViewModifier {
                             }
                         }
                     } label: {
-                        Label(model.access?.title ?? tr("Zugang"), systemImage: "person.2.circle")
-                            .labelStyle(.titleAndIcon)
+                        Label {
+                            KopfName(text: model.access?.title ?? tr("Zugang"))
+                        } icon: {
+                            Image(systemName: "person.2.circle")
+                        }
+                        .labelStyle(.titleAndIcon)
                     }
                     .accessibilityLabel(tr("Zugang"))
                     .accessibilityValue(model.access?.label ?? "")
