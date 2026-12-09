@@ -14,7 +14,7 @@ struct MannschaftenView: View {
     @State private var notes: [Int: String] = [:]
 
     var body: some View {
-        List {
+        HubiListe {
             if let failure {
                 Section {
                     MeldungText(failure, .fehler)
@@ -143,7 +143,7 @@ private struct AufstellungView: View {
     @State private var busy = false
 
     var body: some View {
-        List {
+        HubiListe {
             if let failure { Section { MeldungText(failure, .fehler) } }
             if let notice { Section { MeldungText(notice, .gut) } }
             if let m = match {

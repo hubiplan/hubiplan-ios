@@ -61,7 +61,7 @@ private struct MitteilungenListe: View {
     let auswahl: Binding<Int?>?
 
     var body: some View {
-        List(selection: auswahl) {
+        HubiListe(selection: auswahl) {
             if let notice {
                 Section { MeldungText(notice, .gut) }
             }

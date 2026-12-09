@@ -43,7 +43,7 @@ struct ErgebnisseView: View {
     @State private var open: String?
 
     var body: some View {
-        List {
+        HubiListe {
             if let error {
                 Section {
                     MeldungText(error, .fehler)
@@ -206,7 +206,7 @@ struct MitarbeiterView: View {
     @State private var error: String?
 
     var body: some View {
-        List {
+        HubiListe {
             if let error {
                 Section {
                     MeldungText(error, .fehler)

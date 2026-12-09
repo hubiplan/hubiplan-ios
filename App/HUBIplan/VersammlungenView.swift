@@ -46,12 +46,15 @@ struct VersammlungenView: View {
     @State private var scanProblem: String?
 
     var body: some View {
-        List {
+        HubiListe {
             Meldungen()
             if let scanProblem {
                 Section { MeldungText(scanProblem, .fehler) }
             }
-            if model.meetings?.isEmpty ?? true {
+            if model.meetings == nil && !model.ichGeladen {
+                // Direkt nach dem Start: noch kein Stand, also kein „keine Einladung“
+                HStack { Spacer(); Laedt(); Spacer() }
+            } else if model.meetings?.isEmpty ?? true {
                 Text(tr("Zurzeit gibt es keine Einladung und kein Protokoll für dich.")).foregroundStyle(.secondary)
             }
             ForEach(model.meetings?.upcoming ?? []) { meeting in
@@ -177,7 +180,7 @@ struct AntragBlatt: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 Section {
                     Text(meeting.title)
                     if let message = model.error { MeldungText(message, .fehler) }
@@ -222,7 +225,7 @@ struct DokumenteView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        List {
+        HubiListe {
             Meldungen()
             if model.documents?.shown.isEmpty ?? true {
                 Text(tr("Für dich sind keine Dokumente freigegeben.")).foregroundStyle(.secondary)

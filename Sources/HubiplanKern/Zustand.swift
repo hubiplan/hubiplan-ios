@@ -18,6 +18,12 @@ public enum Zustand {
         return reiter
     }
 
+    /// Ob der fünfte Reiter feststeht: Die Verwaltung hat Vorrang, also erst, wenn ihre Übersicht
+    /// gelesen ist; ohne Netz gilt der gemerkte Stand (das Notenpult muss offline gehen).
+    public static func fuenfterBekannt(verwaltungGelesen: Bool, ohneNetz: Bool) -> Bool {
+        verwaltungGelesen || ohneNetz
+    }
+
     /// Der fünfte Reiter: die eigene Wahl aus „Mein Konto“, wenn es sie (noch) gibt, sonst die Vorgabe.
     public static func fuenfterReiter(_ moeglich: [String], wahl: String?) -> String? {
         if let wahl, moeglich.contains(wahl) { return wahl }

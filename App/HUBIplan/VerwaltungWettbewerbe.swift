@@ -33,7 +33,7 @@ struct WettbewerbeView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 Section {
                     if QrScanner.available {
                         Button {

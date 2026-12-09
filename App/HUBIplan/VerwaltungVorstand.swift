@@ -14,7 +14,7 @@ struct AntraegeView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let list {
                     Section {
@@ -71,7 +71,7 @@ struct AntragView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let d = data {
                     Section {
@@ -148,7 +148,7 @@ struct AntragView: View {
 
     private var aufnehmen: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 if let type = data?.memberType, !type.isEmpty {
                     Text(tr("Mitgliedsart: {type}", ["type": type]))
                 }
@@ -178,7 +178,7 @@ struct AntragView: View {
 
     private var ablehnen: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 BeschriftetesFeld(label: tr("Vermerk (nur intern)"), text: $rejectNote, axis: .vertical)
                 Toggle(tr("Absage per E-Mail schicken"), isOn: $rejectMail)
             }
@@ -201,7 +201,7 @@ struct AntragView: View {
 
     private var nachfragen: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 BeschriftetesFeld(label: tr("Frage an die antragstellende Person"), text: $question, axis: .vertical)
             }
             .tastaturFuehrung()
@@ -261,7 +261,7 @@ struct BelegungFreigebenView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let rows {
                     if rows.isEmpty {
@@ -324,7 +324,7 @@ struct VersammlungenLeitenView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let rows {
                     let shown = rows.filter(\.isLive).sorted { $0.startsAt < $1.startsAt }
@@ -381,7 +381,7 @@ struct VersammlungLeitenView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let m = meeting, let l = live {
                     Section {
@@ -703,7 +703,7 @@ private struct AbstimmungAnlegen: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 Picker(tr("Tagesordnungspunkt"), selection: $item) {
                     ForEach(meeting.agenda.filter(\.votable)) { a in Text(a.label).tag(Optional(a.id)) }
                 }

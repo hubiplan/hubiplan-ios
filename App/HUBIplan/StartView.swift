@@ -70,9 +70,13 @@ extension AppModel {
         return VerwaltungReiter.reiter(unit.sections, unit.menuGroups)
     }
 
-    /// Bereiche dieses Kontos für den fünften Reiter, in der Reihenfolge der Vorgabe.
+    /// Bereiche dieses Kontos für den fünften Reiter, in der Reihenfolge der Vorgabe. Erst wenn
+    /// feststeht, ob das Konto verwalten darf (Übersicht gelesen, gemerkt oder ohne Netz); sonst
+    /// stünde dort kurz „Noten“, bevor „Verwalten“ es verdrängt, und ein Direktsprung auf
+    /// „Verwalten“ landete auf „Start“ (Simulator-Prüfung 09.12.2026).
     var fuenfteReiter: [String] {
-        Zustand.fuenfteReiter(
+        guard Zustand.fuenfterBekannt(verwaltungGelesen: adminLoaded || adminOverview != nil, ohneNetz: offlineSince != nil) else { return [] }
+        return Zustand.fuenfteReiter(
             verwaltung: !(adminOverview?.allUnits.isEmpty ?? true),
             noten: accesses.contains { $0.hasScores },
             aufgaben: accesses.contains { $0.hasTodos || $0.hasHelpers }
@@ -134,7 +138,7 @@ struct StartView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            List {
+            HubiListe {
                 if model.offlineSince != nil {
                     OfflineStand()
                 } else if let message = model.error {

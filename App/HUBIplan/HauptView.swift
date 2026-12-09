@@ -208,7 +208,7 @@ struct TermineView: View {
         // Ist alles beantwortet, zeigt die Liste wieder alle Termine
         let gefiltert = nurOffene && !offen.isEmpty
         ListeDetail(path: $path, leer: tr("Termin auswählen")) { auswahl in
-            List(selection: auswahl) {
+            HubiListe(selection: auswahl) {
                 if model.offlineSince != nil {
                     OfflineStand()
                 } else if let message = model.error {
@@ -445,7 +445,7 @@ struct KontoView: View {
     @State private var showSettings = Demo.active && Demo.section == "kalender"
 
     var body: some View {
-            Form {
+            HubiFormular {
                 Section {
                     Text(model.account?.display ?? "")
                     Text(model.account?.email ?? "").foregroundStyle(.secondary)
@@ -508,7 +508,7 @@ private struct KontoUnterseite: View {
     }
 
     var body: some View {
-            Form {
+            HubiFormular {
                 switch seite {
                 case .konto:
                     Section {
@@ -725,7 +725,7 @@ struct LizenzenView: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        List {
+        HubiListe {
             Section {
                 Text(tr("HUBIplan ist freie Software: Du kannst sie unter den Bedingungen der GNU Affero General Public License, Version 3 oder (nach deiner Wahl) jeder späteren Version, weitergeben und verändern."))
                 Text(tr("Die App wird in der Hoffnung verbreitet, dass sie nützlich ist, aber ohne jede Gewährleistung."))

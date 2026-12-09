@@ -390,7 +390,7 @@ private struct AbmeldenSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            HubiListe {
                 if active.count > 1 {
                     Section(tr("Wer wird abgemeldet?")) {
                         ForEach(active) { p in
@@ -477,7 +477,7 @@ private struct ErsatzSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 Section {
                     Text(tr("Tarif und Preis bleiben, die Rechnung auch: {price}, {amount}", [
                         "price": participant.priceName, "amount": Geld.format(participant.amount),

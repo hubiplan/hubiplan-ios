@@ -21,7 +21,7 @@ struct AuslagenView: View {
 
     var body: some View {
         let overview = model.expenses ?? ExpenseOverview()
-        List {
+        HubiListe {
             if let message = model.error {
                 Section { MeldungText(message, .fehler) }
             }
@@ -99,7 +99,7 @@ private struct AuslageFormular: View {
     }
 
     var body: some View {
-        Form {
+        HubiFormular {
             if options.mileageEnabled {
                 Picker(tr("Art"), selection: $draft.kind) {
                     Text(tr("Auslage mit Beleg")).tag("expense")
@@ -241,7 +241,7 @@ private struct AuslageView: View {
     @State private var confirmWithdraw = false
 
     var body: some View {
-        List {
+        HubiListe {
             if let failure {
                 Section { MeldungText(failure, .fehler) }
             }

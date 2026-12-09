@@ -24,7 +24,7 @@ struct TrainingView: View {
     @State private var reporting = false
 
     var body: some View {
-        List {
+        HubiListe {
             if let error { Section { MeldungText(error, .fehler) } }
             if let notice { Section { MeldungText(notice, .gut) } }
             if let d = data {
@@ -202,7 +202,7 @@ private struct SchiessterminMelden: View {
     @State private var key = UUID().uuidString
 
     var body: some View {
-        Form {
+        HubiFormular {
             Section {
                 Text(tr("Für Termine außerhalb der Trainings, etwa in einem anderen Verein oder bei einem Wettkampf. Der Verein prüft die Meldung und bestätigt sie; erst dann zählt sie."))
                     .font(.hubi(.footnote))
@@ -254,7 +254,7 @@ private struct TrainingLeitenView: View {
     @State private var opened: Int?
 
     var body: some View {
-        List {
+        HubiListe {
             if let error { Section { MeldungText(error, .fehler) } }
             if let l = list {
                 Section {
@@ -343,7 +343,7 @@ private struct TrainingLeitungView: View {
     }
 
     var body: some View {
-        List {
+        HubiListe {
             if let error { Section { MeldungText(error, .fehler) } }
             if let d = detail {
                 Section {

@@ -33,7 +33,7 @@ struct GeschaeftspartnerView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let rows {
                     Section {
@@ -93,7 +93,7 @@ private struct GeschaeftspartnerAkte: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 Section {
                     Text(partner.name).font(.hubi(.title3).weight(.semibold))
                     if !partner.headline.isEmpty { Text(partner.headline).foregroundStyle(Color.secondary) }
@@ -139,7 +139,7 @@ struct QualifikationenView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 Picker(tr("Stand"), selection: $soonOnly) {
                     Text(tr("Läuft bald ab")).tag(true)
                     Text(tr("Alle")).tag(false)
@@ -195,7 +195,7 @@ struct FristenView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let rows {
                     Section {
@@ -246,7 +246,7 @@ private struct FristSeite: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 Section {
                     Text(item.title).font(.hubi(.title3).weight(.semibold))
                     Text(item.line).foregroundStyle(item.urgent ? Color.fehlerText : Color.primary)

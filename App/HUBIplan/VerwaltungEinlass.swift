@@ -42,7 +42,7 @@ struct EinlassView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let list {
                     Section {

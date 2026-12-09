@@ -105,7 +105,7 @@ private struct KachelnAnpassen: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            HubiListe {
                 Section {
                     Text(tr("„Bei Anlass“ zeigt eine Kachel nur, wenn gerade etwas ansteht. Die Auswahl gilt auch für die Startseite im Browser."))
                         .font(.hubi(.footnote))

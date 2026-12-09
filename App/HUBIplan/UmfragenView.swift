@@ -29,7 +29,7 @@ struct UmfragenView: View {
 
     var body: some View {
         let all = model.surveys?.surveys ?? []
-        List {
+        HubiListe {
             if let message = model.error {
                 Section { MeldungText(message, .fehler) }
             }

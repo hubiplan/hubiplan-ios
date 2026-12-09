@@ -13,7 +13,7 @@ struct VersammlungLiveView: View {
     @State private var scanning = false
 
     var body: some View {
-        List {
+        HubiListe {
             if let error {
                 Section { MeldungText(error, .fehler) }
                     .accessibilityAddTraits(.updatesFrequently)

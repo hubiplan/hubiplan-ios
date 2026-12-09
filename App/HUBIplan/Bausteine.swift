@@ -97,6 +97,72 @@ extension Color {
     }
 }
 
+extension Color {
+    /// Hell die Systemfarbe von iOS, dunkel der Wert der Gestaltung (Simulator-Prüfung 09.12.2026:
+    /// dunkel waren Listen reines Schwarz mit Systemgrau statt `surface` aus werte.json)
+    private static func dunkelGestaltet(hell: UIColor, _ wert: @escaping (Design.Neutral) -> String) -> Color {
+        Color(UIColor { traits in
+            guard traits.userInterfaceStyle == .dark, let rgb = Farbe.rgb(wert(Design.neutral(dunkel: true))) else {
+                return hell.resolvedColor(with: traits)
+            }
+            return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
+        })
+    }
+
+    /// Grund hinter Listen und Formularen
+    static let hubiListenGrund = dunkelGestaltet(hell: .systemGroupedBackground) { $0.grund }
+    /// Zeilen in Listen und Formularen
+    static let hubiZeile = dunkelGestaltet(hell: .secondarySystemGroupedBackground) { $0.karte }
+}
+
+/// `List` in den Flächenfarben der Gestaltung (dunkel Grund und Karte aus werte.json, hell wie
+/// iOS). Mit Auswahl (iPad, zwei Spalten) behalten die Zeilen die Systemfläche, sonst fehlte die
+/// Markierung der gewählten Zeile.
+struct HubiListe<Auswahl: Hashable, Inhalt: View>: View {
+    private let auswahl: Binding<Auswahl?>?
+    private let inhalt: Inhalt
+
+    init(selection: Binding<Auswahl?>?, @ViewBuilder _ inhalt: () -> Inhalt) {
+        self.auswahl = selection
+        self.inhalt = inhalt()
+    }
+
+    var body: some View {
+        List(selection: auswahl) {
+            if auswahl == nil {
+                Group { inhalt }.listRowBackground(Color.hubiZeile)
+            } else {
+                inhalt
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Color.hubiListenGrund)
+    }
+}
+
+extension HubiListe where Auswahl == Never {
+    init(@ViewBuilder _ inhalt: () -> Inhalt) {
+        self.init(selection: nil, inhalt)
+    }
+}
+
+/// `Form` in den Flächenfarben der Gestaltung (wie [HubiListe]).
+struct HubiFormular<Inhalt: View>: View {
+    let inhalt: Inhalt
+
+    init(@ViewBuilder _ inhalt: () -> Inhalt) {
+        self.inhalt = inhalt()
+    }
+
+    var body: some View {
+        Form {
+            Group { inhalt }.listRowBackground(Color.hubiZeile)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Color.hubiListenGrund)
+    }
+}
+
 extension EnvironmentValues {
     /// Schrift auf Hauptknöpfen, passend zur Vereinsfarbe in `.tint`
     @Entry var knopfSchrift: Color = .white

@@ -13,7 +13,7 @@ struct PinnwandView: View {
 
     var body: some View {
         let list = model.pinboard ?? PinboardList()
-        List {
+        HubiListe {
             if let message = model.error {
                 Section { MeldungText(message, .fehler) }
             }
@@ -173,7 +173,7 @@ private struct PinFormular: View {
     @State private var key = UUID().uuidString
 
     var body: some View {
-        Form {
+        HubiFormular {
             if list.targets.count > 1 {
                 Picker(tr("Wo?"), selection: $target) {
                     ForEach(list.targets.indices, id: \.self) { i in

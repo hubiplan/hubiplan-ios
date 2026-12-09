@@ -35,6 +35,14 @@ final class ZustandTests: XCTestCase {
         XCTAssertEqual(Zustand.weitereReiter(["verwaltung", "noten", "aufgaben"], wahl: "noten"), ["verwaltung", "aufgaben"])
     }
 
+    /// Simulator-Prüfung 09.12.2026: kein „Noten“, das kurz darauf „Verwalten“ weicht
+    func testFuenfterReiterErstMitBekanntenRechten() {
+        XCTAssertFalse(Zustand.fuenfterBekannt(verwaltungGelesen: false, ohneNetz: false))
+        XCTAssertTrue(Zustand.fuenfterBekannt(verwaltungGelesen: true, ohneNetz: false))
+        // Ohne Netz bleibt das Notenpult erreichbar
+        XCTAssertTrue(Zustand.fuenfterBekannt(verwaltungGelesen: false, ohneNetz: true))
+    }
+
     func testZugangNurWennNochDa() {
         XCTAssertEqual(Zustand.zugang(saved: 7, available: [3, 7]), 7)
         XCTAssertEqual(Zustand.zugang(saved: 9, available: [3, 7]), 3)

@@ -34,7 +34,7 @@ struct AufgabenView: View {
 
     var body: some View {
         ListeDetail(path: $path, leer: tr("Aufgabe auswählen")) { auswahl in
-            List(selection: auswahl) {
+            HubiListe(selection: auswahl) {
                 if let message = model.error {
                     Section {
                         MeldungText(message, .fehler)
@@ -105,7 +105,7 @@ struct AufgabeView: View {
     let id: Int
 
     var body: some View {
-        List {
+        HubiListe {
             if let todo = model.todos.first(where: { $0.id == id }) {
                 if let message = model.error {
                     Section { MeldungText(message, .fehler) }

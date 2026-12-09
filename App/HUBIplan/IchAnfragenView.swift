@@ -30,7 +30,7 @@ struct BelegungView: View {
     @State private var cancelling: OwnBooking?
 
     var body: some View {
-        List {
+        HubiListe {
             if let error {
                 Section {
                     MeldungText(error, .fehler)
@@ -282,7 +282,7 @@ struct AbwesenheitenView: View {
     @State private var deleteKeys: [Int: String] = [:]
 
     var body: some View {
-        List {
+        HubiListe {
             if let error {
                 Section {
                     MeldungText(error, .fehler)
@@ -400,7 +400,7 @@ private struct AbwesenheitFormular: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 DatePicker(tr("Von"), selection: $start).environment(\.locale, Texte.locale)
                 DatePicker(tr("Bis"), selection: $end).environment(\.locale, Texte.locale)
                 if end <= start {

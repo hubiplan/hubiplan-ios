@@ -224,7 +224,7 @@ private struct Freischalten: View {
     @State private var code = ""
 
     var body: some View {
-        Form {
+        HubiFormular {
             if withPasskey {
                 // Passkey über den eingebetteten Browser (iOS gibt ihn Apps nur für feste Adressen)
                 Section {
@@ -363,7 +363,7 @@ private struct VerwaltungStart: View {
     }
 
     private var liste: some View {
-        List {
+        HubiListe {
             Section {
                 if units.count > 1 {
                     VStack(alignment: .leading, spacing: 2) {
@@ -580,7 +580,7 @@ struct OffenePunkteView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let tasks {
                     if tasks.isEmpty {
@@ -654,7 +654,7 @@ struct MitgliederView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 if !unit.isDepartment {
                     Picker(tr("Stand"), selection: $former) {
                         Text(tr("Aktuelle")).tag(false)
@@ -756,7 +756,7 @@ struct MitgliedView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let member, nurMehr {
                     AkteMehr(unit: unit, member: member, daten: daten, blatt: $blatt) { await load(full: true) }
@@ -986,7 +986,7 @@ struct AenderungenView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let items {
                     if items.isEmpty {
@@ -1189,7 +1189,7 @@ private struct StammdatenBlatt: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 if let error { Section { MeldungText(error, .fehler) } }
                 Section {
                     ForEach(keys, id: \.self) { key in
@@ -1270,7 +1270,7 @@ struct AnlaesseView: View {
 
     var body: some View {
         VerwaltungSchutz {
-            List {
+            HubiListe {
                 VerwaltungMeldung { await load() }
                 if let birthdays, let jubilees {
                     Section(tr("Geburtstage (30 Tage)")) {

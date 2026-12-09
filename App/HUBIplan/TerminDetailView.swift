@@ -23,7 +23,7 @@ struct TerminDetailView: View {
     private var busy: Bool { model.rsvpBusy.contains(event.eventId) }
 
     var body: some View {
-        List {
+        HubiListe {
             if let loadError {
                 Section {
                     MeldungText(loadError, .fehler)

@@ -30,7 +30,7 @@ struct SendenView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            HubiFormular {
                 if let error {
                     Section { MeldungText(error, .fehler) }
                 }
