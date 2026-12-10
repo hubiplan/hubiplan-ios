@@ -105,7 +105,9 @@ final class AppModel: ObservableObject {
     /// Zuletzt gelesene Übersicht der Verwaltung (Antwort des Servers) und ob die Zugänge zum
     /// Mitgliederbereich dieses Kontos schon gelesen sind: beides zusammen wird für den Start ohne Netz gemerkt
     private var adminJson: Data?
-    private var zugaengeGelesen = false
+    @Published private var zugaengeGelesen = false
+    /// Vereinsfarben des zuletzt gezeigten Zugangs, bis die Zugänge geladen sind (kein Farbblitzen)
+    @Published private var gemerkteFarbe: ClubTheme?
     /// Hinweis nach einer Änderung in der Verwaltung und das Paket für „Rückgängig“
     @Published var adminNotice: String?
     @Published private(set) var adminUndo: AdminUndo?
@@ -296,6 +298,7 @@ final class AppModel: ObservableObject {
         kassenStand = nil
         adminJson = nil
         zugaengeGelesen = false
+        gemerkteFarbe = accounts.activeId.flatMap { Demo.active ? nil : Zustand.gemerkteFarbe(account: $0) }
         adminLoaded = false
         adminSealed = false
         adminOpen = false
@@ -312,6 +315,17 @@ final class AppModel: ObservableObject {
     }
 
     var access: PortalAccess? { accesses.first { $0.id == accessId } ?? accesses.first }
+
+    /// Vereinsfarben für Knöpfe, Links und Hervorhebungen; beim Start die zuletzt gezeigten
+    var vereinsTheme: ClubTheme? {
+        Zustand.farbe(zugang: access?.theme, gemerkt: gemerkteFarbe, zugaengeGelesen: zugaengeGelesen)
+    }
+
+    /// Farben des gezeigten Zugangs für den nächsten Start merken
+    func merkeFarbe() {
+        guard zugaengeGelesen, let account = accounts.activeId, !Demo.active else { return }
+        Zustand.merke(farbe: access?.theme, account: account)
+    }
 
     /// Zuletzt gewählter Zugang des gezeigten Kontos (IOS-25)
     private var savedAccessId: Int? {
@@ -618,6 +632,7 @@ final class AppModel: ObservableObject {
             if self.accessId == nil || !me.portal.contains(where: { $0.id == self.accessId }) {
                 self.accessId = Zustand.zugang(saved: self.savedAccessId, available: me.portal.map(\.id))
             }
+            self.merkeFarbe()
             guard let access = self.access else {
                 self.events = []
                 self.circulars = []

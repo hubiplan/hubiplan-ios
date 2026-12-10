@@ -63,4 +63,27 @@ public enum Zustand {
     public static func merke(zugang id: Int?, account: String, defaults: UserDefaults = .standard) {
         if let id { defaults.set(id, forKey: key(account: account)) } else { defaults.removeObject(forKey: key(account: account)) }
     }
+
+    private static func farbeKey(account: String) -> String { "vereinsfarbe-\(account)" }
+
+    /// Vereinsfarben des zuletzt gezeigten Zugangs (Ralf 10.12.2026): Beim Start gelten sie sofort,
+    /// bis HUBIplan geantwortet hat; vorher blitzte kurz Hubi-Grün auf. Wie Android `cachedTheme`.
+    public static func gemerkteFarbe(account: String, defaults: UserDefaults = .standard) -> ClubTheme? {
+        guard let data = defaults.data(forKey: farbeKey(account: account)) else { return nil }
+        return try? JSONDecoder().decode(ClubTheme.self, from: data)
+    }
+
+    public static func merke(farbe: ClubTheme?, account: String, defaults: UserDefaults = .standard) {
+        if let farbe, let data = try? JSONEncoder().encode(farbe) {
+            defaults.set(data, forKey: farbeKey(account: account))
+        } else {
+            defaults.removeObject(forKey: farbeKey(account: account))
+        }
+    }
+
+    /// Farbe für die Oberfläche: die des Zugangs; solange die Zugänge noch nicht gelesen sind,
+    /// die gemerkte. Danach gilt allein der Server (auch „keine Vereinsfarbe“).
+    public static func farbe(zugang: ClubTheme?, gemerkt: ClubTheme?, zugaengeGelesen: Bool) -> ClubTheme? {
+        zugaengeGelesen ? zugang : (zugang ?? gemerkt)
+    }
 }

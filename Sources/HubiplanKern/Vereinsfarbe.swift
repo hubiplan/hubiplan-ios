@@ -1,7 +1,7 @@
 import Foundation
 
 /// Vereinsfarben einer Einheit, wie sie HUBIplan liefert (`#RRGGBB`).
-public struct ClubTheme: Decodable, Equatable, Sendable {
+public struct ClubTheme: Codable, Equatable, Sendable {
     public var primary: String
     public var onPrimary: String
     public var accent: String
