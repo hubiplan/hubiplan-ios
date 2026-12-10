@@ -68,4 +68,23 @@ final class ZustandTests: XCTestCase {
         draft.lastName = "Muster"
         XCTAssertTrue(draft.hasInput)
     }
+
+    /// Kein Farbblitzen beim Start (Ralf 10.12.2026): gemerkte Vereinsfarben je Konto, bis die
+    /// Zugänge geladen sind; danach gilt allein der Server. Wie Android `cachedTheme`.
+    func testGemerkteVereinsfarbe() {
+        let defaults = UserDefaults(suiteName: "farbe-\(UUID().uuidString)")!
+        XCTAssertNil(Zustand.gemerkteFarbe(account: "a", defaults: defaults))
+        let rot = ClubTheme(primary: "#7a1f1f", onPrimary: "#ffffff", accent: "#f2b33d", onAccent: "#000000")
+        Zustand.merke(farbe: rot, account: "a", defaults: defaults)
+        XCTAssertEqual(Zustand.gemerkteFarbe(account: "a", defaults: defaults), rot)
+        XCTAssertNil(Zustand.gemerkteFarbe(account: "b", defaults: defaults))
+        Zustand.merke(farbe: nil, account: "a", defaults: defaults)
+        XCTAssertNil(Zustand.gemerkteFarbe(account: "a", defaults: defaults))
+
+        let gruen = ClubTheme(primary: "#205020")
+        XCTAssertEqual(Zustand.farbe(zugang: nil, gemerkt: rot, zugaengeGelesen: false), rot)
+        XCTAssertEqual(Zustand.farbe(zugang: gruen, gemerkt: rot, zugaengeGelesen: false), gruen)
+        XCTAssertEqual(Zustand.farbe(zugang: gruen, gemerkt: rot, zugaengeGelesen: true), gruen)
+        XCTAssertNil(Zustand.farbe(zugang: nil, gemerkt: rot, zugaengeGelesen: true))
+    }
 }

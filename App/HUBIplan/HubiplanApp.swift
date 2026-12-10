@@ -25,8 +25,8 @@ struct HubiplanApp: App {
             // Schrift der Gestaltung „Frisch mobil“ auch dort, wo keine Stufe gesetzt ist
             .font(.hubi(.body))
             // Vereinsfarbe statt Apple-Blau für Knöpfe, Links und Hervorhebungen
-            .tint(Color.verein(model.access?.theme))
-            .environment(\.knopfSchrift, Color.vereinKnopfSchrift(model.access?.theme))
+            .tint(Color.verein(model.vereinsTheme))
+            .environment(\.knopfSchrift, Color.vereinKnopfSchrift(model.vereinsTheme))
             // Eigene Wahl unter „Mein Konto“; nil folgt dem Gerät
             .preferredColorScheme(darstellung == Darstellung.hell ? .light : darstellung == Darstellung.dunkel ? .dark : nil)
             .environmentObject(model)

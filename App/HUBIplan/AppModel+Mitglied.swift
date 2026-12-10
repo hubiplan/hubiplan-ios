@@ -340,6 +340,7 @@ extension AppModel {
         guard id != access?.id else { return }
         accessId = id
         if let account = accounts.activeId, !Demo.active { Zustand.merke(zugang: id, account: account) }
+        merkeFarbe()
         events = []
         circulars = []
         unreadCirculars = []
