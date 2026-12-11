@@ -60,7 +60,7 @@ public actor DeviceSession: TokenStore {
         let (signer, stored) = try keys.create()
         let paired = try await plain.pair(
             code: code, deviceName: deviceName, appVersion: appVersion,
-            deviceKey: signer.publicKey, verifier: verifier
+            deviceKey: signer.publicKey, devicePqKey: signer.pqPublicKey, verifier: verifier
         )
         store.write(Self.deviceKeyKey, stored)
         store.write(Self.deviceIdKey, String(paired.device.id))

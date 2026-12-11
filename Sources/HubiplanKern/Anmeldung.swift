@@ -68,13 +68,17 @@ extension Api {
     }
 
     /// Gerät nach der Anmeldung mit Passwort anlegen.
-    public func createDevice(sessionToken: String, deviceName: String, appVersion: String, deviceKey: String) async throws -> Paired {
-        let response = try await checked("POST", "/api/app/v1/devices/", json: [
+    public func createDevice(
+        sessionToken: String, deviceName: String, appVersion: String, deviceKey: String, devicePqKey: String = ""
+    ) async throws -> Paired {
+        var body: [String: Any] = [
             "name": deviceName,
             "platform": Api.platform,
             "app_version": appVersion,
             "device_key": deviceKey,
-        ], extra: ["X-Session-Token": sessionToken])
+        ]
+        if !devicePqKey.isEmpty { body["device_pq_key"] = devicePqKey }
+        let response = try await checked("POST", "/api/app/v1/devices/", json: body, extra: ["X-Session-Token": sessionToken])
         do {
             return try JSONDecoder().decode(Paired.self, from: response.body)
         } catch {
@@ -105,7 +109,8 @@ extension DeviceSession {
         }
         let (signer, stored) = try keys.create()
         let paired = try await plain.createDevice(
-            sessionToken: session, deviceName: deviceName, appVersion: appVersion, deviceKey: signer.publicKey
+            sessionToken: session, deviceName: deviceName, appVersion: appVersion, deviceKey: signer.publicKey,
+            devicePqKey: signer.pqPublicKey
         )
         store.write(Self.deviceKeyKey, stored)
         store.write(Self.deviceIdKey, String(paired.device.id))

@@ -819,9 +819,10 @@ final class AppModel: ObservableObject {
 
     /// Freischalten mit Passwort und Zwei-Faktor-Code; der neue Schlüssel kommt in den Tresor.
     func unlockAdmin(password: String, code: String) async {
-        await unlockAdminWith { api, adminKey in
+        await unlockAdminWith { api, adminKey, adminPqKey in
             try await api.unlockAdmin(
-                password: password, code: code.trimmingCharacters(in: .whitespaces), adminKey: adminKey
+                password: password, code: code.trimmingCharacters(in: .whitespaces), adminKey: adminKey,
+                adminPqKey: adminPqKey
             )
         }
     }
@@ -831,18 +832,18 @@ final class AppModel: ObservableObject {
     /// nil heißt abgebrochen.
     func unlockAdminInBrowser(authenticate: @escaping (URL) async throws -> URL?) async {
         guard let server = account?.server else { return }
-        await unlockAdminWith { api, adminKey in
-            let start = try await api.startBrowserUnlock(adminKey: adminKey)
+        await unlockAdminWith { api, adminKey, adminPqKey in
+            let start = try await api.startBrowserUnlock(adminKey: adminKey, adminPqKey: adminPqKey)
             guard let url = start.url(server: server) else { throw ApiError(status: 0, code: "offline") }
             guard let callback = try await authenticate(url) else { return nil }
             guard start.matches(callback: callback) else {
                 throw ApiError(status: 400, code: "", message: tr("Die Freischaltung kam nicht von dieser Adresse zurück. Bitte erneut versuchen."))
             }
-            return try await api.unlockAdmin(browserTicket: start.ticket, adminKey: adminKey)
+            return try await api.unlockAdmin(browserTicket: start.ticket, adminKey: adminKey, adminPqKey: adminPqKey)
         }
     }
 
-    private func unlockAdminWith(_ call: (Api, String) async throws -> AdminUnlock?) async {
+    private func unlockAdminWith(_ call: (Api, String, String) async throws -> AdminUnlock?) async {
         guard let session, let tresor, !adminBusy else { return }
         let epoch = self.epoch
         adminBusy = true
@@ -851,9 +852,11 @@ final class AppModel: ObservableObject {
         let api = session.api()
         // Härtung H7: neues Vorstands-Schlüsselpaar, liegt nur im Tresor
         let key = P256.Signing.PrivateKey()
+        // Post-Quanten-Anteil (ab iOS 26 in der Secure Enclave), sonst nur P-256
+        let pq = EnclavePqKeys().create(forAdmin: true)
         do {
-            guard let result = try await call(api, SignedFormat.publicKey(key.publicKey)) else { return }
-            let access = AdminAccess(token: result.token, key: result.signed ? key : nil)
+            guard let result = try await call(api, SignedFormat.publicKey(key.publicKey), pq?.publicKey ?? "") else { return }
+            let access = AdminAccess(token: result.token, key: result.signed ? key : nil, pq: pq)
             guard epoch == self.epoch else {
                 // Inzwischen anderes Konto: den neuen Schlüssel gleich wieder sperren
                 try? await api.lockAdmin()
@@ -886,7 +889,7 @@ final class AppModel: ObservableObject {
         guard epoch == self.epoch else { return }
         switch result {
         case let .offen(stored):
-            guard let access = AdminAccess(stored: stored) else {
+            guard let access = AdminAccess(stored: stored, pqKeys: EnclavePqKeys()) else {
                 tresor.clear()
                 adminSealed = false
                 adminError = tr("Bitte die Verwaltung neu freischalten.")

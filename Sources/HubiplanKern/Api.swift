@@ -188,9 +188,9 @@ public struct Api: Sendable {
     /// zum Prüfwert, mit dem die App den Code im Browser angefordert hat (APP-01).
     public func pair(
         code: String = "", loginLink: String = "", deviceName: String, appVersion: String, deviceKey: String = "",
-        verifier: String = ""
+        devicePqKey: String = "", verifier: String = ""
     ) async throws -> Paired {
-        try await expect("POST", "/api/app/v1/pair/", json: [
+        var body: [String: Any] = [
             "code": code,
             "login_link": loginLink,
             "name": deviceName,
@@ -198,7 +198,10 @@ public struct Api: Sendable {
             "app_version": appVersion,
             "device_key": deviceKey,
             "verifier": verifier,
-        ])
+        ]
+        // Post-Quanten-Anteil nur, wenn das Gerät einen hat (sonst wie bisher)
+        if !devicePqKey.isEmpty { body["device_pq_key"] = devicePqKey }
+        return try await expect("POST", "/api/app/v1/pair/", json: body)
     }
 
     public func me() async throws -> Me {
@@ -215,10 +218,12 @@ public struct Api: Sendable {
         let path = "/api/app/v1/devices/current/renew/"
         let challenge: RenewChallenge = try await expect("POST", path)
         let message = SignedFormat.renewMessage(deviceId: deviceId, challenge: challenge.challenge)
-        return try await expect("POST", path, json: [
+        var body: [String: Any] = [
             "challenge": challenge.challenge,
             "signature": try signer.sign(message),
-        ])
+        ]
+        if !signer.pqPublicKey.isEmpty { body["signature_pq"] = try signer.signPq(message) }
+        return try await expect("POST", path, json: body)
     }
 
     public func renew(deviceId: Int, key: P256.Signing.PrivateKey) async throws -> Renewed {
