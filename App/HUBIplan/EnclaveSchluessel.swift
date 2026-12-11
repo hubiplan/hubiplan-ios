@@ -66,6 +66,8 @@ struct EnclaveSigner: DeviceKeySigner {
 struct EnclavePqKeys: PqKeyStore {
     static let prefix = "mldsa1:"
 
+    #if compiler(>=6.2)
+
     func create(forAdmin: Bool) -> PqKey? {
         guard #available(iOS 26.0, macOS 26.0, *), SecureEnclave.isAvailable else { return nil }
         var error: Unmanaged<CFError>?
@@ -100,4 +102,9 @@ struct EnclavePqKeys: PqKeyStore {
             return Base64Url.encode(try signer.signature(for: message))
         }
     }
+    #else
+    // Mit Xcode vor 26 (Swift vor 6.2) fehlt ML-DSA im SDK: dann nur P-256
+    func create(forAdmin: Bool) -> PqKey? { nil }
+    func load(_ stored: String) -> PqKey? { nil }
+    #endif
 }

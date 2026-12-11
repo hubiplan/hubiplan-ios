@@ -11,6 +11,11 @@ on:
         type: choice
         options: [alles, ipad]
         default: alles
+      xcode:
+        description: "Xcode: Standard des Runners oder das neueste installierte (z. B. für iOS-26-Schnittstellen wie ML-DSA)"
+        type: choice
+        options: [standard, neuestes]
+        default: standard
 
 permissions:
   contents: read
@@ -23,6 +28,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Werkzeuge
         run: |
+          if [ "${{ inputs.xcode }}" = "neuestes" ]; then
+            neu=$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)
+            sudo xcode-select -s "$neu"
+          fi
           xcodebuild -version
           swift --version
           brew install xcodegen
