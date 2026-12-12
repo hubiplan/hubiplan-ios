@@ -492,17 +492,22 @@ public struct AdminAccess: Sendable {
     /// Privater Teil des Schlüsselpaars in Rohform; nil: Freischaltung ohne Schlüsselpaar
     /// (ältere Instanz), Anfragen ohne Unterschrift
     let keyRaw: Data?
+    /// ML-DSA-65-Teil (iOS 26); nil: nur P-256
+    public let pq: PqKey?
     let now: @Sendable () -> Date
     let nonce: @Sendable () -> String
 
     public init(
         token: String,
         key: P256.Signing.PrivateKey?,
+        pq: PqKey? = nil,
         now: @escaping @Sendable () -> Date = { Date() },
         nonce: @escaping @Sendable () -> String = { SignedFormat.newNonce() }
     ) {
         self.token = token
         self.keyRaw = key?.rawRepresentation
+        // Ohne P-256-Schlüssel unterschreibt die App gar nicht, also auch kein ML-DSA-Teil
+        self.pq = key == nil ? nil : pq
         self.now = now
         self.nonce = nonce
     }
@@ -511,23 +516,32 @@ public struct AdminAccess: Sendable {
         keyRaw.flatMap { try? P256.Signing.PrivateKey(rawRepresentation: $0) }
     }
 
-    /// Zum Ablegen im Schlüsselbund: `Schlüssel` oder `Schlüssel Schlüsselpaar`.
+    /// Zum Ablegen im Schlüsselbund: `Schlüssel`, `Schlüssel Schlüsselpaar` oder
+    /// `Schlüssel Schlüsselpaar ML-DSA-Teil`.
     public var stored: String {
         guard let keyRaw else { return token }
-        return token + " " + Base64Url.encode(keyRaw)
+        let base = token + " " + Base64Url.encode(keyRaw)
+        return pq.map { base + " " + $0.stored } ?? base
     }
 
-    public init?(stored: String) {
+    /// `pqKeys` lädt den ML-DSA-Teil; lässt er sich nicht laden, gilt der Eintrag als kaputt
+    /// (die App schaltet neu frei, statt ohne ihn abgelehnt zu werden).
+    public init?(stored: String, pqKeys: PqKeyStore = NoPqKeys()) {
         let parts = stored.split(separator: " ").map(String.init)
-        guard let first = parts.first, first.hasPrefix("hpa_"), parts.count <= 2 else { return nil }
+        guard let first = parts.first, first.hasPrefix("hpa_"), parts.count <= 3 else { return nil }
         var key: P256.Signing.PrivateKey?
-        if parts.count == 2 {
+        var pq: PqKey?
+        if parts.count >= 2 {
             guard let raw = Base64Url.decode(parts[1]), let parsed = try? P256.Signing.PrivateKey(rawRepresentation: raw) else {
                 return nil
             }
             key = parsed
         }
-        self.init(token: first, key: key)
+        if parts.count == 3 {
+            guard let loaded = pqKeys.load(parts[2]) else { return nil }
+            pq = loaded
+        }
+        self.init(token: first, key: key, pq: pq)
     }
 
     /// Kopfzeilen der Unterschrift (H7). `path`: Pfad samt Abfrage, wie er gesendet wird.
@@ -541,6 +555,7 @@ public struct AdminAccess: Sendable {
         )
         headers[SignedFormat.timeHeader] = time
         headers[SignedFormat.signatureHeader] = try SignedFormat.sign(message, with: key)
+        if let pq { headers[SignedFormat.pqSignatureHeader] = try pq.sign(message) }
         if !nonce.isEmpty { headers[SignedFormat.nonceHeader] = nonce }
     }
 }
@@ -586,23 +601,30 @@ extension Api {
 
     /// Mit Passwort und Zwei-Faktor-Code freischalten; liefert den Vorstandsschlüssel.
     /// `adminKey`: öffentlicher Teil des neuen Vorstands-Schlüsselpaars.
-    public func unlockAdmin(password: String, code: String, adminKey: String) async throws -> AdminUnlock {
-        try await expect("POST", "/api/app/v1/admin/unlock/", json: [
+    /// `adminPqKey`: ML-DSA-65-Teil dazu (iOS 26), sonst leer.
+    public func unlockAdmin(password: String, code: String, adminKey: String, adminPqKey: String = "") async throws -> AdminUnlock {
+        try await expect("POST", "/api/app/v1/admin/unlock/", json: Self.withPq([
             "password": password, "code": code, "admin_key": adminKey,
-        ])
+        ], adminPqKey))
+    }
+
+    static func withPq(_ body: [String: Any], _ adminPqKey: String) -> [String: Any] {
+        var body = body
+        if !adminPqKey.isEmpty { body["admin_pq_key"] = adminPqKey }
+        return body
     }
 
     /// Freischalten über den Browser beginnen (Passkey, docs/app.md in hubiplan): liefert ein
     /// Ticket für `/app/freischalten`, gebunden an dieses Gerät und `adminKey`.
-    public func startBrowserUnlock(adminKey: String) async throws -> BrowserUnlockStart {
-        try await expect("POST", "/api/app/v1/admin/unlock/", json: ["browser": true, "admin_key": adminKey])
+    public func startBrowserUnlock(adminKey: String, adminPqKey: String = "") async throws -> BrowserUnlockStart {
+        try await expect("POST", "/api/app/v1/admin/unlock/", json: Self.withPq(["browser": true, "admin_key": adminKey], adminPqKey))
     }
 
     /// Im Browser bestätigtes Ticket einlösen; derselbe `adminKey` wie beim Beginnen.
-    public func unlockAdmin(browserTicket: String, adminKey: String) async throws -> AdminUnlock {
-        try await expect("POST", "/api/app/v1/admin/unlock/", json: [
+    public func unlockAdmin(browserTicket: String, adminKey: String, adminPqKey: String = "") async throws -> AdminUnlock {
+        try await expect("POST", "/api/app/v1/admin/unlock/", json: Self.withPq([
             "browser_ticket": browserTicket, "admin_key": adminKey,
-        ])
+        ], adminPqKey))
     }
 
     /// Verwaltung auf diesem Gerät sperren (das Gerät bleibt angemeldet).

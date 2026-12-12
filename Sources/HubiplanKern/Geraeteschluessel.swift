@@ -8,6 +8,48 @@ public protocol DeviceKeySigner: Sendable {
     func sign(_ message: Data) throws -> String
     /// Liegt der private Teil in Hardware (Secure Enclave)?
     var inHardware: Bool { get }
+    /// Post-Quanten-Anteil (ML-DSA-65, roh, base64url) als `device_pq_key`; leer ohne.
+    var pqPublicKey: String { get }
+    /// ML-DSA-65-Unterschrift über dieselbe Nachricht; leer ohne Post-Quanten-Anteil.
+    func signPq(_ message: Data) throws -> String
+}
+
+extension DeviceKeySigner {
+    public var pqPublicKey: String { "" }
+    public func signPq(_ message: Data) throws -> String { "" }
+}
+
+/// ML-DSA-65-Teil eines Schlüsselpaars (FIPS 204, ohne Kontext). Die App legt ihn ab iOS 26 in
+/// der Secure Enclave an; der Kern (Linux) kennt nur die Form. Ist einer gemeldet, verlangt
+/// HUBIplan beide Unterschriften (P-256 und ML-DSA-65).
+public struct PqKey: Sendable {
+    /// Öffentlicher Teil, roh (1952 Byte), base64url
+    public let publicKey: String
+    /// Zum Ablegen im Schlüsselbund (ohne Leerzeichen und Komma)
+    public let stored: String
+    let signer: @Sendable (Data) throws -> String
+
+    public init(publicKey: String, stored: String, sign: @escaping @Sendable (Data) throws -> String) {
+        self.publicKey = publicKey
+        self.stored = stored
+        self.signer = sign
+    }
+
+    /// Unterschrift, roh (3309 Byte), base64url
+    public func sign(_ message: Data) throws -> String { try signer(message) }
+}
+
+/// Woher ML-DSA-Schlüssel kommen. Ohne (Kern, ältere Geräte) bleibt es bei P-256.
+public protocol PqKeyStore: Sendable {
+    /// Neuer Schlüssel; nil, wenn das Gerät kein ML-DSA kann.
+    func create(forAdmin: Bool) -> PqKey?
+    func load(_ stored: String) -> PqKey?
+}
+
+public struct NoPqKeys: PqKeyStore {
+    public init() {}
+    public func create(forAdmin: Bool) -> PqKey? { nil }
+    public func load(_ stored: String) -> PqKey? { nil }
 }
 
 /// Woher das Geräteschlüsselpaar kommt (Gesamtaudit 15.11., APP-03). Die App nutzt die Secure

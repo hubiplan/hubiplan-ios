@@ -6,6 +6,8 @@ import Foundation
 public enum SignedFormat {
     public static let timeHeader = "X-Hubiplan-Time"
     public static let signatureHeader = "X-Hubiplan-Signature"
+    /// ML-DSA-65-Teil der Unterschrift (nur mit Post-Quanten-Schlüssel, ab iOS 26)
+    public static let pqSignatureHeader = "X-Hubiplan-Signature-PQ"
     /// Format 2: Zufallskennung je Anfrage; der Server kündigt es mit `formatHeader` an.
     public static let nonceHeader = "X-Hubiplan-Nonce"
     public static let idempotencyHeader = "Idempotency-Key"
