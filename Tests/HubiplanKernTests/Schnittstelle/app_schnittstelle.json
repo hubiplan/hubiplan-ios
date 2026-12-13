@@ -4638,6 +4638,7 @@
      "own_weapon": "bool|null",
      "permit_required": "bool",
      "place": "text",
+     "self_confirmed": "bool",
      "source": "text",
      "source_label": "text",
      "status": "text",
