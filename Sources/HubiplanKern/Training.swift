@@ -132,12 +132,15 @@ public struct ShootingEntry: Decodable, Equatable, Identifiable, Sendable {
     public var external: Bool
     public var status: String
     public var statusLabel: String
+    /// Eigene Teilnahme selbst bestätigt (keine zweite Aufsicht da)
+    public var selfConfirmed: Bool
 
     enum CodingKeys: String, CodingKey {
         case id, date, discipline, caliber, competition, place, external, status
         case weaponClassLabel = "weapon_class_label"
         case permitRequired = "permit_required"
         case statusLabel = "status_label"
+        case selfConfirmed = "self_confirmed"
     }
 
     public init(from decoder: Decoder) throws {
@@ -153,6 +156,7 @@ public struct ShootingEntry: Decodable, Equatable, Identifiable, Sendable {
         external = try c.decodeIfPresent(Bool.self, forKey: .external) ?? false
         status = try c.decodeIfPresent(String.self, forKey: .status) ?? "confirmed"
         statusLabel = try c.decodeIfPresent(String.self, forKey: .statusLabel) ?? ""
+        selfConfirmed = try c.decodeIfPresent(Bool.self, forKey: .selfConfirmed) ?? false
     }
 
     /// Nur gemeldete, noch nicht bestätigte Einträge kann das Mitglied zurückziehen.
@@ -167,6 +171,7 @@ public struct ShootingEntry: Decodable, Equatable, Identifiable, Sendable {
             competition ? tr("Wettkampf") : "",
             external ? tr("anderer Verein") : "",
             permitRequired ? "" : tr("erlaubnisfrei"),
+            selfConfirmed ? tr("selbst bestätigt") : "",
         ].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

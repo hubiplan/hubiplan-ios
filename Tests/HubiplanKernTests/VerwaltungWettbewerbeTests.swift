@@ -41,6 +41,11 @@ final class VerwaltungWettbewerbeTests: XCTestCase {
         XCTAssertEqual(link?.url, "https://verein.example.de/stand/zugang/abcDEF0123456789_-")
         XCTAssertEqual(StandLink.parse("https://verein.example.de:8443/stand/zugang/abcdefghijklmnop")?.server, "https://verein.example.de:8443")
         XCTAssertNil(StandLink.parse("http://verein.example.de/stand/zugang/abcdefghijklmnop"))
+        // Neue Links der Weboberfläche: Schlüssel hinter „#“
+        XCTAssertEqual(StandLink.parse("https://verein.example.de/stand/zugang#abcDEF0123456789_-"), link)
+        XCTAssertNil(StandLink.parse("https://verein.example.de/stand/zugang#kurz"))
+        XCTAssertNil(StandLink.parse("https://verein.example.de/stand/zugang/abcdefghijklmnop#abcdefghijklmnop"))
+        XCTAssertNil(StandLink.parse("https://verein.example.de/mein-konto#abcdefghijklmnop"))
         XCTAssertNil(StandLink.parse("https://verein.example.de/stand/zugang/kurz"))
         XCTAssertNil(StandLink.parse("https://verein.example.de/stand/zugang/abcdefghijklmnop?x=1"))
         XCTAssertNil(StandLink.parse("https://verein.example.de/stand/zugang/abcdefgh/ijklmnop"))

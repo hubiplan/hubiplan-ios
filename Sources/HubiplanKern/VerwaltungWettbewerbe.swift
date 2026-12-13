@@ -103,17 +103,27 @@ public struct StandLink: Equatable, Sendable {
 
     public var url: String { Self.url(server: server, token: token) }
 
+    /// Stand-QR-Code: `https://<Instanz>/stand/zugang#<Schlüssel>` (Weboberfläche ab 13.12.2026, der
+    /// Schlüssel geht nicht an den Server) oder älter `https://<Instanz>/stand/zugang/<Schlüssel>`.
+    /// Die App baut weiter die ältere Form: Jede Instanz versteht sie, und die Seite nimmt den
+    /// Schlüssel sofort aus Adresse und Verlauf (wie Android).
     public static func parse(_ text: String) -> StandLink? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let parts = URLComponents(string: trimmed), parts.scheme == "https",
-              parts.query == nil, parts.fragment == nil, parts.user == nil, parts.password == nil,
+              parts.query == nil, parts.user == nil, parts.password == nil,
               let origin = httpsOrigin(parts)
         else { return nil }
         let prefix = "/stand/zugang/"
         var path = parts.percentEncodedPath
-        guard path.hasPrefix(prefix) else { return nil }
-        path.removeFirst(prefix.count)
-        while path.hasSuffix("/") { path.removeLast() }
+        if let fragment = parts.percentEncodedFragment {
+            while path.hasSuffix("/") { path.removeLast() }
+            guard path == "/stand/zugang" else { return nil }
+            path = fragment
+        } else {
+            guard path.hasPrefix(prefix) else { return nil }
+            path.removeFirst(prefix.count)
+            while path.hasSuffix("/") { path.removeLast() }
+        }
         guard (16...200).contains(path.count),
               path.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "_" || $0 == "-") })
         else { return nil }
