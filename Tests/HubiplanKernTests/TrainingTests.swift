@@ -36,6 +36,11 @@ final class TrainingTests: XCTestCase {
         let log = try XCTUnwrap(t.shooting)
         XCTAssertTrue(log.entries[0].canWithdraw)
         XCTAssertEqual(log.entries[0].details, "Kurzwaffe · .22 lr · Schießstand Beispielhausen · anderer Verein")
+        // Selbst bestätigt (Vier-Augen-Prinzip): steht in der Kurzzeile, wie bei Android
+        XCTAssertFalse(log.entries[0].selfConfirmed)
+        var own = log.entries[0]
+        own.selfConfirmed = true
+        XCTAssertEqual(own.details, "Kurzwaffe · .22 lr · Schießstand Beispielhausen · anderer Verein · selbst bestätigt")
         XCTAssertEqual(t.summary, "Einchecken ist offen")
         let lines = try XCTUnwrap(log.evaluation).lines
         XCTAssertEqual(lines.first, "Erwerb (Abs. 3): letzte 12 Monate: erfüllt")
