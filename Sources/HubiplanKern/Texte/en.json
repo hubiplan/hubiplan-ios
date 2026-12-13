@@ -1581,8 +1581,6 @@
   "von Erziehungsberechtigten": "by parent or guardian",
   "z. B. komme später": "e.g. arriving late",
   "zu wenige": "too few",
-  "{n} Spiel wartet auf deine Zusage": "{n} match is waiting for your answer",
-  "{n} Spiele warten auf deine Zusage": "{n} matches are waiting for your answer",
   "{yes} zugesagt, {maybe} vielleicht, {no} abgesagt, {open} offen": "{yes} available, {maybe} maybe, {no} unavailable, {open} open",
   "Sieg": "Win",
   "Unentschieden": "Draw",
@@ -1596,5 +1594,13 @@
   "Donnerstag": "Thursday",
   "Freitag": "Friday",
   "Samstag": "Saturday",
-  "Sonntag": "Sunday"
+  "Sonntag": "Sunday",
+  "{n} Abfrage wartet auf deine Antwort": "{n} request is waiting for your answer",
+  "{n} Abfragen warten auf deine Antwort": "{n} requests are waiting for your answer",
+  "{ja} können, {vielleicht} vielleicht, {nein} können nicht": "{ja} can, {vielleicht} maybe, {nein} cannot",
+  "Verfügbarkeit: {titel}": "Availability: {titel}",
+  "Antworten bis {datum}": "Answers by {datum}",
+  "kann": "can",
+  "vielleicht": "maybe",
+  "kann nicht": "cannot"
 }

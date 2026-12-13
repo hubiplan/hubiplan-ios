@@ -76,9 +76,36 @@ final class MannschaftenTests: XCTestCase {
         XCTAssertEqual(on.teamsOpen, 2)
         let off = try JSONDecoder().decode(PortalAccess.self, from: Data(#"{"id":1,"club_name":"Musterverein"}"#.utf8))
         XCTAssertFalse(off.hasTeams)
-        XCTAssertEqual(teamsSummary(2), "2 Spiele warten auf deine Zusage")
+        XCTAssertEqual(teamsSummary(2), "2 Abfragen warten auf deine Antwort")
         XCTAssertEqual(teamsSummary(0), "Spiele, Zu- und Absagen")
         XCTAssertEqual(IchGruppe.gruppe("mannschaften"), .mitmachen)
         XCTAssertTrue(Startseite.bereiche.contains("teams"))
+    }
+
+    func testVerfuegbarkeitsabfrage() throws {
+        let json = """
+        {"teams":[{"id":3,"name":"D-Jugend","polls":[{"id":5,"title":"Hallenturnier","note":"",
+          "deadline":"2099-01-10T20:00:00+01:00","closed":false,"open":true,"players":12,"unanswered":4,
+          "options":[{"id":7,"starts_at":"2099-01-20T10:00:00+01:00","label":"","yes":6,"maybe":1,"no":1},
+                     {"id":8,"starts_at":"2099-01-27T10:00:00+01:00","label":"Ausweichtermin","yes":2,"maybe":0,"no":5}],
+          "my_answers":{"7":"yes"}}]}]}
+        """
+        let data = try JSONDecoder().decode(MyTeams.self, from: Data(json.utf8))
+        let poll = try XCTUnwrap(data.teams.first?.polls.first)
+        XCTAssertEqual(poll.myAnswers["7"], "yes")
+        XCTAssertNil(poll.myAnswers["8"])
+        XCTAssertEqual(poll.options.first?.zahlen, "6 können, 1 vielleicht, 1 können nicht")
+        XCTAssertTrue(poll.options.last?.kopf.hasSuffix(" · Ausweichtermin") ?? false)
+        XCTAssertFalse(poll.frist.isEmpty)
+        XCTAssertEqual(nextPollAnswer("yes", "yes"), "")
+        XCTAssertEqual(nextPollAnswer("yes", "no"), "no")
+        XCTAssertEqual(nextPollAnswer(nil, "maybe"), "maybe")
+    }
+
+    func testLesebestaetigungImEingang() throws {
+        let json = #"[{"id":4,"subject":"Sommerfest","read_at":"2099-01-02T10:00:00+01:00"},{"id":5,"subject":"Neu"}]"#
+        let items = try JSONDecoder().decode([CircularItem].self, from: Data(json.utf8))
+        XCTAssertNotNil(items[0].readAt)
+        XCTAssertNil(items[1].readAt)
     }
 }

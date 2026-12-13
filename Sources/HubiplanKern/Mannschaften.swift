@@ -289,6 +289,83 @@ public struct TeamMatch: Decodable, Equatable, Identifiable, Sendable {
     }
 }
 
+/// Termin einer Verfügbarkeitsabfrage mit den Zahlen der Antworten.
+public struct PollOption: Decodable, Equatable, Identifiable, Sendable {
+    public var id: Int
+    public var startsAt: String
+    public var label: String
+    public var yes: Int
+    public var maybe: Int
+    public var no: Int
+
+    enum CodingKeys: String, CodingKey {
+        case id, label, yes, maybe, no
+        case startsAt = "starts_at"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        startsAt = try c.decodeIfPresent(String.self, forKey: .startsAt) ?? ""
+        label = try c.decodeIfPresent(String.self, forKey: .label) ?? ""
+        yes = try c.decodeIfPresent(Int.self, forKey: .yes) ?? 0
+        maybe = try c.decodeIfPresent(Int.self, forKey: .maybe) ?? 0
+        no = try c.decodeIfPresent(Int.self, forKey: .no) ?? 0
+    }
+
+    /// „Sa., 20.01.2099, 10:00 · Ausweichtermin“
+    public var kopf: String {
+        let zeit = Zeit.parse(startsAt).map(Zeit.datumUhrzeit) ?? startsAt
+        return label.isEmpty ? zeit : "\(zeit) · \(label)"
+    }
+
+    /// „6 können, 1 vielleicht, 1 können nicht“ (wie Android `pollOptionCounts`).
+    public var zahlen: String {
+        tr("{ja} können, {vielleicht} vielleicht, {nein} können nicht", ["ja": yes, "vielleicht": maybe, "nein": no])
+    }
+}
+
+/// Verfügbarkeitsabfrage: der Trainer fragt mögliche Termine ab, jede Kaderperson antwortet je
+/// Termin mit yes („kann“), maybe oder no. Anlegen und Auswerten geht im Browser.
+public struct TeamPoll: Decodable, Equatable, Identifiable, Sendable {
+    public var id: Int
+    public var title: String
+    public var note: String
+    public var deadline: String?
+    /// Antworten noch möglich (nicht abgeschlossen, Frist nicht vorbei)
+    public var open: Bool
+    public var options: [PollOption]
+    /// Termin-ID (als Text) → eigene Antwort
+    public var myAnswers: [String: String]
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, note, deadline, open, options
+        case myAnswers = "my_answers"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        deadline = try c.decodeIfPresent(String.self, forKey: .deadline)
+        open = try c.decodeIfPresent(Bool.self, forKey: .open) ?? false
+        options = try c.decodeIfPresent([PollOption].self, forKey: .options) ?? []
+        myAnswers = try c.decodeIfPresent([String: String].self, forKey: .myAnswers) ?? [:]
+    }
+
+    /// „Antworten bis …“, leer ohne Frist.
+    public var frist: String {
+        guard let deadline, let date = Zeit.parse(deadline) else { return "" }
+        return tr("Antworten bis {datum}", ["datum": Zeit.datumUhrzeit(date)])
+    }
+}
+
+/// Antippen der gewählten Antwort nimmt sie zurück, sonst gilt die neue (wie Android).
+public func nextPollAnswer(_ current: String?, _ tapped: String) -> String {
+    current == tapped ? "" : tapped
+}
+
 public struct PortalTeam: Decodable, Equatable, Identifiable, Sendable {
     public var id: Int
     public var name: String
@@ -296,9 +373,11 @@ public struct PortalTeam: Decodable, Equatable, Identifiable, Sendable {
     public var ageGroup: String
     public var canManage: Bool
     public var nextMatches: [TeamMatch]
+    /// Laufende Verfügbarkeitsabfragen (höchstens fünf)
+    public var polls: [TeamPoll]
 
     enum CodingKeys: String, CodingKey {
-        case id, name, league
+        case id, name, league, polls
         case ageGroup = "age_group"
         case canManage = "can_manage"
         case nextMatches = "next_matches"
@@ -312,6 +391,7 @@ public struct PortalTeam: Decodable, Equatable, Identifiable, Sendable {
         ageGroup = try c.decodeIfPresent(String.self, forKey: .ageGroup) ?? ""
         canManage = try c.decodeIfPresent(Bool.self, forKey: .canManage) ?? false
         nextMatches = try c.decodeIfPresent([TeamMatch].self, forKey: .nextMatches) ?? []
+        polls = try c.decodeIfPresent([TeamPoll].self, forKey: .polls) ?? []
     }
 
     /// „Kreisliga · U13“, leer ohne Angaben.
@@ -343,10 +423,10 @@ public struct MyTeams: Decodable, Equatable, Sendable {
     }
 }
 
-/// Kurzstand rechts neben „Mannschaften“: offene Zusagen (wie Android `teamsSummary`).
+/// Kurzstand rechts neben „Mannschaften“: offene Zusagen und Abfragen (wie Android `teamsSummary`).
 public func teamsSummary(_ open: Int) -> String {
     open > 0
-        ? trn("{n} Spiel wartet auf deine Zusage", "{n} Spiele warten auf deine Zusage", open)
+        ? trn("{n} Abfrage wartet auf deine Antwort", "{n} Abfragen warten auf deine Antwort", open)
         : tr("Spiele, Zu- und Absagen")
 }
 
@@ -367,6 +447,14 @@ extension Api {
     /// Zu- oder Absage (`answer` yes, no, maybe; leer nimmt die Antwort zurück).
     public func replyMatch(accessId: Int, id: Int, answer: String, note: String) async throws -> TeamMatch {
         try await expect("POST", "/api/portal/\(accessId)/teams/matches/\(id)/reply/", json: ["answer": answer, "note": note])
+    }
+
+    /// Antwort zu einem Termin einer Verfügbarkeitsabfrage (`answer` yes, maybe, no; leer nimmt zurück).
+    public func answerPoll(accessId: Int, pollId: Int, optionId: Int, answer: String) async throws -> TeamPoll {
+        try await expect(
+            "POST", "/api/portal/\(accessId)/teams/polls/\(pollId)/answers/",
+            json: ["answers": [String(optionId): answer]]
+        )
     }
 
     /// Spieltagskader ersetzen (nur Trainer).
