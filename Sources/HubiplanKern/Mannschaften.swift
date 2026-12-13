@@ -315,7 +315,7 @@ public struct TeamPollOption: Decodable, Equatable, Identifiable, Sendable {
 
     /// „Sa., 20.01.2099, 10:00 · Ausweichtermin“
     public var kopf: String {
-        let zeit = Zeit.parse(startsAt).map(Zeit.datumUhrzeit) ?? startsAt
+        let zeit = Zeit.parse(startsAt).map { Zeit.datumUhrzeit($0) } ?? startsAt
         return label.isEmpty ? zeit : "\(zeit) · \(label)"
     }
 
