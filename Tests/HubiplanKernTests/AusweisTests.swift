@@ -156,4 +156,23 @@ final class AusweisTests: XCTestCase {
         XCTAssertNil(Farbe.rgb("zzzzzz"))
         XCTAssertNil(Farbe.rgb("+12345"))
     }
+
+    func testAusweisVerschluesselt() throws {
+        let card = try JSONDecoder().decode(CardState.self, from: Data(active.utf8))
+        let stored = StoredCard(card: card, savedAt: Date(timeIntervalSince1970: 1_795_197_600), photo: Data([1, 2, 3]))
+        let secrets = MemoryStore()
+        let seal = CardSeal(secrets: secrets)
+        let data = try XCTUnwrap(seal.seal(stored))
+        // Kein Klartext in der Datei (Sicherheitsprüfung 13.12.2026, M-16)
+        XCTAssertNil(StoredCard.decode(data))
+        let opened = try XCTUnwrap(seal.open(data))
+        XCTAssertEqual(opened.card, stored)
+        XCTAssertFalse(opened.legacy)
+        // Alte, unverschlüsselte Ablage bleibt lesbar und wird als solche erkannt
+        let alt = try XCTUnwrap(seal.open(XCTUnwrap(stored.encoded())))
+        XCTAssertTrue(alt.legacy)
+        // Ohne Schlüssel (Verbindung getrennt) nicht mehr lesbar
+        seal.forget()
+        XCTAssertNil(CardSeal(secrets: secrets).open(data))
+    }
 }

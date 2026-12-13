@@ -217,3 +217,42 @@ extension Api {
         return fresh
     }
 }
+
+/// Ausweis verschlüsselt ablegen (AES-256-GCM, Schlüssel im Schlüsselbund des Kontos), wie
+/// Android (`CardStore`) und `OfflineBox` (Sicherheitsprüfung 13.12.2026, M-16).
+public struct CardSeal: Sendable {
+    static let keyName = "ausweisschluessel"
+    let secrets: SecretStore
+
+    public init(secrets: SecretStore) { self.secrets = secrets }
+
+    func key(create: Bool) -> SymmetricKey? {
+        if let stored = secrets.read(CardSeal.keyName), let data = Base64Url.decode(stored), data.count == 32 {
+            return SymmetricKey(data: data)
+        }
+        guard create else { return nil }
+        let fresh = SymmetricKey(size: .bits256)
+        let text = fresh.withUnsafeBytes { Base64Url.encode(Data($0)) }
+        secrets.write(CardSeal.keyName, text)
+        return secrets.read(CardSeal.keyName) == text ? fresh : nil
+    }
+
+    /// Verschlüsselte Fassung; nil, wenn kein Schlüssel angelegt werden konnte (dann nichts ablegen).
+    public func seal(_ card: StoredCard) -> Data? {
+        guard let plain = card.encoded(), let key = key(create: true) else { return nil }
+        return try? AES.GCM.seal(plain, using: key).combined
+    }
+
+    /// Verschlüsselt abgelegter Ausweis. `legacy`: vor dieser Fassung unverschlüsselt abgelegt.
+    public func open(_ data: Data) -> (card: StoredCard, legacy: Bool)? {
+        if let key = key(create: false), let box = try? AES.GCM.SealedBox(combined: data),
+           let plain = try? AES.GCM.open(box, using: key), let card = StoredCard.decode(plain) {
+            return (card, false)
+        }
+        if let card = StoredCard.decode(data) { return (card, true) }
+        return nil
+    }
+
+    /// Beim Trennen der Verbindung: Schlüssel entfernen.
+    public func forget() { secrets.write(CardSeal.keyName, nil) }
+}

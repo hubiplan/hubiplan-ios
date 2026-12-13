@@ -220,8 +220,12 @@ extension AppModel {
         guard !previewBusy else { return }
         previewBusy = true
         defer { previewBusy = false }
+        let epoch = self.epoch
         await run { api in
             let data = try await load(api)
+            // Inzwischen anderes Konto oder abgemeldet: die Datei nicht mehr ablegen
+            // (Sicherheitsprüfung 13.12.2026, M-15)
+            guard epoch == self.epoch else { return }
             Self.clearViews()
             try? FileManager.default.createDirectory(at: Self.viewDir, withIntermediateDirectories: true)
             let file = Self.viewDir.appendingPathComponent(Ansicht.safeName(name))
@@ -239,7 +243,10 @@ extension AppModel {
         guard !previewBusy else { return }
         previewBusy = true
         defer { previewBusy = false }
+        let epoch = self.epoch
         guard let loaded = await verwaltung(unit, { await $0.cashReceipt(payment: payment) }) else { return }
+        // Während des Ladens gesperrt oder Konto gewechselt: Die Quittung nicht wieder ablegen (M-15)
+        guard epoch == self.epoch, adminAccess != nil else { return }
         guard let data = loaded else {
             adminError = tr("Die Quittung ließ sich nicht laden.")
             return
