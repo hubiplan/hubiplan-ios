@@ -33,6 +33,7 @@ struct MannschaftenView: View {
                 }
                 ForEach(d.teams) { team in
                     Section {
+                        ForEach(team.polls) { poll in abfrage(poll) }
                         if team.nextMatches.isEmpty {
                             Text(tr("Keine kommenden Spiele.")).foregroundStyle(.secondary)
                         }
@@ -50,6 +51,54 @@ struct MannschaftenView: View {
         .navigationTitle(tr("Mannschaften"))
         .task { await load() }
         .refreshable { await load() }
+    }
+
+    /// Verfügbarkeitsabfrage: je Termin „kann“, „vielleicht“ oder „kann nicht“ (wie Android `PollCard`).
+    @ViewBuilder
+    private func abfrage(_ p: TeamPoll) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(tr("Verfügbarkeit: {titel}", ["titel": p.title])).font(.hubi(.headline)).accessibilityAddTraits(.isHeader)
+            if !p.note.isEmpty { Text(p.note).font(.hubi(.footnote)) }
+            if !p.frist.isEmpty { Text(p.frist).font(.hubi(.footnote)).foregroundStyle(.secondary) }
+            ForEach(p.options) { o in
+                let mine = p.myAnswers[String(o.id)]
+                Text(o.kopf).font(.hubi(.subheadline).weight(.semibold))
+                Text(o.zahlen).font(.hubi(.footnote)).foregroundStyle(.secondary)
+                if p.open {
+                    KnopfReihe {
+                        ForEach([("yes", tr("kann")), ("maybe", tr("vielleicht")), ("no", tr("kann nicht"))], id: \.0) { option in
+                            if mine == option.0 {
+                                Button(option.1) { Task { await answer(p, o, nextPollAnswer(mine, option.0)) } }
+                                    .buttonStyle(.hauptknopf)
+                                    .accessibilityLabel("\(o.kopf): \(option.1)")
+                            } else {
+                                Button(option.1) { Task { await answer(p, o, nextPollAnswer(mine, option.0)) } }
+                                    .buttonStyle(.bordered)
+                                    .accessibilityLabel("\(o.kopf): \(option.1)")
+                            }
+                        }
+                    }
+                    .disabled(busy)
+                }
+            }
+        }
+        .buttonStyle(.borderless)
+    }
+
+    private func answer(_ p: TeamPoll, _ o: TeamPollOption, _ value: String) async {
+        busy = true
+        defer { busy = false }
+        let pollId = p.id
+        let optionId = o.id
+        switch await model.portalCall({ api, a in try await api.answerPoll(accessId: a, pollId: pollId, optionId: optionId, answer: value) }) {
+        case .success:
+            notice = value.isEmpty ? tr("Antwort zurückgenommen.") : tr("Danke für deine Antwort.")
+            await load()
+        case .failure(let error):
+            failure = error.text
+        case nil:
+            break
+        }
     }
 
     @ViewBuilder

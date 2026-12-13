@@ -27,9 +27,12 @@ public struct CircularItem: Decodable, Equatable, Identifiable, Sendable {
     public var attachments: [CircularFile]
     /// Versandweg: app, mail, letter, portal
     public var channel: String
+    /// Zuerst geöffnet (Lesebestätigung); nil: noch nicht
+    public var readAt: String?
 
     enum CodingKeys: String, CodingKey {
         case id, subject, sender, body, attachments, channel
+        case readAt = "read_at"
         case kindLabel = "kind_label"
         case sentAt = "sent_at"
     }
@@ -44,6 +47,7 @@ public struct CircularItem: Decodable, Equatable, Identifiable, Sendable {
         body = try c.decodeIfPresent(String.self, forKey: .body)
         attachments = try c.decodeIfPresent([CircularFile].self, forKey: .attachments) ?? []
         channel = try c.decodeIfPresent(String.self, forKey: .channel) ?? ""
+        readAt = try c.decodeIfPresent(String.self, forKey: .readAt)
     }
 
     public var sent: Date? { sentAt.flatMap(Zeit.parse) }
@@ -146,5 +150,10 @@ extension Api {
     /// Mitteilungen des Zugangs, neueste zuerst.
     public func circulars(accessId: Int) async throws -> [CircularItem] {
         try await expect("GET", "/api/portal/\(accessId)/circulars/")
+    }
+
+    /// Lesebestätigung: der Verein sieht, dass die Mitteilung geöffnet wurde (zählt einmal; wie Android).
+    public func markCircularRead(accessId: Int, id: Int) async throws {
+        let _: Ignored = try await expect("POST", "/api/portal/\(accessId)/circulars/\(id)/read/", json: [:])
     }
 }

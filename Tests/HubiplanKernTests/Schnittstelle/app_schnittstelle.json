@@ -2867,6 +2867,7 @@
    "channel": "text",
    "id": "zahl",
    "kind_label": "text",
+   "read_at": "null|text",
    "sender": "text",
    "sent_at": "text",
    "subject": "text"
@@ -2878,6 +2879,7 @@
   "channel": "text",
   "id": "zahl",
   "kind_label": "text",
+  "read_at": "null|text",
   "sender": "text",
   "sent_at": "text",
   "subject": "text"
@@ -4261,6 +4263,40 @@
     ],
     "pass_kind": "null|zahl",
     "players_count": "zahl",
+    "polls": [
+     {
+      "closed": "bool",
+      "created_at": "text",
+      "deadline": "text",
+      "id": "zahl",
+      "match": "null",
+      "my_answers": {
+       "<id>": "text"
+      },
+      "note": "text",
+      "open": "bool",
+      "options": [
+       {
+        "id": "zahl",
+        "label": "text",
+        "maybe": "zahl",
+        "no": "zahl",
+        "starts_at": "text",
+        "yes": "zahl"
+       }
+      ],
+      "players": "zahl",
+      "reminded_at": "null",
+      "sent_at": "null",
+      "team": {
+       "id": "zahl",
+       "name": "text"
+      },
+      "title": "text",
+      "unanswered": "zahl",
+      "version": "zahl"
+     }
+    ],
     "previous": "null",
     "roles": [
      {
@@ -4389,6 +4425,94 @@
    }
   ]
  },
+ "/api/portal/<zugang>/teams/<id>/polls/": {
+  "answers": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "availability_answers": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "can_manage": "bool",
+  "kinds": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "polls": [
+   {
+    "can_remind": "bool",
+    "closed": "bool",
+    "created_at": "text",
+    "deadline": "text",
+    "id": "zahl",
+    "match": "null",
+    "members": [
+     {
+      "answers": {
+       "<id>": {
+        "?": "fehlt",
+        "answer": "text",
+        "by": "text"
+       }
+      },
+      "membership": "zahl",
+      "name": "text",
+      "role": "text"
+     }
+    ],
+    "my_answers": {
+     "<id>": "text"
+    },
+    "note": "text",
+    "open": "bool",
+    "options": [
+     {
+      "id": "zahl",
+      "label": "text",
+      "maybe": "zahl",
+      "no": "zahl",
+      "starts_at": "text",
+      "yes": "zahl"
+     }
+    ],
+    "players": "zahl",
+    "reminded_at": "null",
+    "sent_at": "null",
+    "team": {
+     "id": "zahl",
+     "name": "text"
+    },
+    "title": "text",
+    "unanswered": "zahl",
+    "version": "zahl"
+   }
+  ],
+  "squad_statuses": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "statuses": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "venues": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ]
+ },
  "/api/portal/<zugang>/teams/matches/<id>/": {
   "address": "text",
   "asked_at": "text",
@@ -4455,6 +4579,54 @@
   },
   "title": "text",
   "venue": "text",
+  "version": "zahl"
+ },
+ "/api/portal/<zugang>/teams/polls/<id>/": {
+  "can_manage": "bool",
+  "can_remind": "bool",
+  "closed": "bool",
+  "created_at": "text",
+  "deadline": "text",
+  "id": "zahl",
+  "match": "null",
+  "members": [
+   {
+    "answers": {
+     "<id>": {
+      "?": "fehlt",
+      "answer": "text",
+      "by": "text"
+     }
+    },
+    "membership": "zahl",
+    "name": "text",
+    "role": "text"
+   }
+  ],
+  "my_answers": {
+   "<id>": "text"
+  },
+  "note": "text",
+  "open": "bool",
+  "options": [
+   {
+    "id": "zahl",
+    "label": "text",
+    "maybe": "zahl",
+    "no": "zahl",
+    "starts_at": "text",
+    "yes": "zahl"
+   }
+  ],
+  "players": "zahl",
+  "reminded_at": "null",
+  "sent_at": "null",
+  "team": {
+   "id": "zahl",
+   "name": "text"
+  },
+  "title": "text",
+  "unanswered": "zahl",
   "version": "zahl"
  },
  "/api/portal/<zugang>/todos/": {

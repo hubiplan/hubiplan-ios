@@ -200,5 +200,11 @@ struct MitteilungView: View {
         .navigationBarTitleDisplayMode(.inline)
         .quickLookPreview($model.preview)
         .onAppear { model.circularOpened(item) }
+        .task {
+            // Lesebestätigung; ein Fehler stört das Lesen nicht
+            guard item.readAt == nil else { return }
+            let id = item.id
+            _ = await model.portalCall({ api, a in try await api.markCircularRead(accessId: a, id: id) })
+        }
     }
 }
