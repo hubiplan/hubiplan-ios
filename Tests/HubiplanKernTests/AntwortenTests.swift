@@ -46,6 +46,7 @@ final class AntwortenTests: XCTestCase {
         p + "tabs/": lesen(MyTab.self),
         p + "teams/": lesen(MyTeams.self),
         p + "teams/matches/<id>/": lesen(TeamMatch.self),
+        p + "teams/polls/<id>/": lesen(TeamPoll.self),
         p + "pinboard/": lesen(PinboardList.self),
         p + "rankings/": lesen(Rankings.self),
         p + "rankings/<id>/": lesen(RankingDetail.self),
@@ -119,6 +120,8 @@ final class AntwortenTests: XCTestCase {
         p + "photo/",
         // Spiele einer Mannschaft samt vergangener: nur im Browser
         p + "teams/<id>/matches/",
+        // Abfragen einer Mannschaft samt abgeschlossener: nur im Browser (laufende stehen in teams/)
+        p + "teams/<id>/polls/",
         v + "send/",
         u + "competitions/<id>/",
         u + "finance/cash-receipts/",
