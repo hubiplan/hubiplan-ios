@@ -290,7 +290,7 @@ public struct TeamMatch: Decodable, Equatable, Identifiable, Sendable {
 }
 
 /// Termin einer Verfügbarkeitsabfrage mit den Zahlen der Antworten.
-public struct PollOption: Decodable, Equatable, Identifiable, Sendable {
+public struct TeamPollOption: Decodable, Equatable, Identifiable, Sendable {
     public var id: Int
     public var startsAt: String
     public var label: String
@@ -334,7 +334,7 @@ public struct TeamPoll: Decodable, Equatable, Identifiable, Sendable {
     public var deadline: String?
     /// Antworten noch möglich (nicht abgeschlossen, Frist nicht vorbei)
     public var open: Bool
-    public var options: [PollOption]
+    public var options: [TeamPollOption]
     /// Termin-ID (als Text) → eigene Antwort
     public var myAnswers: [String: String]
 
@@ -350,7 +350,7 @@ public struct TeamPoll: Decodable, Equatable, Identifiable, Sendable {
         note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
         deadline = try c.decodeIfPresent(String.self, forKey: .deadline)
         open = try c.decodeIfPresent(Bool.self, forKey: .open) ?? false
-        options = try c.decodeIfPresent([PollOption].self, forKey: .options) ?? []
+        options = try c.decodeIfPresent([TeamPollOption].self, forKey: .options) ?? []
         myAnswers = try c.decodeIfPresent([String: String].self, forKey: .myAnswers) ?? [:]
     }
 

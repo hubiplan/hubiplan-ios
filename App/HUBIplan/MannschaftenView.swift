@@ -85,7 +85,7 @@ struct MannschaftenView: View {
         .buttonStyle(.borderless)
     }
 
-    private func answer(_ p: TeamPoll, _ o: PollOption, _ value: String) async {
+    private func answer(_ p: TeamPoll, _ o: TeamPollOption, _ value: String) async {
         busy = true
         defer { busy = false }
         let pollId = p.id
