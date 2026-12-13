@@ -553,6 +553,9 @@ struct NotenPult: View {
         .onAppear {
             focused = true
             UIApplication.shared.isIdleTimerDisabled = true
+            // Das Pult steht offen auf dem Notenständer: Verwaltung sperren wie Android und der
+            // Standmodus (Sicherheitsprüfung 13.12.2026, M-14)
+            model.lockAdminNow()
         }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }

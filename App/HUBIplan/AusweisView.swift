@@ -3,8 +3,9 @@ import HubiplanKern
 import SwiftUI
 import UIKit
 
-/// Ausweise auf dem Gerät: Dateien im App-Bereich, vom System verschlüsselt, nicht in
-/// Sicherungen. Beim Trennen der Verbindung gelöscht.
+/// Ausweise auf dem Gerät: Dateien im App-Bereich, verschlüsselt mit einem Schlüssel aus dem
+/// Schlüsselbund des Kontos und nur bei entsperrtem Gerät lesbar, nicht in Sicherungen. Beim
+/// Trennen der Verbindung gelöscht (Sicherheitsprüfung 13.12.2026, M-16; wie Android).
 struct FileCardStore: CardStore {
     /// Kennung des Kontos; jedes Konto hat seinen eigenen Ordner
     let account: String
@@ -14,26 +15,33 @@ struct FileCardStore: CardStore {
         return base.appendingPathComponent(account.isEmpty ? "ausweise" : "ausweise-\(account)", isDirectory: true)
     }
 
+    private var seal: CardSeal { CardSeal(secrets: Konten.secrets(account)) }
+
     private func file(_ accessId: Int) -> URL { dir.appendingPathComponent("ausweis-\(accessId).bin") }
 
     func load(accessId: Int) -> StoredCard? {
-        guard let data = try? Data(contentsOf: file(accessId)) else { return nil }
-        return StoredCard.decode(data)
+        guard let data = try? Data(contentsOf: file(accessId)), let opened = seal.open(data) else { return nil }
+        // Vor dieser Fassung unverschlüsselt abgelegt: gleich verschlüsselt neu schreiben
+        if opened.legacy { save(accessId: accessId, card: opened.card) }
+        return opened.card
     }
 
     func save(accessId: Int, card: StoredCard) {
-        guard let data = card.encoded() else { return }
+        guard let data = seal.seal(card) else { return }
         var folder = dir
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try? folder.setResourceValues(values)
-        try? data.write(to: file(accessId), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        try? data.write(to: file(accessId), options: [.atomic, .completeFileProtection])
     }
 
     func delete(accessId: Int) { try? FileManager.default.removeItem(at: file(accessId)) }
 
-    func clear() { try? FileManager.default.removeItem(at: dir) }
+    func clear() {
+        try? FileManager.default.removeItem(at: dir)
+        seal.forget()
+    }
 }
 
 /// QR-Code als scharfes Bild (ohne Glättung vergrößern).

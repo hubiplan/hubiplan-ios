@@ -951,6 +951,8 @@ final class AppModel: ObservableObject {
         adminAccess = nil
         adminNotice = nil
         adminUndo = nil
+        // Letzter Stand des Kassenbuchs nicht über die Sperre hinaus (wie Android, L-20)
+        kassenStand = nil
         if adminOpen { adminOpen = false }
     }
 
