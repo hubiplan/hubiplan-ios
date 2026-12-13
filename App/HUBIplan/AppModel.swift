@@ -160,6 +160,8 @@ final class AppModel: ObservableObject {
     var sheetCache: [String: Data] = [:]
     /// Vorstandsschlüssel, nur im Arbeitsspeicher und höchstens fünf Minuten ohne Bedienung
     private var adminAccess: AdminAccess?
+    /// Verwaltung gerade freigeschaltet (für Erweiterungen in anderen Dateien; der Schlüssel bleibt privat)
+    var adminUnlocked: Bool { adminAccess != nil }
     private var adminUsed = ContinuousClock.now
     private var backgroundSince: ContinuousClock.Instant?
 

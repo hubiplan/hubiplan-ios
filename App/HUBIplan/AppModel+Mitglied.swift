@@ -246,7 +246,7 @@ extension AppModel {
         let epoch = self.epoch
         guard let loaded = await verwaltung(unit, { await $0.cashReceipt(payment: payment) }) else { return }
         // Während des Ladens gesperrt oder Konto gewechselt: Die Quittung nicht wieder ablegen (M-15)
-        guard epoch == self.epoch, adminAccess != nil else { return }
+        guard epoch == self.epoch, adminUnlocked else { return }
         guard let data = loaded else {
             adminError = tr("Die Quittung ließ sich nicht laden.")
             return
