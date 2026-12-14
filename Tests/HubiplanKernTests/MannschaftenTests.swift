@@ -108,4 +108,35 @@ final class MannschaftenTests: XCTestCase {
         XCTAssertNotNil(items[0].readAt)
         XCTAssertNil(items[1].readAt)
     }
+
+    func testSpielerDesSpiels() throws {
+        let json = """
+        {"teams":[{"id":3,"name":"D-Jugend","next_matches":[],
+          "vote_matches":[
+            {"id":9,"team":{"id":3,"name":"D-Jugend"},"title":"D-Jugend – SV Beispiel","starts_at":"2099-05-02T10:00:00+02:00",
+             "vote":{"open":true,"until":"2099-05-05T10:00:00+02:00","closed":false,"votes":3,
+               "can_vote":true,"my_choice":12,"candidates":[{"membership":12,"name":"Mia Mitte"},
+               {"membership":13,"name":"Ben Beispiel"}],"winners":[]}},
+            {"id":8,"team":{"id":3,"name":"D-Jugend"},"title":"D-Jugend – TV Muster","starts_at":"2099-04-25T10:00:00+02:00",
+             "vote":{"open":false,"until":"2099-04-28T10:00:00+02:00","closed":true,"votes":5,
+               "can_vote":false,"my_choice":null,"candidates":[],
+               "winners":[{"membership":12,"name":"Mia Mitte","votes":2},{"membership":13,"name":"Ben Beispiel","votes":2}]}},
+            {"id":7,"team":{"id":3,"name":"D-Jugend"},"title":"D-Jugend – SC Probe","starts_at":"2099-04-18T10:00:00+02:00","vote":null}]}]}
+        """
+        let d = try JSONDecoder().decode(MyTeams.self, from: Data(json.utf8))
+        let spiele = try XCTUnwrap(d.teams.first).voteMatches
+        XCTAssertEqual(spiele.count, 3)
+        let v = try XCTUnwrap(spiele[0].vote)
+        XCTAssertTrue(v.sichtbar && v.canVote)
+        XCTAssertEqual(v.myChoice, 12)
+        XCTAssertEqual(v.candidates.map(\.name), ["Mia Mitte", "Ben Beispiel"])
+        XCTAssertEqual(voteCount(v.votes), "3 Stimmen")
+        XCTAssertEqual(voteCount(1), "1 Stimme")
+        XCTAssertEqual(try XCTUnwrap(spiele[1].vote).gewinner, "Mia Mitte (2 Stimmen), Ben Beispiel (2 Stimmen)")
+        var leer = v
+        leer.winners = []
+        XCTAssertEqual(leer.gewinner, "Keine Stimmen abgegeben.")
+        XCTAssertNil(spiele[2].vote)
+        XCTAssertTrue(d.teams[0].nextMatches.isEmpty)
+    }
 }

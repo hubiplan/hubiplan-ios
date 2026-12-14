@@ -38,6 +38,7 @@ struct MannschaftenView: View {
                             Text(tr("Keine kommenden Spiele.")).foregroundStyle(.secondary)
                         }
                         ForEach(team.nextMatches) { match in karte(match, team: team, d: d) }
+                        ForEach(team.voteMatches) { match in karte(match, team: team, d: d) }
                     } header: {
                         Text(team.name)
                     } footer: {
@@ -143,11 +144,55 @@ struct MannschaftenView: View {
                 Text(tr("Aufstellung")).font(.hubi(.subheadline).weight(.semibold))
                 ForEach(m.squad) { Text($0.text(d.squadStatuses)) }
             }
+            if let v = m.vote, v.sichtbar { wahl(m, v) }
             if team.canManage {
                 NavigationLink(tr("Zu- und Absagen")) { AufstellungView(matchId: m.id, statuses: d) }
             }
         }
         .buttonStyle(.borderless)
+    }
+
+    /// Spieler des Spiels: Wahl bis zum Ende, danach das Ergebnis (wie Android `VoteBlock`).
+    /// Erneut tippen nimmt die Stimme zurück.
+    @ViewBuilder
+    private func wahl(_ m: TeamMatch, _ v: MatchVote) -> some View {
+        Text(tr("Spieler des Spiels")).font(.hubi(.subheadline).weight(.semibold))
+        if v.closed {
+            Text(v.gewinner)
+        } else {
+            Text(v.stand).font(.hubi(.footnote)).foregroundStyle(.secondary)
+            if v.canVote {
+                KnopfReihe {
+                    ForEach(v.candidates) { c in
+                        if v.myChoice == c.membership {
+                            Button(c.name) { Task { await vote(m, nil) } }
+                                .buttonStyle(.hauptknopf)
+                                .accessibilityLabel(tr("Stimme für {name} zurücknehmen", ["name": c.name]))
+                        } else {
+                            Button(c.name) { Task { await vote(m, c.membership) } }
+                                .buttonStyle(.bordered)
+                                .accessibilityLabel(tr("{name} wählen", ["name": c.name]))
+                        }
+                    }
+                }
+                .disabled(busy)
+            }
+        }
+    }
+
+    private func vote(_ m: TeamMatch, _ player: Int?) async {
+        busy = true
+        defer { busy = false }
+        let id = m.id
+        switch await model.portalCall({ api, a in try await api.voteMatch(accessId: a, id: id, player: player) }) {
+        case .success:
+            notice = player == nil ? tr("Stimme zurückgenommen.") : tr("Danke für deine Stimme.")
+            await load()
+        case .failure(let error):
+            failure = error.text
+        case nil:
+            break
+        }
     }
 
     private func reply(_ m: TeamMatch, _ answer: String) async {

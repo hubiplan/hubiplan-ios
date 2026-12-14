@@ -1603,5 +1603,14 @@
   "kann": "can",
   "vielleicht": "maybe",
   "kann nicht": "cannot",
-  "Der Standmodus ließ sich nicht sicher öffnen. Bitte die App neu starten.": "Stand mode could not be opened safely. Please restart the app."
+  "Der Standmodus ließ sich nicht sicher öffnen. Bitte die App neu starten.": "Stand mode could not be opened safely. Please restart the app.",
+  "Spieler des Spiels": "Player of the match",
+  "1 Stimme": "1 vote",
+  "{n} Stimmen": "{n} votes",
+  "Keine Stimmen abgegeben.": "No votes cast.",
+  "Wahl bis {datum} · {stimmen}": "Voting until {datum} · {stimmen}",
+  "{name} wählen": "Vote for {name}",
+  "Stimme für {name} zurücknehmen": "Withdraw vote for {name}",
+  "Stimme zurückgenommen.": "Vote withdrawn.",
+  "Danke für deine Stimme.": "Thanks for your vote."
 }

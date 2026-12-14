@@ -230,6 +230,8 @@ public struct TeamMatch: Decodable, Equatable, Identifiable, Sendable {
     public var passMissing: [Int]
     /// Ergebnis, sobald eingetragen (Heim zuerst, etwa „3:1 (25:20, …)“)
     public var result: MatchResult?
+    /// Spieler des Spiels; nil, wenn die Mannschaft nicht abstimmt
+    public var vote: MatchVote?
 
     struct TeamRef: Decodable {
         var id: Int
@@ -245,7 +247,7 @@ public struct TeamMatch: Decodable, Equatable, Identifiable, Sendable {
         case myReply = "my_reply"
         case squadSentAt = "squad_sent_at"
         case passMissing = "pass_missing"
-        case result
+        case result, vote
     }
 
     public init(from decoder: Decoder) throws {
@@ -273,6 +275,7 @@ public struct TeamMatch: Decodable, Equatable, Identifiable, Sendable {
         squadSentAt = try c.decodeIfPresent(String.self, forKey: .squadSentAt)
         passMissing = try c.decodeIfPresent([Int].self, forKey: .passMissing) ?? []
         result = try c.decodeIfPresent(MatchResult.self, forKey: .result)
+        vote = try c.decodeIfPresent(MatchVote.self, forKey: .vote)
     }
 
     /// Anpfiff als Text in Ortszeit, leer ohne lesbares Datum.
@@ -287,6 +290,91 @@ public struct TeamMatch: Decodable, Equatable, Identifiable, Sendable {
         let zeit = tr("Treffpunkt {zeit} Uhr", ["zeit": meetingAt])
         return meetingPoint.isEmpty ? zeit : "\(zeit), \(meetingPoint)"
     }
+}
+
+/// Wählbare Person bei „Spieler des Spiels“.
+public struct VoteCandidate: Decodable, Equatable, Identifiable, Sendable {
+    public var membership: Int
+    public var name: String
+    public var id: Int { membership }
+
+    enum CodingKeys: String, CodingKey { case membership, name }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        membership = try c.decode(Int.self, forKey: .membership)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+    }
+}
+
+/// Gewinner nach dem Ende der Wahl (bei Gleichstand mehrere).
+public struct VoteWinner: Decodable, Equatable, Identifiable, Sendable {
+    public var membership: Int
+    public var name: String
+    public var votes: Int
+    public var id: Int { membership }
+
+    enum CodingKeys: String, CodingKey { case membership, name, votes }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        membership = try c.decode(Int.self, forKey: .membership)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        votes = try c.decodeIfPresent(Int.self, forKey: .votes) ?? 0
+    }
+}
+
+/// Abstimmung „Spieler des Spiels“: ab Anpfiff drei Tage, danach das Ergebnis (wie Android).
+public struct MatchVote: Decodable, Equatable, Sendable {
+    public var open: Bool
+    public var until: String
+    public var closed: Bool
+    /// abgegebene Stimmen
+    public var votes: Int
+    public var canVote: Bool
+    public var myChoice: Int?
+    /// wählbar, ohne die Person selbst
+    public var candidates: [VoteCandidate]
+    public var winners: [VoteWinner]
+
+    enum CodingKeys: String, CodingKey {
+        case open, until, closed, votes, candidates, winners
+        case canVote = "can_vote"
+        case myChoice = "my_choice"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        open = try c.decodeIfPresent(Bool.self, forKey: .open) ?? false
+        until = try c.decodeIfPresent(String.self, forKey: .until) ?? ""
+        closed = try c.decodeIfPresent(Bool.self, forKey: .closed) ?? false
+        votes = try c.decodeIfPresent(Int.self, forKey: .votes) ?? 0
+        canVote = try c.decodeIfPresent(Bool.self, forKey: .canVote) ?? false
+        myChoice = try c.decodeIfPresent(Int.self, forKey: .myChoice)
+        candidates = try c.decodeIfPresent([VoteCandidate].self, forKey: .candidates) ?? []
+        winners = try c.decodeIfPresent([VoteWinner].self, forKey: .winners) ?? []
+    }
+
+    /// Was die App zeigt: Wahl, Stand oder Ergebnis; nichts vor dem Anpfiff.
+    public var sichtbar: Bool { open || closed }
+
+    /// „Wahl bis Di., 05.05.2099, 10:00 · 3 Stimmen“
+    public var stand: String {
+        let datum = Zeit.parse(until).map { Zeit.datumUhrzeit($0) } ?? until
+        return tr("Wahl bis {datum} · {stimmen}", ["datum": datum, "stimmen": voteCount(votes)])
+    }
+
+    /// „Mia Mitte (2 Stimmen), Ben Beispiel (2 Stimmen)“
+    public var gewinner: String {
+        winners.isEmpty
+            ? tr("Keine Stimmen abgegeben.")
+            : winners.map { "\($0.name) (\(voteCount($0.votes)))" }.joined(separator: ", ")
+    }
+}
+
+/// „1 Stimme“ bzw. „3 Stimmen“ (wie Android `voteCount`).
+public func voteCount(_ n: Int) -> String {
+    trn("1 Stimme", "{n} Stimmen", n)
 }
 
 /// Termin einer Verfügbarkeitsabfrage mit den Zahlen der Antworten.
@@ -373,6 +461,8 @@ public struct PortalTeam: Decodable, Equatable, Identifiable, Sendable {
     public var ageGroup: String
     public var canManage: Bool
     public var nextMatches: [TeamMatch]
+    /// Beendete Spiele mit laufender oder eben beendeter Wahl „Spieler des Spiels“
+    public var voteMatches: [TeamMatch]
     /// Laufende Verfügbarkeitsabfragen (höchstens fünf)
     public var polls: [TeamPoll]
 
@@ -381,6 +471,7 @@ public struct PortalTeam: Decodable, Equatable, Identifiable, Sendable {
         case ageGroup = "age_group"
         case canManage = "can_manage"
         case nextMatches = "next_matches"
+        case voteMatches = "vote_matches"
     }
 
     public init(from decoder: Decoder) throws {
@@ -391,6 +482,7 @@ public struct PortalTeam: Decodable, Equatable, Identifiable, Sendable {
         ageGroup = try c.decodeIfPresent(String.self, forKey: .ageGroup) ?? ""
         canManage = try c.decodeIfPresent(Bool.self, forKey: .canManage) ?? false
         nextMatches = try c.decodeIfPresent([TeamMatch].self, forKey: .nextMatches) ?? []
+        voteMatches = try c.decodeIfPresent([TeamMatch].self, forKey: .voteMatches) ?? []
         polls = try c.decodeIfPresent([TeamPoll].self, forKey: .polls) ?? []
     }
 
@@ -455,6 +547,12 @@ extension Api {
             "POST", "/api/portal/\(accessId)/teams/polls/\(pollId)/answers/",
             json: ["answers": [String(optionId): answer]]
         )
+    }
+
+    /// Spieler des Spiels wählen (`player` nil nimmt die eigene Stimme zurück).
+    public func voteMatch(accessId: Int, id: Int, player: Int?) async throws -> TeamMatch {
+        let wahl: Any = player.map { $0 as Any } ?? ""
+        return try await expect("POST", "/api/portal/\(accessId)/teams/matches/\(id)/vote/", json: ["player": wahl])
     }
 
     /// Spieltagskader ersetzen (nur Trainer).
