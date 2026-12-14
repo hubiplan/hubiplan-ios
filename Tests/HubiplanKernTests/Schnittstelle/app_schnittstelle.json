@@ -4201,16 +4201,17 @@
     "next_matches": [
      {
       "address": "text",
-      "asked_at": "text",
+      "asked_at": "null|text",
       "ends_at": "text",
       "event": "zahl",
       "from_feed": "bool",
       "id": "zahl",
       "kind": "text",
       "location": "text",
-      "meeting_at": "text",
+      "meeting_at": "null|text",
       "meeting_point": "text",
       "my_reply": {
+       "?": "null",
        "answer": "text",
        "by": "text",
        "note": "text"
@@ -4240,7 +4241,7 @@
         "status": "text"
        }
       ],
-      "squad_sent_at": "text",
+      "squad_sent_at": "null|text",
       "starts_at": "text",
       "status": "text",
       "summary": {
@@ -4258,10 +4259,26 @@
       },
       "title": "text",
       "venue": "text",
-      "version": "zahl"
+      "version": "zahl",
+      "vote": {
+       "can_vote": "bool",
+       "candidates": [
+        {
+         "membership": "zahl",
+         "name": "text"
+        }
+       ],
+       "closed": "bool",
+       "my_choice": "null|zahl",
+       "open": "bool",
+       "until": "text",
+       "votes": "zahl",
+       "winners": []
+      }
      }
     ],
     "pass_kind": "null|zahl",
+    "player_vote": "bool",
     "players_count": "zahl",
     "polls": [
      {
@@ -4313,6 +4330,72 @@
     "training_groups": [],
     "trainings": [],
     "version": "zahl",
+    "vote_matches": [
+     {
+      "address": "text",
+      "asked_at": "null",
+      "ends_at": "text",
+      "event": "zahl",
+      "from_feed": "bool",
+      "id": "zahl",
+      "kind": "text",
+      "location": "text",
+      "meeting_at": "null",
+      "meeting_point": "text",
+      "my_reply": "null",
+      "note": "text",
+      "number": "text",
+      "open": "bool",
+      "opponent": "text",
+      "replies": [
+       {
+        "answer": "text",
+        "membership": "zahl",
+        "name": "text",
+        "role": "text"
+       }
+      ],
+      "result": "null",
+      "score_mode": "text",
+      "scorers": [],
+      "squad": [],
+      "squad_sent_at": "null",
+      "starts_at": "text",
+      "status": "text",
+      "summary": {
+       "light": "text",
+       "maybe": "zahl",
+       "min_players": "zahl",
+       "no": "zahl",
+       "open": "zahl",
+       "players": "zahl",
+       "yes": "zahl"
+      },
+      "team": {
+       "id": "zahl",
+       "name": "text"
+      },
+      "title": "text",
+      "venue": "text",
+      "version": "zahl",
+      "vote": {
+       "can_vote": "bool",
+       "candidates": [],
+       "closed": "bool",
+       "my_choice": "null",
+       "open": "bool",
+       "until": "text",
+       "votes": "zahl",
+       "winners": [
+        {
+         "membership": "zahl",
+         "name": "text",
+         "votes": "zahl"
+        }
+       ]
+      }
+     }
+    ],
     "website": "bool"
    }
   ],
@@ -4340,7 +4423,7 @@
   "matches": [
    {
     "address": "text",
-    "asked_at": "text",
+    "asked_at": "null|text",
     "changes": [],
     "ends_at": "text",
     "event": "zahl",
@@ -4348,9 +4431,10 @@
     "id": "zahl",
     "kind": "text",
     "location": "text",
-    "meeting_at": "text",
+    "meeting_at": "null|text",
     "meeting_point": "text",
     "my_reply": {
+     "?": "null",
      "answer": "text",
      "by": "text",
      "note": "text"
@@ -4385,7 +4469,7 @@
       "status": "text"
      }
     ],
-    "squad_sent_at": "text",
+    "squad_sent_at": "null|text",
     "starts_at": "text",
     "status": "text",
     "summary": {
@@ -4403,7 +4487,28 @@
     },
     "title": "text",
     "venue": "text",
-    "version": "zahl"
+    "version": "zahl",
+    "vote": {
+     "can_vote": "bool",
+     "candidates": [
+      {
+       "membership": "zahl",
+       "name": "text"
+      }
+     ],
+     "closed": "bool",
+     "my_choice": "null|zahl",
+     "open": "bool",
+     "until": "text",
+     "votes": "zahl",
+     "winners": [
+      {
+       "membership": "zahl",
+       "name": "text",
+       "votes": "zahl"
+      }
+     ]
+    }
    }
   ],
   "squad_statuses": [
@@ -4515,7 +4620,7 @@
  },
  "/api/portal/<zugang>/teams/matches/<id>/": {
   "address": "text",
-  "asked_at": "text",
+  "asked_at": "null|text",
   "can_manage": "bool",
   "changes": [],
   "ends_at": "text",
@@ -4524,9 +4629,10 @@
   "id": "zahl",
   "kind": "text",
   "location": "text",
-  "meeting_at": "text",
+  "meeting_at": "null|text",
   "meeting_point": "text",
   "my_reply": {
+   "?": "null",
    "answer": "text",
    "by": "text",
    "note": "text"
@@ -4561,7 +4667,7 @@
     "status": "text"
    }
   ],
-  "squad_sent_at": "text",
+  "squad_sent_at": "null|text",
   "starts_at": "text",
   "status": "text",
   "summary": {
@@ -4579,7 +4685,28 @@
   },
   "title": "text",
   "venue": "text",
-  "version": "zahl"
+  "version": "zahl",
+  "vote": {
+   "can_vote": "bool",
+   "candidates": [
+    {
+     "membership": "zahl",
+     "name": "text"
+    }
+   ],
+   "closed": "bool",
+   "my_choice": "null|zahl",
+   "open": "bool",
+   "until": "text",
+   "votes": "zahl",
+   "winners": [
+    {
+     "membership": "zahl",
+     "name": "text",
+     "votes": "zahl"
+    }
+   ]
+  }
  },
  "/api/portal/<zugang>/teams/polls/<id>/": {
   "can_manage": "bool",
