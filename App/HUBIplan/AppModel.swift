@@ -501,6 +501,7 @@ final class AppModel: ObservableObject {
         drafts.clear()
         OfflineBox(files: EntwurfsOrdner.offline(account: entry.id), secrets: secrets).clear()
         calendarSynced[entry.id] = nil
+        Zustand.vergiss(account: entry.id)
         await Hinweise.clear(account: entry.id)
     }
 
@@ -542,6 +543,7 @@ final class AppModel: ObservableObject {
         preview = nil
         if !Demo.active { Geraetekalender.shared.remove(prefix: CalendarMark.prefix(server: account.server)) }
         calendarSynced[account.id] = nil
+        if !Demo.active { Zustand.vergiss(account: account.id) }
         accounts.remove(account.id)
         save()
         activate()
@@ -852,13 +854,14 @@ final class AppModel: ObservableObject {
         adminError = nil
         defer { adminBusy = false }
         let api = session.api()
-        // Härtung H7: neues Vorstands-Schlüsselpaar, liegt nur im Tresor
-        let key = P256.Signing.PrivateKey()
+        // Härtung H7: neues Vorstands-Schlüsselpaar, in der Secure Enclave, wenn es eine gibt;
+        // im Tresor liegt dann nur der Verweis darauf (Prüfung 13.12., Nr. 20)
         // Post-Quanten-Anteil (ab iOS 26 in der Secure Enclave), sonst nur P-256
         let pq = EnclavePqKeys().create(forAdmin: true)
         do {
-            guard let result = try await call(api, SignedFormat.publicKey(key.publicKey), pq?.publicKey ?? "") else { return }
-            let access = AdminAccess(token: result.token, key: result.signed ? key : nil, pq: pq)
+            let (key, keyStored) = try EnclaveAdminKeys().create()
+            guard let result = try await call(api, key.publicKey, pq?.publicKey ?? "") else { return }
+            let access = AdminAccess(token: result.token, signer: result.signed ? key : nil, keyStored: result.signed ? keyStored : nil, pq: pq)
             guard epoch == self.epoch else {
                 // Inzwischen anderes Konto: den neuen Schlüssel gleich wieder sperren
                 try? await api.lockAdmin()
@@ -891,7 +894,7 @@ final class AppModel: ObservableObject {
         guard epoch == self.epoch else { return }
         switch result {
         case let .offen(stored):
-            guard let access = AdminAccess(stored: stored, pqKeys: EnclavePqKeys()) else {
+            guard let access = AdminAccess(stored: stored, pqKeys: EnclavePqKeys(), keys: EnclaveDeviceKeys()) else {
                 tresor.clear()
                 adminSealed = false
                 adminError = tr("Bitte die Verwaltung neu freischalten.")

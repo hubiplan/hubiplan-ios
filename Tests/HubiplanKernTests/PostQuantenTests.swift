@@ -91,7 +91,7 @@ final class PostQuantenTests: XCTestCase {
         XCTAssertEqual(stored.split(separator: " ").count, 3)
         let back = try XCTUnwrap(AdminAccess(stored: stored, pqKeys: FakePqKeys()))
         XCTAssertEqual(back.pq?.publicKey, "pq-vorstand")
-        XCTAssertEqual(back.key?.rawRepresentation, key.rawRepresentation)
+        XCTAssertEqual(back.publicKey, SignedFormat.publicKey(key.publicKey))
         // Lässt sich der ML-DSA-Teil nicht laden, schaltet die App lieber neu frei
         XCTAssertNil(AdminAccess(stored: stored))
         // Ohne P-256-Schlüssel kein ML-DSA-Teil

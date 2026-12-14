@@ -140,6 +140,15 @@ public struct StandLink: Equatable, Sendable {
         return hostA.lowercased() == hostB.lowercased() && (a.port ?? 443) == (b.port ?? 443)
     }
 
+    /// Darf ein fremder Link aus dem Standmodus im Browser aufgehen? Nur HTTPS ohne
+    /// Benutzerangabe, damit `https://verein.example@fremd.example` nicht täuscht (Prüfung 13.12., Nr. 18).
+    public static func externOeffnen(_ url: String) -> Bool {
+        guard let parts = URLComponents(string: url), parts.scheme == "https", let host = parts.host, !host.isEmpty else {
+            return false
+        }
+        return parts.user == nil && parts.password == nil
+    }
+
     /// Regeln für die eingebettete Ansicht (`WKContentRuleList`): Die Seite im Standmodus lädt
     /// nichts von fremden Servern nach (Bilder, Skripte, Abrufe), nur von der eigenen Instanz und
     /// Inhalte ohne Verbindung (`data:`, `blob:`, `about:`). nil: `server` ist keine Adresse der

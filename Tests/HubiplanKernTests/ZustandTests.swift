@@ -87,4 +87,16 @@ final class ZustandTests: XCTestCase {
         XCTAssertEqual(Zustand.farbe(zugang: gruen, gemerkt: rot, zugaengeGelesen: true), gruen)
         XCTAssertNil(Zustand.farbe(zugang: nil, gemerkt: rot, zugaengeGelesen: true))
     }
+
+    /// Prüfung 13.12., Nr. 19: Abmelden löscht gemerkten Zugang und Vereinsfarbe des Kontos.
+    func testAbmeldenVergisst() {
+        let defaults = UserDefaults(suiteName: "vergiss-\(UUID().uuidString)")!
+        Zustand.merke(zugang: 7, account: "a", defaults: defaults)
+        Zustand.merke(zugang: 3, account: "b", defaults: defaults)
+        Zustand.merke(farbe: ClubTheme(primary: "#205020"), account: "a", defaults: defaults)
+        Zustand.vergiss(account: "a", defaults: defaults)
+        XCTAssertNil(Zustand.gespeicherterZugang(account: "a", defaults: defaults))
+        XCTAssertNil(Zustand.gemerkteFarbe(account: "a", defaults: defaults))
+        XCTAssertEqual(Zustand.gespeicherterZugang(account: "b", defaults: defaults), 3)
+    }
 }

@@ -2,10 +2,19 @@ import Foundation
 import HubiplanKern
 import UIKit
 
-/// Vorführmodus für Bildschirmfotos und Prüfungen im Simulator: Start mit `-demo 1`.
+/// Vorführmodus für Bildschirmfotos und Prüfungen im Simulator: Start mit `-demo 1`
+/// (nur Testbau oder Simulator).
 /// Die App spricht dann mit keinem Server; alle Daten sind erfunden (Demoverein).
 enum Demo {
-    static var active: Bool { UserDefaults.standard.bool(forKey: "demo") }
+    /// Nur in Testbauten und im Simulator, und nur per Startargument: Im Vorführmodus sind
+    /// Sichtschutz und Server aus (Prüfung 13.12., Nr. 20).
+    static let active: Bool = {
+        #if DEBUG || targetEnvironment(simulator)
+        return Vorfuehrmodus.verlangt(ProcessInfo.processInfo.arguments)
+        #else
+        return false
+        #endif
+    }()
     /// Reiter, der beim Start offen sein soll (`-reiter mitteilungen`, `aufgaben`, `noten`, `ausweis`, `konto`).
     static var tab: String { UserDefaults.standard.string(forKey: "reiter") ?? "termine" }
 

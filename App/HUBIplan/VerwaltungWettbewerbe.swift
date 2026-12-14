@@ -344,15 +344,21 @@ private struct StandWeb: UIViewRepresentable {
         page.web = web
         if let url = URL(string: session.url), StandLink.sameInstance(server: session.server, url: session.url) {
             // Erst die Regel „nichts von fremden Servern nachladen“ setzen, dann laden (SEC-04).
-            // Lässt sie sich nicht anlegen, lädt die Seite trotzdem: Der Stand soll nicht ausfallen.
+            // Lässt sie sich nicht anlegen, lädt die Seite nicht (Prüfung 13.12., Nr. 18).
+            let fehler = "<p style=\"font-family:-apple-system;padding:2em\">"
+                + tr("Der Standmodus ließ sich nicht sicher öffnen. Bitte die App neu starten.") + "</p>"
             guard let rules = StandLink.contentRules(server: session.server) else {
-                web.load(URLRequest(url: url))
+                web.loadHTMLString(fehler, baseURL: nil)
                 return web
             }
             Task { @MainActor in
-                let list = try? await WKContentRuleListStore.default()
+                guard let list = try? await WKContentRuleListStore.default()
                     .compileContentRuleList(forIdentifier: "standmodus", encodedContentRuleList: rules)
-                if let list { web.configuration.userContentController.add(list) }
+                else {
+                    web.loadHTMLString(fehler, baseURL: nil)
+                    return
+                }
+                web.configuration.userContentController.add(list)
                 web.load(URLRequest(url: url))
             }
         }
@@ -383,7 +389,7 @@ private struct StandWeb: UIViewRepresentable {
                 return
             }
             // Fremde Links (Hilfe, Impressum anderer Seiten) im Browser öffnen
-            if action.navigationType == .linkActivated, url.scheme == "https" { UIApplication.shared.open(url) }
+            if action.navigationType == .linkActivated, StandLink.externOeffnen(url.absoluteString) { UIApplication.shared.open(url) }
             decisionHandler(.cancel)
         }
 
@@ -395,7 +401,7 @@ private struct StandWeb: UIViewRepresentable {
             if let url = action.request.url {
                 if StandLink.sameInstance(server: server, url: url.absoluteString) {
                     webView.load(action.request)
-                } else if url.scheme == "https", action.navigationType == .linkActivated {
+                } else if StandLink.externOeffnen(url.absoluteString), action.navigationType == .linkActivated {
                     // Nur nach einem Tipp auf einen Link, wie beim Navigieren (MOB-L1)
                     UIApplication.shared.open(url)
                 }

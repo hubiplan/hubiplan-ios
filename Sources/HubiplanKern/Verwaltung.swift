@@ -489,14 +489,17 @@ public struct MemberDetail: Decodable, Equatable, Sendable {
 /// hinter Face ID, Touch ID oder Gerätecode und im Arbeitsspeicher höchstens fünf Minuten.
 public struct AdminAccess: Sendable {
     public let token: String
-    /// Privater Teil des Schlüsselpaars in Rohform; nil: Freischaltung ohne Schlüsselpaar
-    /// (ältere Instanz), Anfragen ohne Unterschrift
-    let keyRaw: Data?
+    /// Privater Teil des Schlüsselpaars (Software oder Secure Enclave); nil: Freischaltung ohne
+    /// Schlüsselpaar (ältere Instanz), Anfragen ohne Unterschrift
+    let signer: DeviceKeySigner?
+    /// Wie der Schlüssel im Schlüsselbund steht (Rohform base64url oder `se1:…`)
+    let keyStored: String?
     /// ML-DSA-65-Teil (iOS 26); nil: nur P-256
     public let pq: PqKey?
     let now: @Sendable () -> Date
     let nonce: @Sendable () -> String
 
+    /// Software-Schlüssel (Kern, Tests, Geräte ohne Secure Enclave).
     public init(
         token: String,
         key: P256.Signing.PrivateKey?,
@@ -504,49 +507,66 @@ public struct AdminAccess: Sendable {
         now: @escaping @Sendable () -> Date = { Date() },
         nonce: @escaping @Sendable () -> String = { SignedFormat.newNonce() }
     ) {
+        self.init(
+            token: token, signer: key.map { SoftwareSigner(key: $0) }, keyStored: key.map { Base64Url.encode($0.rawRepresentation) },
+            pq: pq, now: now, nonce: nonce
+        )
+    }
+
+    /// Schlüssel aus einer `DeviceKeyStore`, etwa der Secure Enclave (Prüfung 13.12., Nr. 20).
+    public init(
+        token: String,
+        signer: DeviceKeySigner?,
+        keyStored: String?,
+        pq: PqKey? = nil,
+        now: @escaping @Sendable () -> Date = { Date() },
+        nonce: @escaping @Sendable () -> String = { SignedFormat.newNonce() }
+    ) {
         self.token = token
-        self.keyRaw = key?.rawRepresentation
+        let signs = signer != nil && !(keyStored ?? "").isEmpty
+        self.signer = signs ? signer : nil
+        self.keyStored = signs ? keyStored : nil
         // Ohne P-256-Schlüssel unterschreibt die App gar nicht, also auch kein ML-DSA-Teil
-        self.pq = key == nil ? nil : pq
+        self.pq = signs ? pq : nil
         self.now = now
         self.nonce = nonce
     }
 
-    public var key: P256.Signing.PrivateKey? {
-        keyRaw.flatMap { try? P256.Signing.PrivateKey(rawRepresentation: $0) }
-    }
+    /// Öffentlicher Teil des Schlüsselpaars, wie ihn HUBIplan kennt; nil ohne Unterschrift.
+    public var publicKey: String? { signer?.publicKey }
+
+    /// Liegt der Vorstandsschlüssel in Hardware?
+    public var inHardware: Bool { signer?.inHardware ?? false }
 
     /// Zum Ablegen im Schlüsselbund: `Schlüssel`, `Schlüssel Schlüsselpaar` oder
     /// `Schlüssel Schlüsselpaar ML-DSA-Teil`.
     public var stored: String {
-        guard let keyRaw else { return token }
-        let base = token + " " + Base64Url.encode(keyRaw)
+        guard let keyStored else { return token }
+        let base = token + " " + keyStored
         return pq.map { base + " " + $0.stored } ?? base
     }
 
-    /// `pqKeys` lädt den ML-DSA-Teil; lässt er sich nicht laden, gilt der Eintrag als kaputt
-    /// (die App schaltet neu frei, statt ohne ihn abgelehnt zu werden).
-    public init?(stored: String, pqKeys: PqKeyStore = NoPqKeys()) {
+    /// `pqKeys` lädt den ML-DSA-Teil, `keys` das P-256-Schlüsselpaar; lässt sich eines nicht
+    /// laden, gilt der Eintrag als kaputt (die App schaltet neu frei, statt abgelehnt zu werden).
+    public init?(stored: String, pqKeys: PqKeyStore = NoPqKeys(), keys: DeviceKeyStore = SoftwareDeviceKeys()) {
         let parts = stored.split(separator: " ").map(String.init)
         guard let first = parts.first, first.hasPrefix("hpa_"), parts.count <= 3 else { return nil }
-        var key: P256.Signing.PrivateKey?
+        var signer: DeviceKeySigner?
         var pq: PqKey?
         if parts.count >= 2 {
-            guard let raw = Base64Url.decode(parts[1]), let parsed = try? P256.Signing.PrivateKey(rawRepresentation: raw) else {
-                return nil
-            }
-            key = parsed
+            guard let loaded = keys.load(parts[1]) else { return nil }
+            signer = loaded
         }
         if parts.count == 3 {
             guard let loaded = pqKeys.load(parts[2]) else { return nil }
             pq = loaded
         }
-        self.init(token: first, key: key, pq: pq)
+        self.init(token: first, signer: signer, keyStored: parts.count >= 2 ? parts[1] : nil, pq: pq)
     }
 
     /// Kopfzeilen der Unterschrift (H7). `path`: Pfad samt Abfrage, wie er gesendet wird.
     func sign(_ headers: inout [String: String], server: String, method: String, path: String, body: Data) throws {
-        guard let key else { return }
+        guard let signer else { return }
         let time = String(Int(now().timeIntervalSince1970))
         let nonce = SignedFormat.servers.knows(server) ? self.nonce() : ""
         let message = SignedFormat.adminMessage(
@@ -554,7 +574,7 @@ public struct AdminAccess: Sendable {
             idempotency: headers[SignedFormat.idempotencyHeader] ?? ""
         )
         headers[SignedFormat.timeHeader] = time
-        headers[SignedFormat.signatureHeader] = try SignedFormat.sign(message, with: key)
+        headers[SignedFormat.signatureHeader] = try signer.sign(message)
         if let pq { headers[SignedFormat.pqSignatureHeader] = try pq.sign(message) }
         if !nonce.isEmpty { headers[SignedFormat.nonceHeader] = nonce }
     }

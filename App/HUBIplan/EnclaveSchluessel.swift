@@ -108,3 +108,20 @@ struct EnclavePqKeys: PqKeyStore {
     func load(_ stored: String) -> PqKey? { nil }
     #endif
 }
+
+/// Vorstands-Schlüsselpaar in der Secure Enclave (Prüfung 13.12., Nr. 20), wie Android im
+/// Keystore: nur bei entsperrtem Gerät nutzbar, ohne ML-DSA-Teil (der kommt getrennt aus
+/// `EnclavePqKeys`). Ohne Secure Enclave (Simulator) Software-Schlüssel wie bisher; ältere
+/// Ablagen (Rohform) lädt `EnclaveDeviceKeys` weiter. Nur auf einem Gerät prüfbar.
+struct EnclaveAdminKeys {
+    func create() throws -> (signer: DeviceKeySigner, stored: String) {
+        guard SecureEnclave.isAvailable else { return try SoftwareDeviceKeys().create() }
+        var error: Unmanaged<CFError>?
+        guard let access = SecAccessControlCreateWithFlags(
+            kCFAllocatorDefault, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, .privateKeyUsage, &error
+        ), let key = try? SecureEnclave.P256.Signing.PrivateKey(accessControl: access) else {
+            return try SoftwareDeviceKeys().create()
+        }
+        return (EnclaveSigner(key: key, pq: nil), EnclaveDeviceKeys.prefix + key.dataRepresentation.base64EncodedString())
+    }
+}

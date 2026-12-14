@@ -168,4 +168,13 @@ final class VerwaltungWettbewerbeTests: XCTestCase {
             XCTAssertEqual(failure.status, 403)
         }
     }
+
+    /// Prüfung 13.12., Nr. 18: fremde Links nur über HTTPS und ohne Benutzerangabe.
+    func testFremdeLinksOhneBenutzerangabe() {
+        XCTAssertTrue(StandLink.externOeffnen("https://hilfe.example.org/stand"))
+        XCTAssertFalse(StandLink.externOeffnen("https://verein.example.de@fremd.example/"))
+        XCTAssertFalse(StandLink.externOeffnen("https://a:b@fremd.example/"))
+        XCTAssertFalse(StandLink.externOeffnen("http://fremd.example/"))
+        XCTAssertFalse(StandLink.externOeffnen("tel:+49000"))
+    }
 }

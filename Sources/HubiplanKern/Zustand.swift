@@ -81,6 +81,13 @@ public enum Zustand {
         }
     }
 
+    /// Beim Abmelden: gemerkten Zugang und Vereinsfarben des Kontos löschen. Sonst blieben sie
+    /// in den Einstellungen der App und damit in Gerätesicherungen (Prüfung 13.12., Nr. 19).
+    public static func vergiss(account: String, defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: key(account: account))
+        defaults.removeObject(forKey: farbeKey(account: account))
+    }
+
     /// Farbe für die Oberfläche: die des Zugangs; solange die Zugänge noch nicht gelesen sind,
     /// die gemerkte. Danach gilt allein der Server (auch „keine Vereinsfarbe“).
     public static func farbe(zugang: ClubTheme?, gemerkt: ClubTheme?, zugaengeGelesen: Bool) -> ClubTheme? {
