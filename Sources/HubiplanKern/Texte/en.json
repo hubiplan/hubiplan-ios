@@ -1602,5 +1602,6 @@
   "Antworten bis {datum}": "Answers by {datum}",
   "kann": "can",
   "vielleicht": "maybe",
-  "kann nicht": "cannot"
+  "kann nicht": "cannot",
+  "Der Standmodus ließ sich nicht sicher öffnen. Bitte die App neu starten.": "Stand mode could not be opened safely. Please restart the app."
 }

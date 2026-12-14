@@ -378,11 +378,24 @@ final class VerwaltungTests: XCTestCase {
         let stored = AdminAccess(token: "hpa_erfunden", key: key).stored
         let back = try XCTUnwrap(AdminAccess(stored: stored))
         XCTAssertEqual(back.token, "hpa_erfunden")
-        XCTAssertEqual(back.key?.rawRepresentation, key.rawRepresentation)
-        XCTAssertNil(AdminAccess(stored: "hpa_erfunden")?.key)
+        XCTAssertEqual(back.publicKey, SignedFormat.publicKey(key.publicKey))
+        XCTAssertFalse(back.inHardware)
+        XCTAssertNil(AdminAccess(stored: "hpa_erfunden")?.publicKey)
         XCTAssertNil(AdminAccess(stored: "hpd_falsch"))
         XCTAssertNil(AdminAccess(stored: "hpa_erfunden kaputt"))
         XCTAssertNil(AdminAccess(stored: ""))
+    }
+
+    /// Prüfung 13.12., Nr. 20: Der Vorstandsschlüssel kann aus einer Schlüsselquelle kommen
+    /// (in der App die Secure Enclave); abgelegt wird nur ihr Verweis.
+    func testSchluesselAusQuelle() throws {
+        let (signer, keyStored) = try SoftwareDeviceKeys().create()
+        let access = AdminAccess(token: "hpa_erfunden", signer: signer, keyStored: keyStored)
+        XCTAssertEqual(access.stored, "hpa_erfunden " + keyStored)
+        let back = try XCTUnwrap(AdminAccess(stored: access.stored, keys: SoftwareDeviceKeys()))
+        XCTAssertEqual(back.publicKey, signer.publicKey)
+        // Ohne Ablage keine Unterschrift (sonst wäre der Schlüssel nach dem Neustart weg)
+        XCTAssertNil(AdminAccess(token: "hpa_erfunden", signer: signer, keyStored: nil).publicKey)
     }
 
     func testPausen() {
