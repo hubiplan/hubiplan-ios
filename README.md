@@ -128,3 +128,18 @@ Lizenztext (englisch, maßgeblich) enthält die Datei [LICENSE](LICENSE).
 
 Einzige Abhängigkeit ist [swift-crypto](https://github.com/apple/swift-crypto) (Apache-2.0),
 und nur unter Linux.
+
+### Haftung und Verantwortung
+
+Die App wird unentgeltlich und nicht kommerziell bereitgestellt. Sie verbindet sich nur mit der
+HUBIplan-Instanz eines Vereins; der Herausgeber betreibt keinen Server, über den Vereinsdaten
+laufen, und hat keinen Zugriff darauf. Für die Instanz und ihre Daten sind ihr Betreiber und der
+jeweilige Verein verantwortlich. Der Herausgeber haftet nur, soweit das Gesetz es zwingend
+vorschreibt, etwa bei Vorsatz und grober Fahrlässigkeit oder nach dem Produkthaftungsgesetz.
+Für die Nutzung gelten die [Nutzungsbedingungen](https://hubiplan.de/nutzungsbedingungen/).
+Das ist keine Rechtsberatung.
+
+> **English:** The app is provided free of charge and non-commercially. It only connects to a
+> club's HUBIplan instance; the publisher runs no server for club data and has no access to it.
+> The instance's operator and the club are responsible for it. The publisher is liable only
+> where the law makes it mandatory.
