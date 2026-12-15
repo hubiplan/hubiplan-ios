@@ -508,6 +508,10 @@ final class AppModel: ObservableObject {
     /// Anderes verbundenes Konto zeigen.
     func switchAccount(_ id: String) async {
         guard id != accounts.activeId, accounts.select(id) else { return }
+        // Zuletzt angesehene und geteilte Dateien des bisherigen Kontos nicht liegen lassen
+        preview = nil
+        Self.clearViews()
+        Self.clearExports()
         save()
         activate()
         await refresh()

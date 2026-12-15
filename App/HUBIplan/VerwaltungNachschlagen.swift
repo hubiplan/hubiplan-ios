@@ -102,7 +102,7 @@ private struct GeschaeftspartnerAkte: View {
                 if !details.phone.isEmpty || !details.email.isEmpty || !details.address.isEmpty {
                     Section(tr("Kontakt")) {
                         if !details.phone.isEmpty { KontaktVerweis(symbol: "phone", text: details.phone, link: telefonLink(details.phone)) }
-                        if !details.email.isEmpty { KontaktVerweis(symbol: "envelope", text: details.email, link: "mailto:" + details.email) }
+                        if !details.email.isEmpty { KontaktVerweis(symbol: "envelope", text: details.email, link: Postverweis.mailto(details.email)) }
                         if !details.address.isEmpty { KontaktVerweis(symbol: "mappin.and.ellipse", text: details.address, link: kartenLink(details.address)) }
                     }
                 }
@@ -116,7 +116,7 @@ private struct GeschaeftspartnerAkte: View {
                                 }
                             }
                             if !contact.phone.isEmpty { KontaktVerweis(symbol: "phone", text: contact.phone, link: telefonLink(contact.phone)) }
-                            if !contact.email.isEmpty { KontaktVerweis(symbol: "envelope", text: contact.email, link: "mailto:" + contact.email) }
+                            if !contact.email.isEmpty { KontaktVerweis(symbol: "envelope", text: contact.email, link: Postverweis.mailto(contact.email)) }
                         }
                     }
                 }
