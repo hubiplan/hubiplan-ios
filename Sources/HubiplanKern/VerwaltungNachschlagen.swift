@@ -325,3 +325,15 @@ extension AdminClient {
         return ObligationItem.sorted(list.items)
     }
 }
+
+/// Verweis, der eine Mail an eine Adresse aus Vereinsdaten beginnt.
+public enum Postverweis {
+    private static let erlaubt = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@._+-")
+
+    /// `mailto:` mit kodierter Adresse: Ein „?subject=…&body=…“ in der Angabe bleibt Teil der
+    /// Adresse und füllt keinen Entwurf vor.
+    public static func mailto(_ email: String) -> String {
+        let adresse = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        return "mailto:" + (adresse.addingPercentEncoding(withAllowedCharacters: erlaubt) ?? "")
+    }
+}

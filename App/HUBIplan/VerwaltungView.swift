@@ -802,7 +802,7 @@ struct MitgliedView: View {
                                 verweis("phone", contact.phone, "tel:" + contact.phone.filter { $0.isNumber || $0 == "+" })
                             }
                             if !contact.email.isEmpty {
-                                verweis("envelope", contact.email, "mailto:" + contact.email)
+                                verweis("envelope", contact.email, Postverweis.mailto(contact.email))
                             }
                             zeile(tr("Anschrift"), contact.addressLines.joined(separator: "\n"))
                         }

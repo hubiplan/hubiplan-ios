@@ -104,4 +104,15 @@ final class VerwaltungNachschlagenTests: XCTestCase {
         XCTAssertFalse(list[4].urgent)
         XCTAssertEqual(list[5].line, "unbekannt")
     }
+
+    func testMailVerweisKodiertDieAdresse() {
+        XCTAssertEqual(Postverweis.mailto(" erika@example.org "), "mailto:erika@example.org")
+        XCTAssertEqual(Postverweis.mailto("erika+verein@example.org"), "mailto:erika+verein@example.org")
+        // Angehängte Vorgaben für Betreff und Text bleiben Teil der Adresse
+        XCTAssertEqual(
+            Postverweis.mailto("erika@example.org?subject=Hallo&body=Text"),
+            "mailto:erika@example.org%3Fsubject%3DHallo%26body%3DText"
+        )
+        XCTAssertEqual(Postverweis.mailto("erika@example.org,max@example.org"), "mailto:erika@example.org%2Cmax@example.org")
+    }
 }
