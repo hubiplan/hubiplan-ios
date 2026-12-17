@@ -225,7 +225,7 @@ struct FristenView: View {
                 if let item = rows?.first(where: { $0.id == id }) { FristSeite(item: item) }
             }
         }
-        .navigationTitle(tr("Fristen"))
+        .navigationTitle(tr("Fristenkalender"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
