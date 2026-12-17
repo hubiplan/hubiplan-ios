@@ -26,6 +26,19 @@ final class VerwaltungTests: XCTestCase {
         XCTAssertTrue(overview.allUnits.isEmpty)
         XCTAssertFalse(overview.twoFactor)
         XCTAssertNil(overview.until)
+        XCTAssertFalse(overview.rightsPaused)
+        XCTAssertFalse(overview.zeigtVerwaltung)
+    }
+
+    /// UI-/UX-Prüfung 17.12. S4: Ruhen alle Verwaltungsrechte (zweiter Faktor fehlt), bleibt der
+    /// Reiter und nennt den Grund.
+    func testRuhendeRechteZeigenDenReiter() throws {
+        let ruhend: AdminOverview = try decode(#"{"units":[],"departments":[],"two_factor":false,"rights_paused":true}"#)
+        XCTAssertTrue(ruhend.zeigtVerwaltung)
+        XCTAssertTrue(ruhend.nurRuhend)
+        let teils: AdminOverview = try decode(#"{"units":[{"id":1,"name":"Verein","type":"club","permissions":["events.edit"]}],"rights_paused":true}"#)
+        XCTAssertTrue(teils.zeigtVerwaltung)
+        XCTAssertFalse(teils.nurRuhend)
     }
 
     func testMitgliederRechte() {
