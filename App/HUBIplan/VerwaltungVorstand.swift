@@ -19,7 +19,7 @@ struct AntraegeView: View {
                 if let list {
                     Section {
                         if list.results.isEmpty {
-                            Text(tr("Keine offenen Beitrittsanträge.")).foregroundStyle(.secondary)
+                            Text(tr("Keine offenen Mitgliedsanträge.")).foregroundStyle(.secondary)
                         }
                         ForEach(list.results) { row in
                             NavigationLink {
@@ -43,7 +43,7 @@ struct AntraegeView: View {
             .refreshable { await load() }
             .task { await load() }
         }
-        .navigationTitle(tr("Beitrittsanträge"))
+        .navigationTitle(tr("Mitgliedsanträge"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -139,7 +139,7 @@ struct AntragView: View {
             .refreshable { await load() }
             .task { await load() }
         }
-        .navigationTitle(data?.name ?? tr("Beitrittsantrag"))
+        .navigationTitle(data?.name ?? tr("Mitgliedsantrag"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $accepting) { aufnehmen }
         .sheet(isPresented: $rejecting) { ablehnen }
@@ -291,7 +291,7 @@ struct BelegungFreigebenView: View {
             .refreshable { await load() }
             .task { await load() }
         }
-        .navigationTitle(tr("Belegung freigeben"))
+        .navigationTitle(tr("Belegung"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -354,7 +354,7 @@ struct VersammlungenLeitenView: View {
             .refreshable { await load() }
             .task { await load() }
         }
-        .navigationTitle(tr("Versammlung leiten"))
+        .navigationTitle(tr("Versammlungen"))
         .navigationBarTitleDisplayMode(.inline)
     }
 

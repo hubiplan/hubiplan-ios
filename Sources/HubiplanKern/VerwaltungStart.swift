@@ -8,6 +8,7 @@ import Foundation
 public enum VerwaltungGruppe: String, CaseIterable, Sendable {
     case planen, verein, vereinsleben, verwaltung
 
+    /// Name wie der Menüpunkt im Browser, die Handlung steht im Hinweis (UI-/UX-Audit 17.12.2026, M-03).
     public var titel: String {
         switch self {
         case .planen: return tr("Planen")
@@ -102,11 +103,11 @@ extension AdminSection {
         case .tasks: return tr("Zu erledigen")
         case .events: return tr("Termine")
         case .todos: return tr("Aufgaben verteilen")
-        case .obligations: return tr("Fristen")
+        case .obligations: return tr("Fristenkalender")
         case .members: return tr("Mitglieder")
-        case .applications: return tr("Beitrittsanträge")
-        case .meetings: return tr("Versammlung leiten")
-        case .bookings: return tr("Belegung freigeben")
+        case .applications: return tr("Mitgliedsanträge")
+        case .meetings: return tr("Versammlungen")
+        case .bookings: return tr("Belegung")
         case .occasions: return tr("Jubiläen und Geburtstage")
         case .qualifications: return tr("Qualifikationen")
         case .competitions: return tr("Wettbewerbe")
@@ -132,8 +133,8 @@ extension AdminSection {
         case .obligations: return tr("Vereinspflichten mit Frist und Zuständigkeit")
         case .members: return tr("Suchen, anrufen, Mitgliedsakte öffnen")
         case .applications: return tr("Anträge prüfen, zustimmen, aufnehmen oder ablehnen")
-        case .meetings: return tr("Anwesenheit, Einlass per Ausweis, QR-Code, Abstimmungen")
-        case .bookings: return tr("Anfragen für Räume und Plätze bestätigen oder ablehnen")
+        case .meetings: return tr("Versammlung leiten: Anwesenheit, Einlass per Ausweis, QR-Code, Abstimmungen")
+        case .bookings: return tr("Anfragen für Räume und Plätze freigeben oder ablehnen")
         case .occasions: return tr("Geburtstage und Jubiläen der nächsten Wochen")
         case .qualifications: return tr("Nachweise, die bald ablaufen")
         case .competitions: return tr("Ergebnisse am Stand erfassen, auch ohne Empfang")

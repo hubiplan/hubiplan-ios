@@ -47,6 +47,10 @@ Hinweise zum Stil:
 - Gestaltung „Frisch mobil“: neue Seiten aus den Bausteinen in `App/HUBIplan/Bausteine.swift`;
   Werte und Symbole (`Sources/HubiplanKern/Gestaltung/`) sind dieselben Dateien wie in der
   Android-App (`GestaltungTests`). Formulare schützen angefangene Eingaben (`FormulareTests`).
+  Farbregeln wie in der Android-App (`docs/gestaltung.md` dort): Text nur in `onSurface` oder
+  `onSurfaceVariant`; `outline` nur für Ränder von Bedienelementen, nie für Text;
+  `outlineVariant` nur für schmückende Trenner und Kartenränder; die Akzentfarbe nur als Fläche
+  mit dunkler Schrift. `GestaltungTests.testFarbpaareHaltenDenKontrast` prüft die Paare.
 - Jeder neue Text in der App gleich auch auf Englisch: `tr(…)` und ein Eintrag in
   `Sources/HubiplanKern/Texte/en.json`; `TexteTests` schlägt sonst fehl.
 - Es gibt keine automatische CI. Vor dem Merge testet der Betreuer jeden Pull Request lokal

@@ -153,4 +153,35 @@ final class GestaltungTests: XCTestCase {
         XCTAssertEqual(Design.zaehlerText(99), "99")
         XCTAssertEqual(Design.zaehlerText(100), "99+")
     }
+
+    /// Farbregeln wie in der Android-App (`DesignWerteTest.farbpaareHaltenDenKontrast`, UI-/UX-Audit
+    /// 17.12.2026, M-01): Text mindestens 4,5 : 1, Ränder von Bedienelementen mindestens 3 : 1,
+    /// Akzent nur als Fläche mit dunkler Schrift.
+    func testFarbpaareHaltenDenKontrast() throws {
+        let w = try werte()
+        let neutral = try XCTUnwrap(w["neutral"] as? [String: [String: String]])
+        let zustand = try XCTUnwrap(w["zustand"] as? [String: [String: [String: String]]])
+        let flaechen = ["surface", "containerLowest", "containerLow", "container", "containerHigh", "containerHighest"]
+        func k(_ a: String?, _ b: String?) throws -> Double {
+            try XCTUnwrap(Design.kontrast(try XCTUnwrap(a), try XCTUnwrap(b)))
+        }
+        for modus in ["hell", "dunkel"] {
+            let n = try XCTUnwrap(neutral[modus])
+            for text in ["onSurface", "onSurfaceVariant"] {
+                for f in flaechen {
+                    XCTAssertGreaterThanOrEqual(try k(n[text], n[f]), 4.5, "\(modus) \(text) auf \(f)")
+                }
+            }
+            for f in ["surface", "containerHighest"] {
+                XCTAssertGreaterThanOrEqual(try k(n["outline"], n[f]), 3.0, "\(modus) outline zu \(f)")
+            }
+            for name in ["gut", "hinweis", "warnung", "fehler", "neutral"] {
+                let z = try XCTUnwrap(zustand[name]?[modus], name)
+                XCTAssertGreaterThanOrEqual(try k(z["schrift"], z["flaeche"]), 4.5, "\(modus) Zustand \(name)")
+            }
+        }
+        let marke = try XCTUnwrap(w["marke"] as? [String: Any])
+        let akzent = try XCTUnwrap(marke["akzent"] as? String)
+        XCTAssertGreaterThanOrEqual(try k(akzent, neutral["hell"]?["onSurface"]), 4.5, "Akzent mit dunkler Schrift")
+    }
 }
