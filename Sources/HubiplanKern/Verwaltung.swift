@@ -149,10 +149,14 @@ public struct AdminOverview: Decodable, Equatable, Sendable {
     public var passkey: Bool
     public var unlocked: Bool
     public var until: String?
+    /// Verwaltungsrechte ruhen, bis die Zwei-Faktor-Anmeldung eingerichtet ist (Server ab
+    /// 17.12.2026; ältere: false). Wie `rightsPaused` der Android-App.
+    public var rightsPaused: Bool
 
     enum CodingKeys: String, CodingKey {
         case units, departments, unlocked, until, passkey
         case twoFactor = "two_factor"
+        case rightsPaused = "rights_paused"
     }
 
     public init(from decoder: Decoder) throws {
@@ -163,10 +167,18 @@ public struct AdminOverview: Decodable, Equatable, Sendable {
         passkey = try c.decodeIfPresent(Bool.self, forKey: .passkey) ?? false
         unlocked = try c.decodeIfPresent(Bool.self, forKey: .unlocked) ?? false
         until = try c.decodeIfPresent(String.self, forKey: .until)
+        rightsPaused = try c.decodeIfPresent(Bool.self, forKey: .rightsPaused) ?? false
     }
 
     /// Einheiten und Untereinheiten (Zugführung) zusammen, für die Auswahl.
     public var allUnits: [AdminUnit] { units + departments.map(\.asUnit) }
+
+    /// Reiter „Verwaltung“ zeigen: Es gibt Einheiten, oder die Rechte ruhen nur (UI-/UX-Prüfung
+    /// 17.12. S4) – dann erklärt der Reiter den Grund, statt still zu verschwinden.
+    public var zeigtVerwaltung: Bool { !allUnits.isEmpty || rightsPaused }
+
+    /// Alle Verwaltungsrechte ruhen, bis der zweite Faktor eingerichtet ist.
+    public var nurRuhend: Bool { allUnits.isEmpty && rightsPaused }
 }
 
 /// Ticket zum Freischalten der Verwaltung im Browser (`admin/unlock/` mit `browser`).

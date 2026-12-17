@@ -17,6 +17,7 @@
    }
   ],
   "passkey": "bool",
+  "rights_paused": "bool",
   "signed": "bool",
   "two_factor": "bool",
   "units": [

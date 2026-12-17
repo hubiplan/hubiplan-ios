@@ -19,8 +19,15 @@ struct VerwaltungView: View {
 
     var body: some View {
         Group {
-            if let overview = model.adminOverview, !overview.allUnits.isEmpty {
-                if !overview.twoFactor && !overview.passkey {
+            if let overview = model.adminOverview, overview.zeigtVerwaltung {
+                if overview.nurRuhend {
+                    VerwaltungHinweis(
+                        text: tr("Deine Verwaltungsrechte ruhen, bis du die Zwei-Faktor-Anmeldung eingerichtet hast. Bitte im Browser unter „Mein Konto › Anmeldung & Sicherheit“ einrichten, danach gelten sie sofort wieder."),
+                        action: tr("Mein Konto öffnen")
+                    ) {
+                        if let server = model.account?.server, let url = URL(string: server + "/mein-konto/anmeldung") { openURL(url) }
+                    }
+                } else if !overview.twoFactor && !overview.passkey {
                     VerwaltungHinweis(
                         text: tr("Für die Verwaltung in der App ist die Zwei-Faktor-Anmeldung nötig. Bitte im Browser unter „Mein Konto › Anmeldung & Sicherheit“ einrichten, danach hier freischalten."),
                         action: tr("Mein Konto öffnen")

@@ -77,7 +77,7 @@ extension AppModel {
     var fuenfteReiter: [String] {
         guard Zustand.fuenfterBekannt(verwaltungGelesen: adminLoaded || adminOverview != nil, ohneNetz: offlineSince != nil) else { return [] }
         return Zustand.fuenfteReiter(
-            verwaltung: !(adminOverview?.allUnits.isEmpty ?? true),
+            verwaltung: adminOverview?.zeigtVerwaltung ?? false,
             noten: accesses.contains { $0.hasScores },
             aufgaben: accesses.contains { $0.hasTodos || $0.hasHelpers }
         )
