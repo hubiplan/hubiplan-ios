@@ -40,7 +40,7 @@ final class VerwaltungReiterTests: XCTestCase {
 
     func testMehrBereicheWerdenGruppen() {
         let drei = VerwaltungReiter.reiter([.tasks, .events, .todos, .members, .finance, .billing], [])
-        XCTAssertEqual(drei.map(\.key), ["start", "g:planen", "s:members", "g:verwaltung"])
+        XCTAssertEqual(drei.map(\.key), ["start", "g:planung", "s:members", "g:finanzen"])
         // Gruppe mit genau einem Bereich öffnet ihn direkt
         XCTAssertTrue(drei[2].einzeln)
         XCTAssertEqual(drei[3].bereiche, [.finance, .billing])
@@ -48,7 +48,7 @@ final class VerwaltungReiterTests: XCTestCase {
 
     func testVierGruppenLetzteUnterMehr() {
         let alle = VerwaltungReiter.reiter(AdminSection.allCases, [])
-        XCTAssertEqual(alle.map(\.key), ["start", "g:planen", "g:verein", "mehr"])
+        XCTAssertEqual(alle.map(\.key), ["start", "g:planung", "g:verein", "mehr"])
         XCTAssertEqual(alle.count, VerwaltungReiter.mittlere + 1)
         XCTAssertEqual(Set(alle.last?.bereiche ?? []), [.meetings, .bookings, .competitions, .finance, .billing, .partners])
         // Jeder Bereich außer „Zu erledigen“ steht in genau einem Reiter

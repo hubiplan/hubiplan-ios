@@ -312,7 +312,8 @@ struct Zaehler: View {
     var body: some View {
         if anzahl > 0 {
             Text(Design.zaehlerText(anzahl))
-                .font(.hubi(.caption).weight(.semibold).monospacedDigit())
+                // Stufe „marke“ (13 Punkte, Design.markeGroesse) = .footnote
+                .font(.hubi(.footnote).weight(.semibold).monospacedDigit())
                 .foregroundStyle(Color.zustand(.warnung))
                 .padding(.horizontal, 7)
                 .padding(.vertical, 2)
