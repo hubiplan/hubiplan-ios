@@ -12,13 +12,13 @@ final class VerwaltungStartTests: XCTestCase {
 
     func testBereicheInVierGruppen() {
         let gruppen = VerwaltungGruppe.gruppen(AdminSection.allCases)
-        XCTAssertEqual(gruppen.map(\.gruppe), [.planen, .verein, .vereinsleben, .verwaltung])
+        XCTAssertEqual(gruppen.map(\.gruppe), [.planung, .verein, .vereinsleben, .finanzen])
         // „Zu erledigen“ steht für sich; alles andere hat genau eine Gruppe
         XCTAssertNil(AdminSection.tasks.gruppe)
         XCTAssertEqual(gruppen.map(\.bereiche.count).reduce(0, +), AdminSection.allCases.count - 1)
         // Leere Gruppen fallen weg, die Reihenfolge der Bereiche bleibt
         let wenige = VerwaltungGruppe.gruppen([.tasks, .events, .todos, .members])
-        XCTAssertEqual(wenige.map(\.gruppe), [.planen, .verein])
+        XCTAssertEqual(wenige.map(\.gruppe), [.planung, .verein])
         XCTAssertEqual(wenige[0].bereiche, [.events, .todos])
         XCTAssertEqual(wenige[1].bereiche, [.members])
         XCTAssertEqual(VerwaltungGruppe.gruppen(verein.sections).last?.bereiche, [.finance, .billing])
@@ -30,7 +30,7 @@ final class VerwaltungStartTests: XCTestCase {
         // Ohne Angabe vom Server: die festen Gruppen
         XCTAssertEqual(
             VerwaltungGruppe.gruppen(AdminSection.allCases, []).map(\.titel),
-            ["Planen", "Verein", "Vereinsleben", "Verwaltung"]
+            ["Planung", "Verein", "Vereinsleben", "Finanzen"]
         )
         // Mit Angabe: Hauptmenüpunkte in Leistenreihenfolge, leere entfallen
         let json = """

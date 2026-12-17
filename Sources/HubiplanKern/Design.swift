@@ -55,6 +55,11 @@ public enum Design {
     /// Schriftfamilie der Werte-Datei.
     public static let schriftFamilie = "Inter"
 
+    /// Stufe „marke“ der Werte-Datei (Abzeichen, Zähler): 13 Punkte, Zeile 18, halbfett. In der
+    /// App entspricht das der Textstufe `.footnote`, die mit „Dynamischer Text“ wächst.
+    public static let markeGroesse: Double = 13
+    public static let markeZeile: Double = 18
+
     /// Beschriftung eines Zählers: ab 100 „99+“.
     public static func zaehlerText(_ anzahl: Int) -> String { anzahl > 99 ? "99+" : String(anzahl) }
 

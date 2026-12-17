@@ -6,7 +6,7 @@ import XCTest
 final class GestaltungTests: XCTestCase {
     /// Dieselben Prüfsummen stehen in `DesignWerteTest` der Android-App. Wer eine Datei ändert,
     /// ändert sie in beiden Apps.
-    private let werteSumme = "bd5ec229a52c6d716c822c52dc7d5cfcadee166524abfdfd37c504f42a41735c"
+    private let werteSumme = "71a23db6b4ddb235ae484df94d9d7cc57b47b315763390b0f24625023e388381"
     private let symboleSumme = "856e26da5760d165a35744ec1671dbb137f9f74aee396c97f1b803c039299f51"
 
     private var root: URL {
@@ -99,6 +99,12 @@ final class GestaltungTests: XCTestCase {
         XCTAssertEqual(try zahl(werte, "marke", "getoent"), Design.getoent)
         let schrift = try XCTUnwrap(werte["schrift"] as? [String: Any])
         XCTAssertEqual(schrift["familie"] as? String, Design.schriftFamilie)
+        let marke = try XCTUnwrap((schrift["stufen"] as? [String: Any])?["marke"] as? [String: Any])
+        XCTAssertEqual((marke["groesse"] as? NSNumber)?.doubleValue, Design.markeGroesse)
+        XCTAssertEqual((marke["zeile"] as? NSNumber)?.doubleValue, Design.markeZeile)
+        // Abzeichen und Zähler nicht kleiner als „klein“ (UI-/UX-Prüfung M-02)
+        let klein = try XCTUnwrap((schrift["stufen"] as? [String: Any])?["klein"] as? [String: Any])
+        XCTAssertGreaterThanOrEqual(Design.markeGroesse, try XCTUnwrap((klein["groesse"] as? NSNumber)?.doubleValue))
     }
 
     func testFarbenWieInDerDatei() throws {

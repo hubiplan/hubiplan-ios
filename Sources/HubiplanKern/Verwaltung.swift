@@ -77,13 +77,13 @@ public struct AdminUnit: Decodable, Equatable, Sendable {
     /// Ausweise am Einlass prüfen: wer in der Einheit Mitglieder sieht.
     public var canCheckCards: Bool { !isDepartment && showsMembers }
 
-    /// Bereiche dieser Fassung in der Reihenfolge der Gruppen des Hauptmenüs im Browser (Planen,
-    /// Verein, Vereinsleben, Verwaltung), wie in der Android-App. Untereinheiten haben keine
+    /// Bereiche dieser Fassung in der Reihenfolge der Gruppen des Hauptmenüs im Browser (Planung,
+    /// Verein, Vereinsleben, Finanzen), wie in der Android-App. Untereinheiten haben keine
     /// gemeinsame Liste offener Punkte.
     public var sections: [AdminSection] {
         var list: [AdminSection] = []
         if !isDepartment { list.append(.tasks) }
-        // Planen
+        // Planung
         if showsEvents { list.append(.events) }
         if showsTodos { list.append(.todos) }
         if showsObligations { list.append(.obligations) }
@@ -96,7 +96,7 @@ public struct AdminUnit: Decodable, Equatable, Sendable {
         if showsMeetings { list.append(.meetings) }
         if showsBookings { list.append(.bookings) }
         if showsCompetitions { list.append(.competitions) }
-        // Verwaltung: Geschäftspartner gleich nach Kassenbuch und Rechnungen
+        // Finanzen: Geschäftspartner gleich nach Kassenbuch und Rechnungen
         if showsFinance { list.append(.finance) }
         if showsBilling { list.append(.billing) }
         if showsPartners { list.append(.partners) }

@@ -4,17 +4,18 @@ import Foundation
 // als Arbeitsplatz. Oben „Ausweis prüfen“ und „Neu“, darunter „Zu erledigen“ mit Zähler, die
 // Kacheln und die Bereiche in den Gruppen des Hauptmenüs im Browser; eine Suche schränkt ein.
 
-/// Gruppen der Startliste, wie die Gruppen des Hauptmenüs im Browser.
+/// Gruppen der Startliste, wie die Bereiche im Browser (Planung, Verein, Vereinsleben, Finanzen).
+/// Nur Rückfall: Liefert der Server die Hauptmenüpunkte der Einheit, gelten diese.
 public enum VerwaltungGruppe: String, CaseIterable, Sendable {
-    case planen, verein, vereinsleben, verwaltung
+    case planung, verein, vereinsleben, finanzen
 
     /// Name wie der Menüpunkt im Browser, die Handlung steht im Hinweis (UI-/UX-Audit 17.12.2026, M-03).
     public var titel: String {
         switch self {
-        case .planen: return tr("Planen")
+        case .planung: return tr("Planung")
         case .verein: return tr("Verein")
         case .vereinsleben: return tr("Vereinsleben")
-        case .verwaltung: return tr("Verwaltung")
+        case .finanzen: return tr("Finanzen")
         }
     }
 
@@ -91,10 +92,10 @@ extension AdminSection {
     public var gruppe: VerwaltungGruppe? {
         switch self {
         case .tasks: return nil
-        case .events, .todos, .obligations: return .planen
+        case .events, .todos, .obligations: return .planung
         case .members, .applications, .occasions, .qualifications: return .verein
         case .meetings, .bookings, .competitions: return .vereinsleben
-        case .finance, .billing, .partners: return .verwaltung
+        case .finance, .billing, .partners: return .finanzen
         }
     }
 
