@@ -18,9 +18,18 @@ struct HauptView: View {
 
     private var verwaltungReiter: [VerwaltungReiter] { model.verwaltungReiter(einheit: verwaltungEinheit) }
 
-    /// Nur Verwaltung: nicht auf einem Reiter bleiben, den es (in dieser Einheit) nicht gibt
+    /// Leiste der Verwaltung: bei Konten nur mit Verwaltung immer, sonst im gewählten Arbeitsbereich
+    private var verwaltungModus: Bool {
+        VerwaltungReiter.modus(
+            nurVerwaltung: model.nurVerwaltung,
+            gewaehlt: model.arbeitsbereichVerwaltung,
+            verwaltet: !(model.adminOverview?.allUnits.isEmpty ?? true)
+        )
+    }
+
+    /// Arbeitsbereich Verwaltung: nicht auf einem Reiter bleiben, den es (in dieser Einheit) nicht gibt
     private func reiterPruefen() {
-        if let neu = Reiterfuehrung.verwaltungKorrektur(tab: tab, nurVerwaltung: model.nurVerwaltung, reiter: verwaltungReiter.map(\.key)) {
+        if let neu = Reiterfuehrung.verwaltungKorrektur(tab: tab, nurVerwaltung: verwaltungModus, reiter: verwaltungReiter.map(\.key)) {
             tab = neu
         }
     }
@@ -53,8 +62,9 @@ struct HauptView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            if model.nurVerwaltung {
-                // Konto ohne Mitgliederbereich: Start, bis zu drei Reiter der Verwaltung, Ich
+            if verwaltungModus {
+                // Arbeitsbereich Verwaltung: Zu tun, bis zu drei Reiter der Verwaltung, dann Ich
+                // (Konto ohne Mitgliederbereich) oder „Mitglied“ zurück in den Mitgliederbereich
                 ForEach(verwaltungReiter) { reiter in
                     NavigationStack { VerwaltungView(reiter: reiter, einheit: $verwaltungEinheit) }
                         .tabItem {
@@ -66,9 +76,21 @@ struct HauptView: View {
                         }
                         .tag("v:\(reiter.key)")
                 }
-                NavigationStack { KontoView() }
-                    .tabItem { Reiter.marke("ausweis") }
-                    .tag("v:\(VerwaltungReiter.ich)")
+                if model.nurVerwaltung {
+                    NavigationStack { KontoView() }
+                        .tabItem { Reiter.marke("ausweis") }
+                        .tag("v:\(VerwaltungReiter.ich)")
+                } else {
+                    Color.clear
+                        .tabItem {
+                            Label {
+                                Text(tr("Mitglied"))
+                            } icon: {
+                                Image(uiImage: SymbolZeichner.bild(.start))
+                            }
+                        }
+                        .tag("v:\(VerwaltungReiter.mitglied)")
+                }
             } else {
             // Reiter wie in der Android-App: Start, Termine, Neues, Verein, Ich, für alle gleich
             StartView(tab: $tab)
@@ -98,6 +120,11 @@ struct HauptView: View {
             }
         }
         .onChange(of: model.nurVerwaltung) { _, _ in reiterPruefen() }
+        // In den Arbeitsbereich Verwaltung und zurück
+        .onChange(of: model.arbeitsbereichVerwaltung) { _, an in
+            tab = an ? "v:\(VerwaltungReiter.start)" : "start"
+            reiterPruefen()
+        }
         .onChange(of: model.ohneInhalt) { _, leer in
             if let neu = Reiterfuehrung.leerKorrektur(tab: tab, leer: leer) { tab = neu }
         }
@@ -112,7 +139,14 @@ struct HauptView: View {
             }
             reiterPruefen()
         }
-        .onChange(of: tab) { _, new in if !Demo.active { savedTab = new } }
+        .onChange(of: tab) { _, new in
+            // „Mitglied“ in der Leiste der Verwaltung: zurück in den Mitgliederbereich
+            if new == "v:\(VerwaltungReiter.mitglied)" {
+                model.arbeitsbereichVerwaltung = false
+                return
+            }
+            if !Demo.active { savedTab = new }
+        }
         // Alte Vorgänge aus beendeten Verbindungen (APP-04, FQ24): exportieren oder löschen
         .alert(
             tr("Alte Vorgänge"),

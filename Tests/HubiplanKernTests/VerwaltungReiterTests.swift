@@ -34,7 +34,7 @@ final class VerwaltungReiterTests: XCTestCase {
         XCTAssertTrue(nurKasse[1].einzeln)
         let mitRechnungen = VerwaltungReiter.reiter([.tasks, .finance, .billing, .partners], [])
         XCTAssertEqual(mitRechnungen.map(\.key), ["start", "s:finance", "s:billing", "s:partners"])
-        XCTAssertEqual(mitRechnungen.map(\.titel), ["Start", "Kassenbuch", "Rechnungen", "Partner"])
+        XCTAssertEqual(mitRechnungen.map(\.titel), ["Zu tun", "Kassenbuch", "Rechnungen", "Partner"])
         XCTAssertTrue(mitRechnungen.dropFirst().allSatisfy(\.einzeln))
     }
 
@@ -62,7 +62,7 @@ final class VerwaltungReiterTests: XCTestCase {
         ]
         let reiter = VerwaltungReiter.reiter([.tasks, .events, .members, .applications, .finance, .billing], menue)
         XCTAssertEqual(reiter.map(\.key), ["start", "g:m:geld", "g:m:leute"])
-        XCTAssertEqual(reiter.map(\.titel), ["Start", "Geld", "Leute"])
+        XCTAssertEqual(reiter.map(\.titel), ["Zu tun", "Geld", "Leute"])
     }
 
     func testGewaehlterReiterFaelltAufStartZurueck() {

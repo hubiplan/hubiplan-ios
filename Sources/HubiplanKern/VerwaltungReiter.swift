@@ -40,11 +40,11 @@ public struct VerwaltungReiter: Equatable, Sendable, Identifiable {
         return VerwaltungReiter(key: "g:\(gruppe.key)", titel: gruppe.titel, symbol: gruppe.bereiche[0].symbol, bereiche: gruppe.bereiche)
     }
 
-    /// Reiter der Verwaltung ohne „Ich“: zuerst „Start“, dann je Bereich ein Reiter, solange es
+    /// Reiter der Verwaltung ohne „Ich“: zuerst „Zu tun“, dann je Bereich ein Reiter, solange es
     /// höchstens `mittlere` Bereiche sind; sonst die Gruppen der Startliste, bei mehr als
     /// `mittlere` Gruppen die letzten unter „Mehr“.
     public static func reiter(_ sections: [AdminSection], _ menuGroups: [MenuGroup]) -> [VerwaltungReiter] {
-        let anfang = VerwaltungReiter(key: start, titel: tr("Start"), symbol: .start, bereiche: sections.filter { $0 == .tasks })
+        let anfang = VerwaltungReiter(key: start, titel: tr("Zu tun"), symbol: .zuErledigen, bereiche: sections.filter { $0 == .tasks })
         let bereiche = sections.filter { $0 != .tasks }
         var mitte: [VerwaltungReiter]
         if bereiche.count <= mittlere {
@@ -62,6 +62,16 @@ public struct VerwaltungReiter: Equatable, Sendable, Identifiable {
             }
         }
         return [anfang] + mitte
+    }
+
+    /// Letzter Reiter im Arbeitsbereich Verwaltung für Konten mit Mitgliederbereich: zurück dorthin.
+    public static let mitglied = "mitglied"
+
+    /// Leiste der Verwaltung statt der fünf Reiter: bei Konten nur mit Verwaltung immer, sonst
+    /// solange der Arbeitsbereich Verwaltung gewählt ist und das Konto verwalten darf (wie
+    /// Android `verwaltungsModus`).
+    public static func modus(nurVerwaltung: Bool, gewaehlt: Bool, verwaltet: Bool) -> Bool {
+        nurVerwaltung || (gewaehlt && verwaltet)
     }
 
     /// Nur die Verwaltung: Konto ohne Zugang zum Mitgliederbereich, aber mit etwas zu verwalten.
