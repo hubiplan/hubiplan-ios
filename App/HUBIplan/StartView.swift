@@ -92,95 +92,102 @@ struct StartView: View {
     @State private var path: [String] = []
     /// Stand der Einführung, den dieses Gerät schon geschlossen hat
     @AppStorage("einfuehrung_gesehen") private var einfuehrungGesehen = 0
+    /// Suche oben (V6); ab zwei Zeichen ersetzen die Treffer den Inhalt von „Start“
+    @State private var anfrage = ""
 
     var body: some View {
         NavigationStack(path: $path) {
             HubiListe {
-                if model.offlineSince != nil {
-                    OfflineStand()
-                } else if let message = model.error {
-                    Section {
-                        MeldungText(message, .fehler)
-                        Button(tr("Erneut versuchen")) { Task { await model.refresh() } }
+                if AppSuche.sucht(anfrage) {
+                    StartSuche(anfrage: anfrage, tab: $tab)
+                } else {
+                    if model.offlineSince != nil {
+                        OfflineStand()
+                    } else if let message = model.error {
+                        Section {
+                            MeldungText(message, .fehler)
+                            Button(tr("Erneut versuchen")) { Task { await model.refresh() } }
+                        }
                     }
-                }
-                if Einfuehrung.zeigt(gesehen: einfuehrungGesehen) {
-                    Section {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(tr("So findest du dich zurecht"))
-                                .font(.hubi(.headline))
-                                .accessibilityAddTraits(.isHeader)
-                            ForEach(Einfuehrung.zeilen(), id: \.text) { zeile in
-                                HStack(spacing: 12) {
-                                    SymbolKopf(zeile.symbol)
-                                    Text(zeile.text).font(.hubi(.subheadline))
+                    if Einfuehrung.zeigt(gesehen: einfuehrungGesehen) {
+                        Section {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text(tr("So findest du dich zurecht"))
+                                    .font(.hubi(.headline))
+                                    .accessibilityAddTraits(.isHeader)
+                                ForEach(Einfuehrung.zeilen(), id: \.text) { zeile in
+                                    HStack(spacing: 12) {
+                                        SymbolKopf(zeile.symbol)
+                                        Text(zeile.text).font(.hubi(.subheadline))
+                                    }
                                 }
+                                Button(tr("Verstanden")) { einfuehrungGesehen = Einfuehrung.stand }
+                                    .buttonStyle(.bordered)
                             }
-                            Button(tr("Verstanden")) { einfuehrungGesehen = Einfuehrung.stand }
-                                .buttonStyle(.bordered)
+                            .padding(.vertical, 4)
                         }
-                        .padding(.vertical, 4)
                     }
-                }
-                let naechster = Startseite.naechsterTermin(model.events)
-                Section {
-                    if model.ohneInhalt && !model.loading && model.error == nil {
-                        Text(tr("Für dieses Konto gibt es in der App nichts: Es hat weder Zugang zum Mitgliederbereich noch etwas zu verwalten. Bitte wende dich an deinen Verein."))
-                            .foregroundStyle(.secondary)
-                    } else if let naechster {
-                        TerminZeile(event: naechster)
-                    } else if model.loading {
-                        Platzhalter(zeilen: 1)
-                    } else {
-                        Leerzustand(symbol: .termine, text: tr("Keine Termine in den nächsten Monaten."))
-                    }
-                    Button(tr("Alle Termine")) { tab = "termine" }
-                } header: {
-                    Text(tr("Nächster Termin"))
-                }
-                let zeilen = Startseite.zeilen(server: model.startTodo, termine: model.events, ohne: naechster)
-                let ungelesen = model.unreadCirculars.count
-                if !zeilen.isEmpty || ungelesen > 0 {
+                    let naechster = Startseite.naechsterTermin(model.events)
                     Section {
-                        ForEach(zeilen) { zeile in
-                            if zeile.target == "events" {
-                                StartZeile(titel: zeile.title, symbol: Startseite.symbol(zeile.target), anzahl: zeile.count) {
-                                    tab = "termine"
-                                }
-                            } else {
-                                NavigationLink {
-                                    StartBereich(target: zeile.target)
-                                } label: {
-                                    StartMarke(titel: zeile.title, symbol: Startseite.symbol(zeile.target), anzahl: zeile.count)
-                                }
-                            }
+                        if model.ohneInhalt && !model.loading && model.error == nil {
+                            Text(tr("Für dieses Konto gibt es in der App nichts: Es hat weder Zugang zum Mitgliederbereich noch etwas zu verwalten. Bitte wende dich an deinen Verein."))
+                                .foregroundStyle(.secondary)
+                        } else if let naechster {
+                            TerminZeile(event: naechster)
+                        } else if model.loading {
+                            Platzhalter(zeilen: 1)
+                        } else {
+                            Leerzustand(symbol: .termine, text: tr("Keine Termine in den nächsten Monaten."))
                         }
-                        if ungelesen > 0 {
-                            StartZeile(
-                                titel: trn("{n} neue Mitteilung", "{n} neue Mitteilungen", ungelesen),
-                                symbol: .mitteilung, anzahl: ungelesen
-                            ) { tab = "mitteilungen" }
-                        }
+                        Button(tr("Alle Termine")) { tab = "termine" }
                     } header: {
-                        Text(tr("Für dich zu tun"))
+                        Text(tr("Nächster Termin"))
                     }
-                }
-                // Kacheln wie auf der Startseite im Browser: mit Anlass von selbst
-                if let access = model.access {
-                    KachelnUebersicht(
-                        reloadKey: "p\(access.id)",
-                        load: { await model.memberTiles() },
-                        save: { await model.setMemberTile($0, $1) }
-                    )
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                }
-                Section {
-                    StartZeile(titel: tr("Ausweis zeigen"), symbol: .ausweis) { tab = "ausweis" }
-                } header: {
-                    Text(tr("Schnell erreichbar"))
+                    let zeilen = Startseite.zeilen(server: model.startTodo, termine: model.events, ohne: naechster)
+                    let ungelesen = model.unreadCirculars.count
+                    if !zeilen.isEmpty || ungelesen > 0 {
+                        Section {
+                            ForEach(zeilen) { zeile in
+                                if zeile.target == "events" {
+                                    StartZeile(titel: zeile.title, symbol: Startseite.symbol(zeile.target), anzahl: zeile.count) {
+                                        tab = "termine"
+                                    }
+                                } else {
+                                    NavigationLink {
+                                        StartBereich(target: zeile.target)
+                                    } label: {
+                                        StartMarke(titel: zeile.title, symbol: Startseite.symbol(zeile.target), anzahl: zeile.count)
+                                    }
+                                }
+                            }
+                            if ungelesen > 0 {
+                                StartZeile(
+                                    titel: trn("{n} neue Mitteilung", "{n} neue Mitteilungen", ungelesen),
+                                    symbol: .mitteilung, anzahl: ungelesen
+                                ) { tab = "mitteilungen" }
+                            }
+                        } header: {
+                            Text(tr("Für dich zu tun"))
+                        }
+                    }
+                    // Kacheln wie auf der Startseite im Browser: mit Anlass von selbst
+                    if let access = model.access {
+                        KachelnUebersicht(
+                            reloadKey: "p\(access.id)",
+                            load: { await model.memberTiles() },
+                            save: { await model.setMemberTile($0, $1) }
+                        )
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                    }
+                    Section {
+                        StartZeile(titel: tr("Ausweis zeigen"), symbol: .ausweis) { tab = "ausweis" }
+                    } header: {
+                        Text(tr("Schnell erreichbar"))
+                    }
                 }
             }
+            .searchable(text: $anfrage, prompt: tr("In der App suchen"))
             .navigationTitle(tr("Start"))
             .navigationDestination(for: String.self) { key in
                 if let event = model.events.first(where: { $0.key == key }) {
@@ -192,6 +199,77 @@ struct StartView: View {
             .zugangsWahl()
             .refreshable { await model.refresh() }
             .lesebreite()
+        }
+    }
+}
+
+/// Treffer der Suche (V6) in den Daten auf dem Gerät: Bereiche, Termine und Mitteilungen (Regeln
+/// in `AppSuche`, wie Android `StartSuche`).
+private struct StartSuche: View {
+    @EnvironmentObject private var model: AppModel
+    let anfrage: String
+    @Binding var tab: String
+
+    private var ergebnis: AppSuche.Ergebnis {
+        let ziele = AppSuche.ziele(
+            model.ichVorhanden,
+            aufgaben: model.accesses.contains { $0.hasTodos || $0.hasHelpers },
+            noten: model.accesses.contains { $0.hasScores },
+            ausweis: model.access != nil
+        )
+        return AppSuche.suche(anfrage, ziele: ziele, termine: model.events, mitteilungen: model.circulars)
+    }
+
+    var body: some View {
+        let ergebnis = self.ergebnis
+        if ergebnis.leer {
+            Leerzustand(symbol: .suche, text: tr("Nichts gefunden."))
+        }
+        if !ergebnis.ziele.isEmpty {
+            Section {
+                ForEach(ergebnis.ziele, id: \.self) { ziel in
+                    switch ziel {
+                    case AppSuche.ausweis:
+                        StartZeile(titel: AppSuche.titel(ziel), symbol: .ausweis) { tab = "ausweis" }
+                    case AppSuche.aufgaben, AppSuche.noten:
+                        StartZeile(titel: AppSuche.titel(ziel), symbol: ziel == AppSuche.noten ? .noten : .aufgaben) { tab = "verein" }
+                    default:
+                        NavigationLink {
+                            BereichSeite(schluessel: ziel)
+                        } label: {
+                            StartMarke(titel: AppSuche.titel(ziel), symbol: IchGruppe.symbol(ziel), anzahl: 0)
+                        }
+                    }
+                }
+            } header: {
+                Text(tr("Bereiche"))
+            }
+        }
+        if !ergebnis.termine.isEmpty {
+            Section {
+                ForEach(ergebnis.termine) { TerminZeile(event: $0) }
+            } header: {
+                Text(tr("Termine"))
+            }
+        }
+        if !ergebnis.mitteilungen.isEmpty {
+            Section {
+                ForEach(ergebnis.mitteilungen) { item in
+                    NavigationLink {
+                        MitteilungView(item: item)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(item.subject).font(.hubi(.headline))
+                            if !item.sender.isEmpty {
+                                Text(item.sender).font(.hubi(.footnote)).foregroundStyle(.secondary)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            } header: {
+                Text(tr("Mitteilungen"))
+            }
         }
     }
 }
