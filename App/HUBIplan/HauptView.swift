@@ -717,6 +717,7 @@ private struct KontoUnterseite: View {
                     }
                 case .einstellungen:
                 DarstellungWahl()
+                GrosseAnsichtWahl()
                 Section {
                     Toggle(tr("Termine in den Kalender des Geräts übernehmen"), isOn: Binding(
                         get: { model.calendarOn },

@@ -84,6 +84,36 @@ struct DarstellungWahl: View {
     }
 }
 
+/// Einstellung „Große Ansicht“ (V8): größere Schrift und Knöpfe zusätzlich zum Gerät.
+struct GrosseAnsichtWahl: View {
+    @AppStorage(GrosseAnsicht.schluessel) private var an = false
+
+    var body: some View {
+        Section {
+            Toggle(tr("Große Ansicht"), isOn: $an)
+        } footer: {
+            Text(tr("Größere Schrift und Knöpfe in der App, zusätzlich zur Schriftgröße des Geräts."))
+        }
+    }
+}
+
+/// Wendet „Große Ansicht“ an: liest die Stufe des Geräts und setzt eine darüber.
+struct GrosseAnsichtAnwenden: ViewModifier {
+    @AppStorage(GrosseAnsicht.schluessel) private var an = false
+    @Environment(\.dynamicTypeSize) private var geraet
+
+    func body(content: Content) -> some View {
+        let stufen = DynamicTypeSize.allCases
+        let jetzt = stufen.firstIndex(of: geraet) ?? 3
+        let neu = stufen[min(GrosseAnsicht.stufe(jetzt, an: an), stufen.count - 1)]
+        content
+            .dynamicTypeSize(neu)
+            .transformEnvironment(\.defaultMinListRowHeight) { hoehe in
+                if an { hoehe = max(hoehe, GrosseAnsicht.ziel) }
+            }
+    }
+}
+
 /// Reiter „Start“ (Gestaltung „Frisch mobil“): der nächste Termin mit Zusage und Absage, was
 /// gerade auf dich wartet, die Kacheln der Startseite und der Ausweis.
 struct StartView: View {
