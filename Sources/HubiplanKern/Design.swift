@@ -52,6 +52,43 @@ public enum Design {
             : Neutral(grund: "#fbfcfb", karte: "#ffffff", schrift: "#121614", gedaempft: "#545e5a", linie: "#dde1de", rand: "#737d79", platzhalter: "#e7eae7")
     }
 
+    /// Anteil der Vereinsfarbe im Grund der App (`werte.json`: marke.flaeche, wie Android
+    /// `FLAECHE_TON_HELL`/`_DUNKEL`). Karten und Linien bekommen ein Vielfaches davon, damit sie
+    /// sich ohne Rand und Schatten absetzen (moderner Look, tonale Flächen).
+    public static let flaecheTonHell = 0.06
+    public static let flaecheTonDunkel = 0.10
+    /// Fuge zwischen den Zeilen einer Liste in Abschnitten (moderner Look, wie Android `GRUPPE_FUGE`).
+    public static let gruppeFuge = 3.0
+    /// Abstand der Reiterleiste zum Rand (`werte.json`: leiste.rand; Android: schwebende Leiste).
+    public static let leisteRand = 12.0
+    /// Stufe „anzeige“ der Werte-Datei: große Überschrift oben, 32 Punkte, Zeile 38, extrafett.
+    public static let anzeigeGroesse: Double = 32
+    public static let anzeigeZeile: Double = 38
+
+    /// Neutrale Werte, getönt mit der Vereinsfarbe `primaer` (wie Android `vereinsFlaechen`).
+    /// Hell bleiben Karten weiß, dunkel ist keine Fläche reines Schwarz. Schrift und Feldrand
+    /// werden so weit nachgezogen, dass sie auf jeder Fläche lesbar bleiben.
+    public static func neutral(dunkel: Bool, primaer: String?) -> Neutral {
+        let n = neutral(dunkel: dunkel)
+        guard let farbe = Vereinsfarbe.normalisiert(primaer) else { return n }
+        let a = dunkel ? flaecheTonDunkel : flaecheTonHell
+        func ton(_ c: String, _ faktor: Double) -> String { Vereinsfarbe.mischen(c, farbe, min(a * faktor, 1)) }
+        let grund = ton(n.grund, 1)
+        let karte = dunkel ? ton(n.karte, 1.6) : n.karte
+        let platzhalter = ton(n.platzhalter, 2.1)
+        let flaechen = [grund, karte, platzhalter]
+        let hin = dunkel ? "#ffffff" : "#000000"
+        return Neutral(
+            grund: grund,
+            karte: karte,
+            schrift: Vereinsfarbe.mitKontrast(n.schrift, flaechen, richtung: hin),
+            gedaempft: Vereinsfarbe.mitKontrast(n.gedaempft, flaechen, richtung: hin),
+            linie: ton(n.linie, 2.6),
+            rand: Vereinsfarbe.mitKontrast(n.rand, flaechen, richtung: hin, ziel: 3.0),
+            platzhalter: platzhalter
+        )
+    }
+
     /// Schriftfamilie der Werte-Datei.
     public static let schriftFamilie = "Inter"
 

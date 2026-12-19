@@ -16,6 +16,8 @@ struct HubiplanApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
+                // Grund und Flächen in Tönen der Vereinsfarbe (moderner Look)
+                let _ = Flaechenton.setzen(model.vereinsTheme?.primary)
                 if model.account == nil {
                     VerbindenView()
                 } else {

@@ -8,8 +8,15 @@
   "zeile": 2
  },
  "hinweis": "Gemeinsame Gestaltungswerte der HUBIplan-Apps (Android und iOS). Beide Repos enthalten dieselbe Datei; ein Test in jeder App vergleicht die Werte im Code damit.",
+ "leiste": {
+  "rand": 12
+ },
  "marke": {
   "akzent": "#f2b33d",
+  "flaeche": {
+   "dunkel": 0.1,
+   "hell": 0.06
+  },
   "getoent": 0.11,
   "primaer": "#0e7c66"
  },
@@ -60,6 +67,11 @@
    "ziel": 56
   },
   "stufen": {
+   "anzeige": {
+    "gewicht": 800,
+    "groesse": 32,
+    "zeile": 38
+   },
    "klein": {
     "gewicht": 400,
     "groesse": 13,

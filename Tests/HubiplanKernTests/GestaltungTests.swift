@@ -6,7 +6,7 @@ import XCTest
 final class GestaltungTests: XCTestCase {
     /// Dieselben Prüfsummen stehen in `DesignWerteTest` der Android-App. Wer eine Datei ändert,
     /// ändert sie in beiden Apps.
-    private let werteSumme = "e875470d443824f48e791dfadae4854b4862c4183081139eae0b42e8c771be39"
+    private let werteSumme = "72e22232cfa2b4a5bc8a7a4a084755913eb0379820f33d44084b84ff77d08591"
     private let symboleSumme = "856e26da5760d165a35744ec1671dbb137f9f74aee396c97f1b803c039299f51"
 
     private var root: URL {

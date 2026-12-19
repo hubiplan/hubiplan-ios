@@ -158,12 +158,16 @@ struct StartView: View {
                         }
                     }
                     let naechster = Startseite.naechsterTermin(model.events)
+                    // Moderner Look: Datum klein über dem Gruß (der Gruß ist der große Titel), darunter
+                    // der nächste Termin als Hauptkarte in Vereinsfarbe
                     Section {
                         if model.ohneInhalt && !model.loading && model.error == nil {
                             Text(tr("Für dieses Konto gibt es in der App nichts: Es hat weder Zugang zum Mitgliederbereich noch etwas zu verwalten. Bitte wende dich an deinen Verein."))
                                 .foregroundStyle(.secondary)
                         } else if let naechster {
-                            TerminZeile(event: naechster)
+                            AlsNaechstesKarte(event: naechster)
+                                .listRowBackground(Color.clear)
+                                .listRowInsets(EdgeInsets())
                         } else if model.loading {
                             Platzhalter(zeilen: 1)
                         } else {
@@ -171,7 +175,7 @@ struct StartView: View {
                         }
                         Button(tr("Alle Termine")) { tab = "termine" }
                     } header: {
-                        Text(tr("Nächster Termin"))
+                        AbschnittKopf(Startseite.datum(Date()))
                     }
                     let zeilen = Startseite.zeilen(server: model.startTodo, termine: model.events, ohne: naechster)
                     let ungelesen = model.unreadCirculars.count
@@ -197,7 +201,7 @@ struct StartView: View {
                                 ) { tab = "mitteilungen" }
                             }
                         } header: {
-                            Text(tr("Für dich zu tun"))
+                            AbschnittKopf(tr("Für dich zu tun"))
                         }
                     }
                     // Kacheln wie auf der Startseite im Browser: mit Anlass von selbst
@@ -213,12 +217,15 @@ struct StartView: View {
                     Section {
                         StartZeile(titel: tr("Ausweis zeigen"), symbol: .ausweis) { tab = "ausweis" }
                     } header: {
-                        Text(tr("Schnell erreichbar"))
+                        AbschnittKopf(tr("Schnell erreichbar"))
                     }
                 }
             }
+            // Zeilen als eigene Flächen mit kleiner Fuge statt Trennlinien (moderner Look)
+            .listRowSpacing(Design.gruppeFuge)
             .searchable(text: $anfrage, prompt: tr("In der App suchen"))
-            .navigationTitle(tr("Start"))
+            .navigationTitle(Startseite.gruss(vorname: model.access?.firstName ?? ""))
+            .navigationBarTitleDisplayMode(.large)
             .navigationDestination(for: String.self) { key in
                 if let event = model.events.first(where: { $0.key == key }) {
                     TerminDetailView(event: event, series: model.events.filter { $0.eventId == event.eventId }.count > 1)
@@ -352,5 +359,94 @@ private struct StartZeile: View {
                 SymbolBild(.weiter, groesse: 16).foregroundStyle(Color.secondary)
             }
         }
+    }
+}
+
+/// Überschrift eines Abschnitts im modernen Look: normale Schreibung statt Großbuchstaben,
+/// fett und in voller Schriftfarbe (wie Android `Abschnittstitel`).
+struct AbschnittKopf: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.hubi(.headline))
+            .foregroundStyle(Color.primary)
+            .textCase(nil)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Der nächste Termin als Hauptkarte in Vereinsfarbe (moderner Look, wie Android
+/// `NaechsterTermin`): Zeit, Titel, Ort und, solange die Rückmeldung offen ist, Zusagen und
+/// Absagen als verbundene Knopfgruppe. Ein Tipp auf den Text öffnet den Termin.
+private struct AlsNaechstesKarte: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.colorScheme) private var schema
+    let event: Occurrence
+
+    private var farben: (flaeche: Color, schrift: Color) {
+        let f = Vereinsfarbe.flaeche(model.vereinsTheme, dunkel: schema == .dark)
+        func farbe(_ hex: String, _ sonst: Color) -> Color {
+            guard let rgb = Farbe.rgb(hex) else { return sonst }
+            return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
+        }
+        return (farbe(f.flaeche, .accentColor), farbe(f.schrift, .white))
+    }
+
+    private var kannAntworten: Bool { event.responseMissing && model.offlineSince == nil }
+
+    var body: some View {
+        let farben = self.farben
+        VStack(alignment: .leading, spacing: Design.Abstand.klein) {
+            NavigationLink(value: event.key) {
+                VStack(alignment: .leading, spacing: Design.Abstand.klein) {
+                    Text(terminWann(event)).font(.hubi(.subheadline))
+                    Text(event.title)
+                        .font(.hubi(.title2).weight(.heavy))
+                        .lineLimit(2)
+                        .accessibilityAddTraits(.isHeader)
+                    let ort = [event.location, event.owner].filter { !$0.isEmpty }.joined(separator: " · ")
+                    if !ort.isEmpty { Text(ort).font(.hubi(.subheadline)) }
+                    if let status = Rueckmeldung.abzeichen(abgesagt: event.isCancelled, rsvp: event.rsvpEnabled, antwort: event.myResponse),
+                       !event.responseMissing {
+                        Abzeichen(status, Design.zustand(abgesagt: event.isCancelled, antwort: event.myResponse))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            if kannAntworten {
+                HStack(spacing: Design.Abstand.eng) {
+                    Button { Task { await model.respond(event, status: "yes") } } label: {
+                        Text(tr("Zusagen")).fontWeight(.bold).frame(maxWidth: .infinity, minHeight: 52)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(farben.flaeche)
+                    .background(UnevenRoundedRectangle(topLeadingRadius: 26, bottomLeadingRadius: 26, bottomTrailingRadius: Design.radiusKlein, topTrailingRadius: Design.radiusKlein).fill(farben.schrift))
+                    .accessibilityLabel(tr("Zusagen: {title}", ["title": event.title]))
+                    Button { Task { await model.respond(event, status: "no") } } label: {
+                        Text(tr("Absagen")).frame(maxWidth: .infinity, minHeight: 52)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(farben.schrift)
+                    .overlay(UnevenRoundedRectangle(topLeadingRadius: Design.radiusKlein, bottomLeadingRadius: Design.radiusKlein, bottomTrailingRadius: 26, topTrailingRadius: 26).stroke(farben.schrift, lineWidth: 1))
+                    .accessibilityLabel(tr("Absagen: {title}", ["title": event.title]))
+                }
+                .disabled(model.rsvpBusy.contains(event.eventId))
+                .padding(.top, Design.Abstand.eng)
+            }
+            if let failure = model.rsvpErrors[event.eventId] {
+                Text(failure).font(.hubi(.footnote))
+            } else if let notice = model.rsvpNotices[event.eventId] {
+                Text(notice).font(.hubi(.footnote))
+            }
+        }
+        .foregroundStyle(farben.schrift)
+        .padding(Design.Abstand.gross)
+        .background(UnevenRoundedRectangle(topLeadingRadius: 32, bottomLeadingRadius: Design.radius, bottomTrailingRadius: 32, topTrailingRadius: 32).fill(farben.flaeche))
     }
 }

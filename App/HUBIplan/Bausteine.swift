@@ -58,10 +58,25 @@ extension Font {
 
 // MARK: Farben
 
+/// Vereinsfarbe, mit der Grund und Flächen getönt werden (moderner Look, wie Android
+/// `vereinsFlaechen`). Setzt die App, sobald sie die Farben des gezeigten Zugangs kennt.
+enum Flaechenton {
+    static var primaer: String?
+
+    /// Vereinsfarbe übernehmen; als Ausdruck, damit die App es mitten im Aufbau tun kann.
+    @discardableResult
+    static func setzen(_ farbe: String?) -> Bool {
+        primaer = farbe
+        return true
+    }
+
+    static func neutral(dunkel: Bool) -> Design.Neutral { Design.neutral(dunkel: dunkel, primaer: primaer) }
+}
+
 extension Color {
     private static func neutral(_ wert: @escaping (Design.Neutral) -> String) -> Color {
         Color(UIColor { traits in
-            guard let rgb = Farbe.rgb(wert(Design.neutral(dunkel: traits.userInterfaceStyle == .dark))) else { return .label }
+            guard let rgb = Farbe.rgb(wert(Flaechenton.neutral(dunkel: traits.userInterfaceStyle == .dark))) else { return .label }
             return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
         })
     }
@@ -98,21 +113,11 @@ extension Color {
 }
 
 extension Color {
-    /// Hell die Systemfarbe von iOS, dunkel der Wert der Gestaltung (Simulator-Prüfung 09.12.2026:
-    /// dunkel waren Listen reines Schwarz mit Systemgrau statt `surface` aus werte.json)
-    private static func dunkelGestaltet(hell: UIColor, _ wert: @escaping (Design.Neutral) -> String) -> Color {
-        Color(UIColor { traits in
-            guard traits.userInterfaceStyle == .dark, let rgb = Farbe.rgb(wert(Design.neutral(dunkel: true))) else {
-                return hell.resolvedColor(with: traits)
-            }
-            return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
-        })
-    }
-
-    /// Grund hinter Listen und Formularen
-    static let hubiListenGrund = dunkelGestaltet(hell: .systemGroupedBackground) { $0.grund }
+    /// Grund hinter Listen und Formularen: getönter Grund der Gestaltung statt des Systemgraus,
+    /// hell wie dunkel (moderner Look; dunkel schon seit der Simulator-Prüfung 09.12.2026)
+    static let hubiListenGrund = hubiGrund
     /// Zeilen in Listen und Formularen
-    static let hubiZeile = dunkelGestaltet(hell: .secondarySystemGroupedBackground) { $0.karte }
+    static let hubiZeile = hubiKarte
 }
 
 /// `List` in den Flächenfarben der Gestaltung (dunkel Grund und Karte aus werte.json, hell wie
@@ -263,7 +268,7 @@ struct SymbolKopf: View {
 
 // MARK: Bausteine
 
-/// Karte: helle Fläche mit feinem Rand, ohne Schatten.
+/// Karte: Fläche ohne Rand und ohne Schatten, abgesetzt vom getönten Grund (moderner Look).
 struct Karte<Inhalt: View>: View {
     @ViewBuilder var inhalt: () -> Inhalt
 
@@ -271,7 +276,6 @@ struct Karte<Inhalt: View>: View {
         VStack(alignment: .leading, spacing: 0) { inhalt() }
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: Design.radiusGross).fill(Color.hubiKarte))
-            .overlay(RoundedRectangle(cornerRadius: Design.radiusGross).stroke(Color.hubiLinie, lineWidth: 1))
     }
 }
 

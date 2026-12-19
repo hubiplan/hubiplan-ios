@@ -1656,5 +1656,7 @@
   "Große Ansicht": "Large view",
   "Größere Schrift und Knöpfe in der App, zusätzlich zur Schriftgröße des Geräts.": "Larger text and buttons in the app, on top of the device's text size.",
   "Kassenmodus": "Till mode",
-  "Kassenmodus beenden": "End till mode"
+  "Kassenmodus beenden": "End till mode",
+  "Hallo": "Hello",
+  "Hallo {name}": "Hello {name}"
 }
