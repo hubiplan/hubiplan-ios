@@ -34,6 +34,8 @@ Hinweise zum Stil:
   `ueberweisung`), **technische Begriffe englisch** (`view`, `serializer`, `cache`, `retry`).
   Das gilt für neue Namen; bestehende werden nicht eigens umbenannt, nur wenn ohnehin an der
   Stelle gearbeitet wird.
+- Fremde Dateien (Schriften, Bilder, übernommener Code) mit Rechteinhaber und Lizenz in
+  `REUSE.toml` eintragen; `reuse lint` prüft das (REUSE 3.3, Lizenztexte in `LICENSES/`).
 - Alles, was ohne Oberfläche prüfbar ist, gehört in den Kern `HubiplanKern`; er baut und
   testet auch unter Linux. Die Oberfläche (`App/`) braucht macOS.
 - Die App spricht nur mit der HUBIplan-Instanz des Mitglieds (`/api/app/v1/`,

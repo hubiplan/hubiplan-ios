@@ -1,0 +1,17 @@
+version = 1
+
+# Eigene Dateien: AGPL-3.0-or-later (README „Lizenz“). Fremde Dateien folgen darunter,
+# ihre Angaben gehen der Grundregel vor. Prüfen mit `reuse lint`.
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Ralf Philipsen (Philipsen EDV)"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Schrift Inter
+[[annotations]]
+path = ["App/HUBIplan/Schrift/Inter.ttf", "App/HUBIplan/Schrift/Inter-OFL-1.1.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2016-2018 The Inter Project Authors (me@rsms.me)"
+SPDX-License-Identifier = "OFL-1.1"
