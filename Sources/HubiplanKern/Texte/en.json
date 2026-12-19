@@ -1647,5 +1647,10 @@
   "Rangliste": "Ranking",
   "Spiel": "Match",
   "Kleidung": "Clothing",
-  "Ausweis": "Card"
+  "Ausweis": "Card",
+  "Keine anstehenden Termine.": "No upcoming events.",
+  "Dein nächster Termin mit Zusagen und Absagen": "Your next event with accept and decline",
+  "Öffnet deinen Mitgliedsausweis": "Opens your membership card",
+  "Für „{titel}“ zusagen?": "Accept “{titel}”?",
+  "Für „{titel}“ absagen?": "Decline “{titel}”?"
 }

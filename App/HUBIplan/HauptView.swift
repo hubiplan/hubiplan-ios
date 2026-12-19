@@ -166,6 +166,15 @@ struct HauptView: View {
                 .padding()
         }
         .onChange(of: model.showEvents) { _, _ in if !model.nurVerwaltung { tab = "termine" } }
+        // Widget „Ausweis“ (V7)
+        .onChange(of: model.showCard) { _, _ in
+            if model.nurVerwaltung {
+                tab = "v:\(VerwaltungReiter.ich)"
+            } else {
+                model.arbeitsbereichVerwaltung = false
+                tab = model.ohneInhalt ? "konto" : "ausweis"
+            }
+        }
         // Geteilte Kalenderdatei (W4): Einheit mit Terminrecht suchen, dann „Neuer Termin“ vorausgefüllt
         .sheet(isPresented: Binding(get: { model.sharedEvent != nil }, set: { if !$0 { model.sharedEvent = nil } })) {
             if let termin = model.sharedEvent {
@@ -219,6 +228,30 @@ struct TermineView: View {
     @State private var path: [String] = Demo.active && Demo.section == "termin" ? ["1"] : []
     /// Nur Termine zeigen, die noch auf eine Rückmeldung warten
     @State private var nurOffene = false
+    /// Zu- oder Absage aus dem Widget: erst nach dieser Rückfrage senden
+    @State private var widgetFrage: (event: Occurrence, antwort: String)?
+
+    /// Termin aus dem Widget öffnen; eine Antwort nur, solange sie noch offen ist
+    private func widgetOeffnen(_ ziel: WidgetZiel?) {
+        guard let ziel else { return }
+        model.widgetTermin = nil
+        // Mit Antwort nur die Rückfrage (über der Liste, die das Ergebnis an der Zeile zeigt);
+        // ist die Antwort nicht mehr offen, das Detail wie bei einem Tipp auf den Termin
+        if let antwort = ziel.antwort, let event = model.events.first(where: { $0.key == ziel.key }),
+           WidgetRegeln.antworten(event, jetzt: Date()) {
+            path = []
+            widgetFrage = (event, antwort)
+        } else {
+            path = [ziel.key]
+        }
+    }
+
+    private var widgetFrageTitel: String {
+        guard let frage = widgetFrage else { return "" }
+        return frage.antwort == "yes"
+            ? tr("Für „{titel}“ zusagen?", ["titel": frage.event.title])
+            : tr("Für „{titel}“ absagen?", ["titel": frage.event.title])
+    }
 
     var body: some View {
         let offen = model.events.filter(\.responseMissing)
@@ -269,6 +302,21 @@ struct TermineView: View {
             } else {
                 Text(tr("Diesen Termin gibt es nicht mehr.")).foregroundStyle(.secondary)
             }
+        }
+        .onAppear { widgetOeffnen(model.widgetTermin) }
+        .onChange(of: model.widgetTermin) { _, ziel in widgetOeffnen(ziel) }
+        .confirmationDialog(
+            widgetFrageTitel,
+            isPresented: Binding(get: { widgetFrage != nil }, set: { if !$0 { widgetFrage = nil } }),
+            titleVisibility: .visible
+        ) {
+            if let frage = widgetFrage {
+                Button(frage.antwort == "yes" ? tr("Zusagen") : tr("Absagen")) {
+                    widgetFrage = nil
+                    Task { await model.respond(frage.event, status: frage.antwort) }
+                }
+            }
+            Button(tr("Abbrechen"), role: .cancel) { widgetFrage = nil }
         }
     }
 }

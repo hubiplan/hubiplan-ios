@@ -65,6 +65,12 @@ mit der HUBIplan-Instanz des eigenen Vereins, nie mit einem fremden Dienst.
 - **Details als Blatt:** Termin und Mitteilung öffnen auf dem iPhone als Blatt mit Rastpunkten
   über der Liste (`ListeDetail(blatt: true)`, `Zweispaltig.alsBlatt`); auf dem iPad bleibt die
   Liste links stehen.
+- **Widgets:** „Nächster Termin“ (mittel) mit „Zusagen“ und „Absagen“ und „Ausweis“ (klein, ohne
+  Name und Nummer). Die App legt einen kleinen Stand in der App-Gruppe `group.de.hubiplan.app` ab
+  (`WidgetSpeicher`, `WidgetRegeln`, wie Android `WidgetStand.kt`); das Widget blättert beim Ende
+  eines Termins und beim Ablauf der Frist selbst weiter. Ein Knopf im Widget öffnet die App
+  (`WidgetLink`), die vor dem Senden nachfragt. Zum Veröffentlichen braucht das Apple-Konto die
+  App-Gruppe und die Bundle-ID `de.hubiplan.app.widgets`.
 - **„Neues“** fasst Mitteilungen, Pinnwand und Umfragen zusammen (`Neues.teile`); **„Ich“** zeigt
   den Ausweis und „Mein Bereich“ in vier Gruppen: Geld, Mitmachen, Verein, Meine Daten
   (`IchGruppe.gruppen`). Unter „Mein Konto › Einstellungen“ lässt sich die Darstellung wählen: wie

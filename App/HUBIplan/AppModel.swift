@@ -144,6 +144,10 @@ final class AppModel: ObservableObject {
     @Published var hintOfferDismissed = UserDefaults.standard.bool(forKey: "hinweis_angebot_weg")
     /// Zählt hoch, wenn die App über einen Kalendereintrag geöffnet wurde (dann Reiter „Termine“)
     @Published var showEvents = 0
+    /// Aus einem Widget: diesen Termin zeigen, mit Antwort erst nach Rückfrage (V7)
+    @Published var widgetTermin: WidgetZiel?
+    /// Aus dem Widget „Ausweis“: Reiter „Ich“ zeigen
+    @Published var showCard = 0
 
     private let transport: Transport = Demo.active ? DemoTransport() : UrlSessionTransport()
     var session: DeviceSession?
@@ -341,6 +345,10 @@ final class AppModel: ObservableObject {
 
     /// Link aus QR-Code, Eingabefeld oder `hubiplan://verbinden…`; verbunden wird erst nach Rückfrage.
     func offer(link: String) {
+        if let url = URL(string: link), let widget = WidgetLink.parse(url) {
+            open(widget: widget)
+            return
+        }
         if CalendarMark.isEventLink(link) {
             showEvents += 1
             return
@@ -359,6 +367,17 @@ final class AppModel: ObservableObject {
             linkError = nil
         } else {
             linkError = tr("Das ist kein Link zum Verbinden. Er beginnt mit https:// und endet auf /app/verbinden#code=…")
+        }
+    }
+
+    /// Tipp auf ein Widget. Nur für das gezeigte Konto: sonst öffnet sich nur der Reiter.
+    func open(widget: WidgetLink) {
+        switch widget {
+        case .ausweis:
+            showCard += 1
+        case let .termin(konto, key, antwort):
+            if account?.id == konto { widgetTermin = WidgetZiel(key: key, antwort: antwort) }
+            showEvents += 1
         }
     }
 
@@ -504,6 +523,7 @@ final class AppModel: ObservableObject {
         OfflineBox(files: EntwurfsOrdner.offline(account: entry.id), secrets: secrets).clear()
         calendarSynced[entry.id] = nil
         Zustand.vergiss(account: entry.id)
+        WidgetAblage.leeren(konto: entry.id)
         await Hinweise.clear(account: entry.id)
     }
 
@@ -565,6 +585,7 @@ final class AppModel: ObservableObject {
             await oldSession?.signOut()
         }
         if !Demo.active { await Hinweise.clear(account: account.id) }
+        WidgetAblage.leeren(konto: account.id)
         // Speicher der eingebetteten Webansicht (Standmodus) nicht über die Abmeldung hinaus
         // behalten (Gesamtaudit 19.11.2026, S-09)
         if !Demo.active {
@@ -646,6 +667,7 @@ final class AppModel: ObservableObject {
             guard let access = self.access else {
                 self.events = []
                 self.circulars = []
+                WidgetAblage.schreiben(WidgetStand())
                 return
             }
             let now = Date()
@@ -654,6 +676,10 @@ final class AppModel: ObservableObject {
             let (circulars, circularsJson) = try await api.circularsWithJson(accessId: access.id)
             guard epoch == self.epoch else { return }
             self.events = events
+            if let konto = self.accounts.activeId {
+                WidgetAblage.schreiben(WidgetRegeln.stand(
+                    konto: konto, zugang: access.id, verein: access.clubDisplayName, termine: events, jetzt: now))
+            }
             self.rsvpErrors.keep(only: events)
             self.circulars = circulars
             self.loadedAt = now
