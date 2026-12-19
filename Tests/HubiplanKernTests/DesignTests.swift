@@ -19,8 +19,15 @@ final class DesignTests: XCTestCase {
         XCTAssertEqual(Design.farben(.gut, dunkel: false).schrift, "#1d6b46")
         XCTAssertEqual(Design.farben(.fehler, dunkel: false).flaeche, "#fbe9e7")
         XCTAssertEqual(Design.farben(.warnung, dunkel: true).schrift, "#f4cf86")
-        XCTAssertEqual(Design.radius, 6)
-        XCTAssertEqual(Design.radiusGross, 8)
+    }
+
+    /// Seit „Heute und Verein“ sind die Formen runder als im Browser und stufen sich ab.
+    func testRundungenStufenSichAb() {
+        XCTAssertLessThan(Design.radiusKlein, Design.radius)
+        XCTAssertLessThan(Design.radius, Design.radiusGross)
+        XCTAssertLessThan(Design.radiusGross, Design.radiusBlatt)
+        XCTAssertEqual(Design.radiusGross, 20)
+        XCTAssertEqual(Design.radiusBlatt, 28)
     }
 
     func testZustandDerRueckmeldung() {
