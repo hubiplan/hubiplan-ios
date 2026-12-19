@@ -118,7 +118,11 @@ struct QuittungBlatt: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let unit: AdminUnit
+    /// Kassenmodus am Fest (V9): Blatt bleibt offen, „Fertig“ beginnt die nächste Quittung
+    @Binding var kasse: Bool
     let done: () -> Void
+    /// Nächste Quittung im Kassenmodus (die Kasse setzt das Blatt neu auf)
+    let naechste: () -> Void
     @State private var draft = ReceiptDraft()
     @State private var accounts: [FinanceAccount]?
     @State private var categories: [FinanceCategory] = []
@@ -171,8 +175,32 @@ struct QuittungBlatt: View {
             .navigationTitle(tr("Quittung"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(finished == nil ? tr("Abbrechen") : tr("Fertig")) { dismiss() }
+                if kasse {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(tr("Kassenmodus beenden")) { kasse = false }
+                    }
+                    if finished != nil {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(tr("Fertig")) { naechste() }
+                        }
+                    }
+                } else {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(finished == nil ? tr("Abbrechen") : tr("Fertig")) { dismiss() }
+                    }
+                    ToolbarItem(placement: .primaryAction) {
+                        Button(tr("Kassenmodus")) { kasse = true }
+                    }
+                }
+            }
+            .interactiveDismissDisabled(kasse)
+            .onChange(of: kasse) { _, an in UIApplication.shared.isIdleTimerDisabled = an }
+            .onAppear { if kasse { UIApplication.shared.isIdleTimerDisabled = true } }
+            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+            // Die Sperre nach 5 Minuten Pause beendet auch den Kassenmodus
+            .onChange(of: model.adminOpen) { _, offen in
+                if kasse, !Kassenmodus.bleibtAn(.quittung, entsperrt: offen, quittungOffen: true, einlassOffen: false) {
+                    kasse = false
                 }
             }
             .onChange(of: signedValues) { _, _ in
@@ -410,7 +438,7 @@ struct QuittungBlatt: View {
         case .kept:
             model.adminDone(tr("Ohne Verbindung: Quittung gespeichert, wird später abgeschlossen"))
             done()
-            dismiss()
+            if kasse { naechste() } else { dismiss() }
         case nil:
             error = model.adminError
         }
