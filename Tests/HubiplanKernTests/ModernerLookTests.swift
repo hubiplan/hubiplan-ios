@@ -32,8 +32,11 @@ final class ModernerLookTests: XCTestCase {
                     XCTAssertGreaterThanOrEqual(Design.kontrast(n.schrift, f) ?? 0, 4.5, "\(hex) \(dunkel) Schrift")
                     XCTAssertGreaterThanOrEqual(Design.kontrast(n.gedaempft, f) ?? 0, 4.5, "\(hex) \(dunkel) gedämpft")
                     XCTAssertGreaterThanOrEqual(Design.kontrast(n.rand, f) ?? 0, 3.0, "\(hex) \(dunkel) Rand")
-                    // Vereinsfarbe als Schrift bleibt auf dem getönten Grund lesbar
-                    let tint = Vereinsfarbe.tint(ClubTheme(primary: hex), dunkel: dunkel)
+                }
+                // Vereinsfarbe als Schrift bleibt auf dem getönten Grund und der Karte lesbar
+                // (der Platzhalter beim Laden trägt keine Schrift)
+                let tint = Vereinsfarbe.tint(ClubTheme(primary: hex), dunkel: dunkel)
+                for f in [n.grund, n.karte] {
                     XCTAssertGreaterThanOrEqual(Design.kontrast(tint, f) ?? 0, 4.5, "\(hex) \(dunkel) Vereinsfarbe")
                 }
             }
