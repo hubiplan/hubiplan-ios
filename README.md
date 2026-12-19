@@ -82,6 +82,10 @@ mit der HUBIplan-Instanz des eigenen Vereins, nie mit einem fremden Dienst.
   Hauptmenüpunkte der Einheit im Browser (auch bei frei angeordnetem Menü); die Suche schränkt
   ein. Stammdaten gehen mit ihrer Fassung an den Server: Hat jemand anderes inzwischen geändert,
   lehnt er ab, statt zu überschreiben.
+- **Kassenmodus am Fest** (`Kassenmodus`, wie Android): In „Quittung“ und „Einlass“ schaltet
+  „Kassenmodus“ ein Vollbild ein, ohne Reiterleiste und Zurück, der Bildschirm bleibt an. Nach
+  „Fertig“ beginnt gleich die nächste Quittung; „Kassenmodus beenden“ beendet ihn mit einem Tipp.
+  Die Sperre nach 5 Minuten Pause bleibt und beendet auch den Kassenmodus.
 - **Formulare schützen angefangene Eingaben:** Eingabeblätter mit `eingabeschutz` („Abbrechen“ fragt
   nach, Herunterwischen ruht), Formulare auf einer Seite melden mit `entwurf`, und die Seite fragt
   bei „Zurück“ nach (`zurueckSchutz`); `FormulareTests` prüft, dass keines fehlt.

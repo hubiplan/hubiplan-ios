@@ -23,6 +23,8 @@ struct EinlassView: View {
     @State private var code = ""
     @State private var scanning = false
     @State private var busy = false
+    /// Kassenmodus am Fest (V9): ohne Reiterleiste und Zurück, Bildschirm bleibt an
+    @State private var kasse = false
 
     private enum Ausgang {
         case done(CheckInResult)
@@ -111,6 +113,30 @@ struct EinlassView: View {
         }
         .navigationTitle(tr("Einlass"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(Kassenmodus.zeigtLeiste(kasse ? .einlass : nil) ? .automatic : .hidden, for: .tabBar)
+        .navigationBarBackButtonHidden(Kassenmodus.zurueck(kasse ? .einlass : nil) == .bleiben)
+        .toolbar {
+            if kasse {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(tr("Kassenmodus beenden")) { kasse = false }
+                }
+            } else {
+                ToolbarItem(placement: .primaryAction) {
+                    Button(tr("Kassenmodus")) { kasse = true }
+                }
+            }
+        }
+        .onChange(of: kasse) { _, an in UIApplication.shared.isIdleTimerDisabled = an }
+        // Auch beim Öffnen einer Rechnung (Abendkasse) bleibt der Modus an; nur der Bildschirm darf
+        // dort wieder ausgehen
+        .onAppear { if kasse { UIApplication.shared.isIdleTimerDisabled = true } }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        // Die Sperre nach 5 Minuten Pause beendet auch den Kassenmodus
+        .onChange(of: model.adminOpen) { _, offen in
+            if kasse, !Kassenmodus.bleibtAn(.einlass, entsperrt: offen, quittungOffen: false, einlassOffen: true) {
+                kasse = false
+            }
+        }
         .sheet(isPresented: $scanning) {
             KartenScan { text in
                 scanning = false

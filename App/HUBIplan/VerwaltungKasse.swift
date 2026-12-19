@@ -131,6 +131,9 @@ struct KassenbuchView: View {
     @State private var ohneStand = false
     @State private var creating = false
     @State private var receipt = false
+    /// Kassenmodus der Quittung (V9) und Zähler für die nächste Quittung
+    @State private var quittungKasse = false
+    @State private var quittungNummer = 0
     @State private var finishedDemo = false
     /// Vorführmodus: für das Bildschirmfoto gleich in eine Buchung
     @State private var showDemo = Demo.active && Demo.section == "buchung"
@@ -282,11 +285,15 @@ struct KassenbuchView: View {
         }
         .sheet(isPresented: $receipt) {
             Group {
-                QuittungBlatt(unit: unit) {
+                QuittungBlatt(unit: unit, kasse: $quittungKasse) {
                     Task { await load() }
+                } naechste: {
+                    quittungNummer += 1
                 }
+                .id(quittungNummer)
             }
             .verwaltungsBlatt()
+            .onDisappear { quittungKasse = false }
         }
     }
 
