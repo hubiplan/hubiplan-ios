@@ -75,140 +75,15 @@ struct AusweisView: View {
     @State private var showAbsences = Demo.active && Demo.section == "abwesenheiten"
     @State private var showAccount = Demo.active && Demo.tab == "konto"
     @State private var showInvoices = false
-    @AppStorage(Reiter.wahlSchluessel) private var wahl = ""
-    /// Vorführmodus: Verwaltungsabschnitte unter „Ich“, außer der Reiter „Verwalten“ ist gewählt
-    @State private var showAdmin = Demo.active && Demo.tab != "verwaltung" && ["verwaltung", "freischalten", "offen", "meldungen", "mitglieder", "mitglied", "stammdaten", "austritt", "folgen", "akte", "ehrung", "zusatzfelder", "bank", "aufnahme", "dubletten", "anlaesse", "ausweispruefung", "vtermine", "vtermin", "neuertermin", "kasse", "buchung", "neuebuchung", "quittung", "entwuerfe", "vrechnungen", "vrechnung", "vaufgaben", "vaufgabe", "neueaufgabe", "partner", "qualifikationen", "fristen", "frist", "wettbewerbe", "standcode"].contains(Demo.section)
+    /// Vorführmodus: Verwaltungsabschnitte unter „Ich“ (die Verwaltung hat keinen eigenen Reiter mehr)
+    @State private var showAdmin = Demo.active && (Demo.tab == "verwaltung" || ["verwaltung", "freischalten", "offen", "meldungen", "mitglieder", "mitglied", "stammdaten", "austritt", "folgen", "akte", "ehrung", "zusatzfelder", "bank", "aufnahme", "dubletten", "anlaesse", "ausweispruefung", "vtermine", "vtermin", "neuertermin", "kasse", "buchung", "neuebuchung", "quittung", "entwuerfe", "vrechnungen", "vrechnung", "vaufgaben", "vaufgabe", "neueaufgabe", "partner", "qualifikationen", "fristen", "frist", "wettbewerbe", "standcode"].contains(Demo.section))
 
     /// Helferdienste: Blatt mit dem Reiter „Aufgaben“ auf der Seite der Dienste
     @State private var showHelpers = false
 
-    /// Bereiche, die dieser Zugang gerade hat (Schlüssel wie `IchGruppe.bereiche`).
-    private var vorhanden: Set<String> {
-        var da: Set<String> = []
-        if model.profile != nil { da.insert("daten") }
-        if model.invoices != nil || model.mandate?.shown == true { da.insert("rechnungen") }
-        if model.meetings != nil { da.insert("versammlungen") }
-        if model.orders != nil { da.insert("bestellungen") }
-        if model.expenses != nil { da.insert("auslagen") }
-        if model.documents != nil { da.insert("dokumente") }
-        if let access = model.access {
-            if access.hasTab { da.insert("verzehrkonto") }
-            if access.hasTraining { da.insert("training") }
-            if access.hasTeams { da.insert("mannschaften") }
-            if access.hasFeeProofs, model.feeProofs != nil { da.insert("nachweise") }
-            if access.hasResults || access.hasEntries { da.insert("ergebnisse") }
-            if access.hasAbsences { da.insert("abwesenheiten") }
-            if access.hasHelpers { da.insert("helferdienste") }
-            if access.hasBookings { da.insert("belegung") }
-            if access.hasCompany { da.insert("mitarbeiter") }
-        }
-        return da
-    }
-
-    private func titel(_ schluessel: String) -> String {
-        switch schluessel {
-        case "daten": return tr("Meine Daten")
-        case "rechnungen": return tr("Rechnungen")
-        case "nachweise": return tr("Beitragsnachweise")
-        case "bestellungen": return tr("Bestellungen")
-        case "verzehrkonto": return tr("Verzehrkonto")
-        case "auslagen": return tr("Auslagen")
-        case "training": return tr("Training")
-        case "mannschaften": return tr("Mannschaften")
-        case "ergebnisse": return tr("Wettbewerbe")
-        case "abwesenheiten": return tr("Abwesenheiten")
-        case "helferdienste": return tr("Helferdienste")
-        case "belegung": return tr("Belegung")
-        case "versammlungen": return tr("Versammlungen")
-        case "dokumente": return tr("Dokumente")
-        case "mitarbeiter": return tr("Mitarbeiter")
-        default: return ""
-        }
-    }
-
-    /// Kurzstand unter dem Namen und Zahl dessen, was offen ist (wie Android).
-    private func kurzstand(_ schluessel: String) -> (detail: String, anzahl: Int) {
-        let access = model.access
-        switch schluessel {
-        case "daten":
-            return (model.profile?.isOrganization == true ? tr("Anschrift, Kontakt, Mitgliedschaft") : tr("Anschrift, Telefonnummer, Mitgliedschaft"), 0)
-        case "rechnungen":
-            return (model.invoices?.summary ?? "", model.invoices?.openCount ?? 0)
-        case "nachweise":
-            return (feeProofSummary(due: access?.feeProofsDue ?? 0), access?.feeProofsDue ?? 0)
-        case "bestellungen":
-            return (model.orders?.summary ?? "", model.orders?.openCount ?? access?.ordersOpen ?? 0)
-        case "verzehrkonto":
-            return (tabSummary(access?.tabsBalance), 0)
-        case "auslagen":
-            return (model.expenses?.summary ?? "", model.expenses?.claims.filter(\.asksMe).count ?? access?.expensesQuestions ?? 0)
-        case "mannschaften":
-            return (teamsSummary(access?.teamsOpen ?? 0), access?.teamsOpen ?? 0)
-        case "training":
-            return (access?.trainingHint ?? "", access?.trainingCheckin ?? 0)
-        case "ergebnisse":
-            return (access?.hasEntries == true ? tr("Meldungen, Plätze, Werte und Titel") : tr("Meine Ergebnisse und Ranglisten"), 0)
-        case "abwesenheiten":
-            return (tr("Wann du nicht mitspielen kannst"), 0)
-        case "helferdienste":
-            return (tr("Dienste übernehmen und absagen"), 0)
-        case "belegung":
-            return (tr("Vereinsheim, Räume oder Material anfragen"), 0)
-        case "versammlungen":
-            return (model.meetings.map(versammlungenKurz) ?? "", model.meetings?.upcoming.count ?? 0)
-        case "dokumente":
-            return (trn("1 Dokument", "{n} Dokumente", model.documents?.count ?? 0), 0)
-        case "mitarbeiter":
-            return (tr("Für wen die Firma zahlt"), 0)
-        default:
-            return ("", 0)
-        }
-    }
-
-    /// Seite hinter einer Zeile.
-    @ViewBuilder
-    private func ziel(_ schluessel: String) -> some View {
-        switch schluessel {
-        case "daten":
-            IchSeite(titel: tr("Meine Daten")) {
-                if let profile = model.profile { MeineDaten(profile: profile) }
-                if let cancellation = model.profile?.cancellation, cancellation.shown { KuendigungAbschnitt(info: cancellation) }
-            }
-        case "rechnungen":
-            IchSeite(titel: tr("Rechnungen"), dateien: true) {
-                if let invoices = model.invoices { MeineRechnungen(list: invoices, ueberschrift: false) }
-                if let mandate = model.mandate { MeinMandat(state: mandate) }
-            }
-        case "nachweise": BeitragsnachweiseView()
-        case "bestellungen": BestellungenView()
-        case "verzehrkonto": VerzehrkontoView()
-        case "auslagen": AuslagenView()
-        case "training": TrainingView()
-        case "mannschaften": MannschaftenView()
-        case "ergebnisse": ErgebnisseView()
-        case "abwesenheiten": AbwesenheitenView()
-        case "belegung": BelegungView()
-        case "versammlungen": VersammlungenView()
-        case "dokumente": DokumenteView()
-        case "mitarbeiter": MitarbeiterView()
-        default: EmptyView()
-        }
-    }
-
     @ViewBuilder
     private func zeile(_ schluessel: String) -> some View {
-        let stand = kurzstand(schluessel)
-        if schluessel == "helferdienste" {
-            Zeile(titel: titel(schluessel), detail: stand.detail, symbol: IchGruppe.symbol(schluessel), anzahl: stand.anzahl, aktion: { showHelpers = true })
-        } else {
-            NavigationLink {
-                ziel(schluessel)
-            } label: {
-                Zeile(titel: titel(schluessel), detail: stand.detail, symbol: IchGruppe.symbol(schluessel), anzahl: stand.anzahl, verweis: true)
-            }
-            .buttonStyle(.plain)
-            .id(schluessel)
-        }
+        BereichZeile(schluessel: schluessel) { showHelpers = true }
     }
 
     var body: some View {
@@ -249,10 +124,9 @@ struct AusweisView: View {
                             WalletKnopf()
                         }
                     }
-                    // Die Kacheln der Startseite stehen im Reiter „Start“. Die Verwaltung steht hier nur,
-                    // wenn sie nicht selbst Reiter ist (dann gleich unter dem Ausweis, IOS-17).
-                    if let units = model.adminOverview?.allUnits, !units.isEmpty,
-                       Zustand.fuenfterReiter(model.fuenfteReiter, wahl: Demo.active ? Demo.tab : wahl) != "verwaltung" {
+                    // Die Kacheln der Startseite stehen im Reiter „Start“. Die Verwaltung steht gleich
+                    // unter dem Ausweis (IOS-17); einen eigenen Reiter hat sie nicht mehr.
+                    if let units = model.adminOverview?.allUnits, !units.isEmpty {
                         Karte {
                             NavigationLink { VerwaltungView() } label: {
                                 Zeile(titel: tr("Verwaltung"), detail: units.map(\.name).joined(separator: ", "), symbol: .verwaltung, verweis: true)
@@ -261,9 +135,9 @@ struct AusweisView: View {
                         }
                         .padding(.top, Design.Abstand.klein)
                     }
-                    // „Mein Bereich“ in vier Gruppen als Karten mit Zeilen wie in der Android-App
-                    // (UX-Evaluation 04.12.2026); Pinnwand und Umfragen stehen im Reiter „Neues“
-                    ForEach(IchGruppe.gruppen(vorhanden), id: \.gruppe) { eintrag in
+                    // Geld und Meine Daten als Karten mit Zeilen wie in der Android-App; Mitmachen,
+                    // Versammlungen und Dokumente im Reiter „Verein“, Pinnwand und Umfragen in „Neues“
+                    ForEach(Vereinsreiter.ichGruppen(model.ichVorhanden), id: \.gruppe) { eintrag in
                         Abschnittstitel(eintrag.gruppe.titel).padding(.top, Design.Abstand.mittel)
                         Karte {
                             ForEach(Array(eintrag.bereiche.enumerated()), id: \.element) { nummer, schluessel in
@@ -290,7 +164,7 @@ struct AusweisView: View {
             .navigationDestination(isPresented: $showBookings) { BelegungView() }
             .navigationDestination(isPresented: $showAbsences) { AbwesenheitenView() }
             .navigationDestination(isPresented: $showAccount) { KontoView() }
-            .navigationDestination(isPresented: $showInvoices) { ziel("rechnungen") }
+            .navigationDestination(isPresented: $showInvoices) { BereichSeite(schluessel: "rechnungen") }
             .navigationDestination(isPresented: $showAdmin) { VerwaltungView() }
             .sheet(isPresented: $showHelpers) { AufgabenView(helfer: true) }
             .refreshable { await model.refreshIch() }

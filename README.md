@@ -42,9 +42,9 @@ mit der HUBIplan-Instanz des eigenen Vereins, nie mit einem fremden Dienst.
   `Font.hubi(.body)` liefert sie in den Stufen des Systems. Seiten setzen sich aus den
   Bausteinen in `App/HUBIplan/Bausteine.swift` zusammen (`Karte`, `Abschnittstitel`, `Zeile`,
   `Zaehler`, `Leerzustand`, `Platzhalter`, `SymbolBild`).
-- **Reiter wie in der Android-App:** Start, Termine, Neues, Ich und ein fünfter je Rolle
-  (Verwaltung, sonst Noten, sonst Aufgaben; `Zustand.fuenfterReiter`, wählbar unter „Mein Konto ›
-  Einstellungen“). Was nicht in der Leiste steht, ist auf „Start“ unter „Schnell erreichbar“.
+- **Reiter wie in der Android-App, für alle gleich:** Start, Termine, Neues, Verein (Mitmachen,
+  Noten, Aufgaben, Versammlungen, Dokumente) und Ich (Ausweis, Verwaltung, Geld, Meine Daten);
+  Regeln in `Vereinsreiter`, dieselben Fälle wie Android `VereinsreiterTest`.
 - **Konten ohne Mitgliederbereich** (Rolle ohne eigene Mitgliedschaft, Einheit nur mit
   Kassenbuch): Die Leiste zeigt die Verwaltung, nämlich Start, bis zu drei Reiter aus den Rechten
   und Ich (`VerwaltungReiter`, gleiche Regel wie in der Android-App). Braucht am Server die

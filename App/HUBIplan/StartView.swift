@@ -3,14 +3,12 @@ import SwiftUI
 
 /// Reiter der Leiste: Beschriftung und Symbol aus dem gemeinsamen Symbolsatz beider Apps.
 enum Reiter {
-    /// Eigene Wahl für den fünften Reiter (Name des Reiters); leer = Vorgabe je Rolle
-    static let wahlSchluessel = "fuenfterReiter"
-
     static func titel(_ reiter: String) -> String {
         switch reiter {
         case "start": return tr("Start")
         case "termine": return tr("Termine")
         case "mitteilungen": return tr("Neues")
+        case "verein": return tr("Verein")
         case "ausweis": return tr("Ich")
         case "verwaltung": return tr("Verwaltung")
         case "noten": return tr("Noten")
@@ -24,6 +22,7 @@ enum Reiter {
         case "start": return .start
         case "termine": return .termine
         case "mitteilungen": return .neues
+        case "verein": return .mitglieder
         case "ausweis": return .ich
         case "verwaltung": return .verwaltung
         case "noten": return .noten
@@ -69,40 +68,6 @@ extension AppModel {
         let unit = units.first { $0.key == einheit } ?? units[0]
         return VerwaltungReiter.reiter(unit.sections, unit.menuGroups)
     }
-
-    /// Bereiche dieses Kontos für den fünften Reiter, in der Reihenfolge der Vorgabe. Erst wenn
-    /// feststeht, ob das Konto verwalten darf (Übersicht gelesen, gemerkt oder ohne Netz); sonst
-    /// stünde dort kurz „Noten“, bevor „Verwalten“ es verdrängt, und ein Direktsprung auf
-    /// „Verwalten“ landete auf „Start“ (Simulator-Prüfung 09.12.2026).
-    var fuenfteReiter: [String] {
-        guard Zustand.fuenfterBekannt(verwaltungGelesen: adminLoaded || adminOverview != nil, ohneNetz: offlineSince != nil) else { return [] }
-        return Zustand.fuenfteReiter(
-            verwaltung: adminOverview?.zeigtVerwaltung ?? false,
-            noten: accesses.contains { $0.hasScores },
-            aufgaben: accesses.contains { $0.hasTodos || $0.hasHelpers }
-        )
-    }
-}
-
-/// „Mein Konto › Einstellungen“: welcher Bereich unten in der Leiste steht.
-struct FuenfterReiterWahl: View {
-    @EnvironmentObject private var model: AppModel
-    @AppStorage(Reiter.wahlSchluessel) private var wahl = ""
-
-    var body: some View {
-        Section {
-            Picker(tr("Fünfter Reiter"), selection: Binding(
-                get: { Zustand.fuenfterReiter(model.fuenfteReiter, wahl: wahl) ?? "" },
-                set: { wahl = $0 }
-            )) {
-                ForEach(model.fuenfteReiter, id: \.self) { reiter in
-                    Text(Reiter.titel(reiter)).tag(reiter)
-                }
-            }
-        } footer: {
-            Text(tr("Welcher Bereich unten in der Leiste steht. Die anderen erreichst du über „Start“."))
-        }
-    }
 }
 
 /// Einstellung „Darstellung“: wie das Gerät, hell oder dunkel.
@@ -120,21 +85,13 @@ struct DarstellungWahl: View {
 }
 
 /// Reiter „Start“ (Gestaltung „Frisch mobil“): der nächste Termin mit Zusage und Absage, was
-/// gerade auf dich wartet, die Kacheln der Startseite und kurze Wege zu den Bereichen, die nicht
-/// in der Leiste stehen.
+/// gerade auf dich wartet, die Kacheln der Startseite und der Ausweis.
 struct StartView: View {
     @EnvironmentObject private var model: AppModel
     @Binding var tab: String
-    /// Bereiche, die auf diesem Gerät nicht in der Leiste stehen
-    let weitere: [String]
     @State private var path: [String] = []
-    @State private var blatt: Blatt?
     /// Stand der Einführung, den dieses Gerät schon geschlossen hat
     @AppStorage("einfuehrung_gesehen") private var einfuehrungGesehen = 0
-
-    private struct Blatt: Identifiable {
-        let id: String
-    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -220,17 +177,6 @@ struct StartView: View {
                 }
                 Section {
                     StartZeile(titel: tr("Ausweis zeigen"), symbol: .ausweis) { tab = "ausweis" }
-                    ForEach(weitere, id: \.self) { reiter in
-                        if reiter == "verwaltung" {
-                            NavigationLink {
-                                VerwaltungView()
-                            } label: {
-                                StartMarke(titel: Reiter.titel(reiter), symbol: Reiter.symbol(reiter))
-                            }
-                        } else {
-                            StartZeile(titel: Reiter.titel(reiter), symbol: Reiter.symbol(reiter)) { blatt = Blatt(id: reiter) }
-                        }
-                    }
                 } header: {
                     Text(tr("Schnell erreichbar"))
                 }
@@ -246,10 +192,6 @@ struct StartView: View {
             .zugangsWahl()
             .refreshable { await model.refresh() }
             .lesebreite()
-        }
-        // Noten und Aufgaben bringen ihre eigene Navigation mit: als Blatt über „Start“
-        .sheet(item: $blatt) { blatt in
-            if blatt.id == "noten" { NotenView() } else { AufgabenView() }
         }
     }
 }

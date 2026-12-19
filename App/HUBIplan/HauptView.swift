@@ -5,16 +5,13 @@ struct HauptView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.scenePhase) private var phase
     /// „Mein Konto“ liegt im Reiter „Ich“ (das iPhone zeigt höchstens fünf Reiter)
-    @State private var tab = Demo.active ? (Demo.tab == "konto" ? "ausweis" : Demo.tab) : "start"
-    /// Eigene Wahl für den fünften Reiter („Mein Konto › Einstellungen“); leer = Vorgabe je Rolle
-    @AppStorage(Reiter.wahlSchluessel) private var wahl = ""
+    /// Vorführmodus: Noten und Aufgaben öffnet der Reiter „Verein“, die Verwaltung der Reiter „Ich“
+    @State private var tab = Demo.active ? (Demo.tab == "konto" ? "ausweis" : Vereinsreiter.leistenReiter(Demo.tab)) : "start"
     /// Zuletzt gewählter Reiter, übersteht das Beenden durch das System (UX-Audit 16.11., IOS-25)
     @SceneStorage("gewaehlterReiter") private var savedTab = ""
 
-    /// Vorführmodus: der verlangte Bereich steht in der Leiste, damit das Bildschirmfoto ihn zeigt
-    private var gewaehlt: String { Demo.active ? Demo.tab : wahl }
-    private var fuenfter: String? { Zustand.fuenfterReiter(model.fuenfteReiter, wahl: gewaehlt) }
-    private var availableTabs: [String] { Zustand.leiste(model.fuenfteReiter, wahl: gewaehlt) }
+    /// Dieselben fünf Reiter für alle (Richtung „Heute und Verein“)
+    private var availableTabs: [String] { Zustand.festeReiter }
     @State private var exportURL: URL?
     /// Nur Verwaltung: gewählte Einheit, nach ihr richten sich die Reiter
     @State private var verwaltungEinheit: String?
@@ -73,8 +70,8 @@ struct HauptView: View {
                     .tabItem { Reiter.marke("ausweis") }
                     .tag("v:\(VerwaltungReiter.ich)")
             } else {
-            // Reiter wie in der Android-App: Start, Termine, Neues, Ich und ein fünfter je Rolle
-            StartView(tab: $tab, weitere: Zustand.weitereReiter(model.fuenfteReiter, wahl: gewaehlt))
+            // Reiter wie in der Android-App: Start, Termine, Neues, Verein, Ich, für alle gleich
+            StartView(tab: $tab)
                 .tabItem { Reiter.marke("start") }
                 .tag("start")
             if model.ohneInhalt {
@@ -91,31 +88,14 @@ struct HauptView: View {
                 // Zahl der ungelesenen Mitteilungen (IOS-22, wie Android AND-15)
                 .badge(model.unreadCirculars.count)
                 .tag("mitteilungen")
+            VereinView()
+                .tabItem { Reiter.marke("verein") }
+                .tag("verein")
             AusweisView()
                 .tabItem { Reiter.marke("ausweis") }
                 .tag("ausweis")
             }
-            if fuenfter == "verwaltung" {
-                NavigationStack { VerwaltungView() }
-                    .tabItem { Reiter.marke("verwaltung") }
-                    .tag("verwaltung")
             }
-            if fuenfter == "noten" {
-                NotenView()
-                    .tabItem { Reiter.marke("noten") }
-                    .tag("noten")
-            }
-            if fuenfter == "aufgaben" {
-                AufgabenView()
-                    .tabItem { Reiter.marke("aufgaben") }
-                    .tag("aufgaben")
-            }
-            }
-        }
-        // Der fünfte Reiter wechselt (Rechte geladen, andere Wahl): nicht auf einem Reiter bleiben, den es nicht mehr gibt
-        .onChange(of: fuenfter) { _, _ in
-            if let neu = Reiterfuehrung.leistenKorrektur(tab: tab, nurVerwaltung: model.nurVerwaltung, leiste: availableTabs) { tab = neu }
-            reiterPruefen()
         }
         .onChange(of: model.nurVerwaltung) { _, _ in reiterPruefen() }
         .onChange(of: model.ohneInhalt) { _, leer in
@@ -126,7 +106,10 @@ struct HauptView: View {
             model.checkStaleQuarantine()
             await model.refresh()
             // Nur, solange niemand schon einen anderen Reiter gewählt hat
-            if !Demo.active, tab == "start", !model.nurVerwaltung { tab = Zustand.reiter(savedTab, available: availableTabs, fallback: tab) }
+            // Ein früher eigener Reiter (Noten, Aufgaben, Verwaltung) führt zu „Verein“ oder „Ich“
+            if !Demo.active, tab == "start", !model.nurVerwaltung {
+                tab = Zustand.reiter(Vereinsreiter.leistenReiter(savedTab), available: availableTabs, fallback: tab)
+            }
             reiterPruefen()
         }
         .onChange(of: tab) { _, new in if !Demo.active { savedTab = new } }
@@ -651,9 +634,6 @@ private struct KontoUnterseite: View {
                         Button(tr("Konto und Daten löschen")) { deleteInfo = true }
                     }
                 case .einstellungen:
-                if model.fuenfteReiter.count > 1 {
-                    FuenfterReiterWahl()
-                }
                 DarstellungWahl()
                 Section {
                     Toggle(tr("Termine in den Kalender des Geräts übernehmen"), isOn: Binding(
