@@ -68,6 +68,23 @@ extension AppModel {
         let unit = units.first { $0.key == einheit } ?? units[0]
         return VerwaltungReiter.reiter(unit.sections, unit.menuGroups)
     }
+
+    /// „Bereich merken“: Ablage des zuletzt gewählten Reiters der Verwaltung je Konto und Einheit
+    private func reiterAblage(einheit: String?) -> String? {
+        guard let units = adminOverview?.allUnits, !units.isEmpty else { return nil }
+        let unit = units.first { $0.key == einheit } ?? units[0]
+        return "verwaltungReiter:\(account?.id ?? ""):\(account?.server ?? ""):\(unit.key)"
+    }
+
+    /// Reiter beim Öffnen der Verwaltung: der zuletzt gewählte, sonst „Zu tun“ (wie Android).
+    func gemerkterReiter(einheit: String?) -> String {
+        VerwaltungReiter.startReiter(gemerkt: reiterAblage(einheit: einheit).flatMap { UserDefaults.standard.string(forKey: $0) })
+    }
+
+    func reiterMerken(_ key: String, einheit: String?) {
+        guard VerwaltungReiter.merkbar(key), let ablage = reiterAblage(einheit: einheit) else { return }
+        UserDefaults.standard.set(key, forKey: ablage)
+    }
 }
 
 /// Einstellung „Darstellung“: wie das Gerät, hell oder dunkel.

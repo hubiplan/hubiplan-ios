@@ -693,6 +693,13 @@ public struct AdminClient: Sendable {
         return list.items
     }
 
+    /// Anlasskarten oben in „Zu tun“: was heute ansteht. Untereinheiten und ältere Server: keine.
+    public func heute() async -> [AnlassItem] {
+        if unit.isDepartment { return [] }
+        let list: AnlassListe? = try? await api.expect("GET", base + "today/")
+        return list?.items ?? []
+    }
+
     /// `status`: "aktiv", "ehemalig" oder "alle" (Filter wie im Browser).
     /// Untereinheiten kennen den Filter nicht (dort nur die aktuellen Mitglieder).
     public func members(search: String, page: Int = 1, status: String = "aktiv") async throws -> MemberPage {
