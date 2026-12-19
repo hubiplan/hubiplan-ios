@@ -24,6 +24,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var accounts = AccountList()
     /// Ein weiteres Konto wird gerade verbunden (Blatt über „Mein Konto“)
     @Published var adding = false
+    /// Arbeitsbereich Verwaltung gewählt (Richtung „Heute und Verein“, Etappe N3)
+    @Published var arbeitsbereichVerwaltung = false
     /// Alte Vorgänge in der Quarantäne (älter als 90 Tage): Rückfrage mit Export (FQ24, APP-04)
     @Published var staleQuarantine = 0
     @Published var accesses: [PortalAccess] = []

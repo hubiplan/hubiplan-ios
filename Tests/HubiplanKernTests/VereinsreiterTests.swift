@@ -61,4 +61,12 @@ final class VereinsreiterTests: XCTestCase {
         XCTAssertEqual(Vereinsreiter.leistenReiter("verwaltung"), "ausweis")
         XCTAssertEqual(Vereinsreiter.leistenReiter("termine"), "termine")
     }
+
+    /// N3: Verwaltung als eigener Arbeitsbereich mit eigener Leiste (wie Android `verwaltungsModus`).
+    func testVerwaltungAlsArbeitsbereich() {
+        XCTAssertTrue(VerwaltungReiter.modus(nurVerwaltung: true, gewaehlt: false, verwaltet: true))
+        XCTAssertTrue(VerwaltungReiter.modus(nurVerwaltung: false, gewaehlt: true, verwaltet: true))
+        XCTAssertFalse(VerwaltungReiter.modus(nurVerwaltung: false, gewaehlt: true, verwaltet: false))
+        XCTAssertFalse(VerwaltungReiter.modus(nurVerwaltung: false, gewaehlt: false, verwaltet: true))
+    }
 }

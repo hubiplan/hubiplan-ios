@@ -124,14 +124,16 @@ struct AusweisView: View {
                             WalletKnopf()
                         }
                     }
-                    // Die Kacheln der Startseite stehen im Reiter „Start“. Die Verwaltung steht gleich
-                    // unter dem Ausweis (IOS-17); einen eigenen Reiter hat sie nicht mehr.
+                    // Die Kacheln der Startseite stehen im Reiter „Start“. Gleich unter dem Ausweis
+                    // (IOS-17) wechselt „Verwaltung“ in den Arbeitsbereich Verwaltung mit eigener Leiste.
                     if let units = model.adminOverview?.allUnits, !units.isEmpty {
                         Karte {
-                            NavigationLink { VerwaltungView() } label: {
-                                Zeile(titel: tr("Verwaltung"), detail: units.map(\.name).joined(separator: ", "), symbol: .verwaltung, verweis: true)
-                            }
-                            .buttonStyle(.plain)
+                            Zeile(
+                                titel: tr("Verwaltung"),
+                                detail: units.map(\.name).joined(separator: ", "),
+                                symbol: .verwaltung,
+                                aktion: { model.arbeitsbereichVerwaltung = true }
+                            )
                         }
                         .padding(.top, Design.Abstand.klein)
                     }

@@ -44,7 +44,9 @@ mit der HUBIplan-Instanz des eigenen Vereins, nie mit einem fremden Dienst.
   `Zaehler`, `Leerzustand`, `Platzhalter`, `SymbolBild`).
 - **Reiter wie in der Android-App, für alle gleich:** Start, Termine, Neues, Verein (Mitmachen,
   Noten, Aufgaben, Versammlungen, Dokumente) und Ich (Ausweis, Verwaltung, Geld, Meine Daten);
-  Regeln in `Vereinsreiter`, dieselben Fälle wie Android `VereinsreiterTest`.
+  Regeln in `Vereinsreiter`, dieselben Fälle wie Android `VereinsreiterTest`. „Verwaltung“ unter
+  „Ich“ wechselt in den Arbeitsbereich Verwaltung mit eigener Leiste („Zu tun“, Bereiche der
+  Rechte, „Mitglied“ zurück; `VerwaltungReiter.modus`).
 - **Konten ohne Mitgliederbereich** (Rolle ohne eigene Mitgliedschaft, Einheit nur mit
   Kassenbuch): Die Leiste zeigt die Verwaltung, nämlich Start, bis zu drei Reiter aus den Rechten
   und Ich (`VerwaltungReiter`, gleiche Regel wie in der Android-App). Braucht am Server die
