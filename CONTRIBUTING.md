@@ -30,6 +30,10 @@ willkommen. Contributions in English are welcome as well.
 Hinweise zum Stil:
 
 - Oberfläche, Dokumentation und Commit-Nachrichten sind **deutsch**, in einfacher Sprache.
+- Namen im Code: **Fachbegriffe deutsch**, wie Vereine sie sagen (`auskunft`, `beitragslauf`,
+  `ueberweisung`), **technische Begriffe englisch** (`view`, `serializer`, `cache`, `retry`).
+  Das gilt für neue Namen; bestehende werden nicht eigens umbenannt, nur wenn ohnehin an der
+  Stelle gearbeitet wird.
 - Alles, was ohne Oberfläche prüfbar ist, gehört in den Kern `HubiplanKern`; er baut und
   testet auch unter Linux. Die Oberfläche (`App/`) braucht macOS.
 - Die App spricht nur mit der HUBIplan-Instanz des Mitglieds (`/api/app/v1/`,
