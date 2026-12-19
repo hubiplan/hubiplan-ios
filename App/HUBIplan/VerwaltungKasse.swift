@@ -108,6 +108,8 @@ struct KassenbuchView: View {
     let unit: AdminUnit
     /// Von „Neu“ auf der Startliste: gleich das Formular öffnen (nur Quittung und Buchung)
     var neu: NeuAktion?
+    /// Von der Anlasskarte „Kasse öffnen“: die Quittung gleich im Kassenmodus (V9)
+    var kasseSofort = false
     @State private var neuGezeigt = false
     @State private var accounts: [FinanceAccount]?
     /// Buchungen dieser Einheit, die noch nicht gesendet sind
@@ -412,7 +414,12 @@ struct KassenbuchView: View {
         if Demo.active, Demo.section == "neuebuchung" { creating = true }
         if let neu, !neuGezeigt, unit.canEditFinance {
             neuGezeigt = true
-            if neu == .quittung { receipt = true } else { creating = true }
+            if neu == .quittung {
+                quittungKasse = kasseSofort
+                receipt = true
+            } else {
+                creating = true
+            }
         }
         if Demo.active, Demo.section == "quittung", finishedDemo == false {
             finishedDemo = true

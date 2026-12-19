@@ -332,6 +332,9 @@ private struct VerwaltungStart: View {
     @State private var suche = ""
     /// Unter „Neu“ gewählt: öffnet den Bereich gleich mit dem Formular
     @State private var neu: NeuAktion?
+    /// Anlasskarten oben in „Zu tun“ (Teile aus Konzept C) und der gewählte Schritt
+    @State private var anlaesse: [AnlassItem] = []
+    @State private var anlassZiel: AnlassZiel?
     /// Reiter der Leiste (Konto ohne Mitgliederbereich); nil: die ganze Startliste
     var reiter: VerwaltungReiter?
 
@@ -434,6 +437,16 @@ private struct VerwaltungStart: View {
                     .listRowInsets(EdgeInsets())
                 }
             }
+            // Was heute ansteht, mit dem Schritt dazu (nur auf „Zu tun“)
+            if kopf.kacheln, !anlaesse.isEmpty {
+                Section {
+                    ForEach(anlaesse) { item in
+                        AnlassKarte(item: item) { schritt in anlassZiel = AnlassZiel(item: item, schritt: schritt) }
+                    }
+                } header: {
+                    AbschnittKopf(tr("Was heute ansteht"))
+                }
+            }
             if kopf.offenePunkte {
                 Section {
                     NavigationLink {
@@ -522,6 +535,14 @@ private struct VerwaltungStart: View {
             case .aufgabe: AufgabenVerwaltungView(unit: unit, neu: true)
             }
         }
+        .navigationDestination(item: $anlassZiel) { ziel in
+            switch ziel.schritt {
+            case .termin: TerminVerwaltungView(unit: unit, id: ziel.item.eventId, occurrence: ziel.item.originalStart)
+            case .versammlung: VersammlungLeitenView(unit: unit, id: ziel.item.meetingId ?? 0)
+            case .einlass: EinlassView(unit: unit, eventId: ziel.item.eventId)
+            case .kasse: KassenbuchView(unit: unit, neu: .quittung, kasseSofort: true)
+            }
+        }
         .navigationDestination(isPresented: $showMembers) { MitgliederView(unit: unit) }
         .navigationDestination(isPresented: $showTasks) { OffenePunkteView(unit: unit) }
         .navigationDestination(isPresented: $showOccasions) { AnlaesseView(unit: unit) }
@@ -563,8 +584,61 @@ private struct VerwaltungStart: View {
 
     private func load() async {
         open = nil
+        // Anlasskarten nur auf „Zu tun“; ältere Server liefern keine
+        anlaesse = oben.istStart && !unit.isDepartment ? (await model.verwaltung(unit) { await $0.heute() } ?? []) : []
         guard unit.sections.contains(.tasks) else { return }
         open = await model.verwaltung(unit) { try await $0.tasks().count }
+    }
+}
+
+/// Gewählter Schritt einer Anlasskarte (Ziel der Navigation).
+private struct AnlassZiel: Hashable, Identifiable {
+    let item: AnlassItem
+    let schritt: AnlassSchritt
+    var id: String { "\(item.id)-\(schritt.rawValue)" }
+
+    static func == (a: AnlassZiel, b: AnlassZiel) -> Bool { a.id == b.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+}
+
+/// Anlasskarte: wann, Titel, darunter Einlass und Kasse als Knöpfe. Ein Tipp auf die Karte öffnet
+/// den Termin oder die Versammlung (`Anlass.ziel`), wie in der Android-App.
+private struct AnlassKarte: View {
+    let item: AnlassItem
+    let waehlen: (AnlassSchritt) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Design.Abstand.eng) {
+            Button {
+                waehlen(Anlass.ziel(item))
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(Anlass.wann(item)).font(.hubi(.caption)).foregroundStyle(Color.accentColor)
+                    Text(item.title).font(.hubi(.headline))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Anlass.label(Anlass.ziel(item)))
+            let knoepfe = Anlass.knoepfe(item)
+            if !knoepfe.isEmpty {
+                HStack(spacing: Design.Abstand.eng) {
+                    ForEach(knoepfe, id: \.self) { k in
+                        Button {
+                            waehlen(k)
+                        } label: {
+                            HStack(spacing: 6) {
+                                SymbolBild(k == .kasse ? .kassenbuch : .einlass, groesse: 18)
+                                Text(Anlass.label(k)).lineLimit(1).minimumScaleFactor(0.8)
+                            }
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 4)
     }
 }
 

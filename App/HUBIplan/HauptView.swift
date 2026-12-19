@@ -122,7 +122,8 @@ struct HauptView: View {
         .onChange(of: model.nurVerwaltung) { _, _ in reiterPruefen() }
         // In den Arbeitsbereich Verwaltung und zurück
         .onChange(of: model.arbeitsbereichVerwaltung) { _, an in
-            tab = an ? "v:\(VerwaltungReiter.start)" : "start"
+            // Bereich merken: dort weiter, wo die Verwaltung zuletzt war
+            tab = an ? "v:\(model.gemerkterReiter(einheit: verwaltungEinheit))" : "start"
             reiterPruefen()
         }
         .onChange(of: model.ohneInhalt) { _, leer in
@@ -136,6 +137,8 @@ struct HauptView: View {
             // Ein früher eigener Reiter (Noten, Aufgaben, Verwaltung) führt zu „Verein“ oder „Ich“
             if !Demo.active, tab == "start", !model.nurVerwaltung {
                 tab = Zustand.reiter(Vereinsreiter.leistenReiter(savedTab), available: availableTabs, fallback: tab)
+            } else if !Demo.active, model.nurVerwaltung, tab == "start" || tab == "v:\(VerwaltungReiter.start)" {
+                tab = "v:\(model.gemerkterReiter(einheit: verwaltungEinheit))"
             }
             reiterPruefen()
         }
@@ -145,6 +148,7 @@ struct HauptView: View {
                 model.arbeitsbereichVerwaltung = false
                 return
             }
+            if new.hasPrefix("v:"), !Demo.active { model.reiterMerken(String(new.dropFirst(2)), einheit: verwaltungEinheit) }
             if !Demo.active { savedTab = new }
         }
         // Alte Vorgänge aus beendeten Verbindungen (APP-04, FQ24): exportieren oder löschen
