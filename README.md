@@ -59,6 +59,12 @@ mit der HUBIplan-Instanz des eigenen Vereins, nie mit einem fremden Dienst.
 - **Einführung:** „Start“ zeigt nach dem Umbau einmal die Karte „So findest du dich zurecht“
   (`Einfuehrung.zeigt`; der Stand steht in den Einstellungen des Geräts, eine höhere Zahl zeigt
   sie allen noch einmal).
+- **Suche auf „Start“:** „In der App suchen“ findet ab zwei Zeichen Bereiche (auch über
+  Stichworte wie „Protokoll“), Termine und Mitteilungen auf dem Gerät, höchstens fünf je Gruppe
+  (`AppSuche`, wie Android `AppSuche.kt`).
+- **Details als Blatt:** Termin und Mitteilung öffnen auf dem iPhone als Blatt mit Rastpunkten
+  über der Liste (`ListeDetail(blatt: true)`, `Zweispaltig.alsBlatt`); auf dem iPad bleibt die
+  Liste links stehen.
 - **„Neues“** fasst Mitteilungen, Pinnwand und Umfragen zusammen (`Neues.teile`); **„Ich“** zeigt
   den Ausweis und „Mein Bereich“ in vier Gruppen: Geld, Mitmachen, Verein, Meine Daten
   (`IchGruppe.gruppen`). Unter „Mein Konto › Einstellungen“ lässt sich die Darstellung wählen: wie

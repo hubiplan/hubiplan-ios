@@ -29,24 +29,7 @@ extension AppModel {
     }
 
     static func ichTitel(_ schluessel: String) -> String {
-        switch schluessel {
-        case "daten": return tr("Meine Daten")
-        case "rechnungen": return tr("Rechnungen")
-        case "nachweise": return tr("Beitragsnachweise")
-        case "bestellungen": return tr("Bestellungen")
-        case "verzehrkonto": return tr("Verzehrkonto")
-        case "auslagen": return tr("Auslagen")
-        case "training": return tr("Training")
-        case "mannschaften": return tr("Mannschaften")
-        case "ergebnisse": return tr("Wettbewerbe")
-        case "abwesenheiten": return tr("Abwesenheiten")
-        case "helferdienste": return tr("Helferdienste")
-        case "belegung": return tr("Belegung")
-        case "versammlungen": return tr("Versammlungen")
-        case "dokumente": return tr("Dokumente")
-        case "mitarbeiter": return tr("Mitarbeiter")
-        default: return ""
-        }
+        AppSuche.titel(schluessel)
     }
 
     /// Kurzstand unter dem Namen und Zahl dessen, was offen ist (wie Android).

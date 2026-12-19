@@ -16,4 +16,11 @@ final class ZweispaltigTests: XCTestCase {
         XCTAssertEqual(Zweispaltig.pfad("termin-2"), ["termin-2"])
         XCTAssertEqual(Zweispaltig.pfad(Int?.none), [])
     }
+
+    /// Details als Blatt (V10), dieselben Fälle wie Android `BlattTest`.
+    func testBlattNurAufSchmalenBildschirmen() {
+        XCTAssertTrue(Zweispaltig.alsBlatt(breit: false, blatt: true))
+        XCTAssertFalse(Zweispaltig.alsBlatt(breit: true, blatt: true))
+        XCTAssertFalse(Zweispaltig.alsBlatt(breit: false, blatt: false))
+    }
 }

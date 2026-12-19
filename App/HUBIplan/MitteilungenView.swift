@@ -22,7 +22,7 @@ struct MitteilungenView: View {
     var body: some View {
         let teile = Neues.teile(pinnwand: model.access?.hasPinboard ?? false, umfragen: model.access?.hasSurveys ?? false)
         let teil = Neues.wahl(teile, wahl)
-        ListeDetail(path: $path, leer: tr("Mitteilung auswählen")) { auswahl in
+        ListeDetail(path: $path, leer: tr("Mitteilung auswählen"), blatt: true) { auswahl in
             Group {
                 switch teil {
                 case Neues.pinnwand: PinnwandView()
