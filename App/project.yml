@@ -6,6 +6,11 @@ options:
   deploymentTarget:
     iOS: "17.0"
   developmentLanguage: de
+settings:
+  base:
+    # App und Widgets tragen immer dieselbe Version
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
 packages:
   HubiplanKern:
     path: ..
@@ -17,6 +22,10 @@ targets:
       - HUBIplan
     dependencies:
       - package: HubiplanKern
+      # Widgets „Nächster Termin“ und „Ausweis“ (V7), in die App eingebettet
+      - target: HUBIplanWidgets
+    entitlements:
+      path: HUBIplan/HUBIplan.entitlements
     info:
       path: HUBIplan/Info.plist
       properties:
@@ -54,7 +63,31 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.hubiplan.app
-        MARKETING_VERSION: 0.1.0
-        CURRENT_PROJECT_VERSION: 1
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+  # Widgets auf dem Home-Bildschirm; teilen den Stand mit der App über die App-Gruppe
+  # group.de.hubiplan.app (im Apple-Konto für beide Bundle-IDs einzutragen)
+  HUBIplanWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+    dependencies:
+      - package: HubiplanKern
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Widgets/Widgets.entitlements
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: HUBIplan
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.hubiplan.app.widgets
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"

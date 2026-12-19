@@ -6,6 +6,7 @@
   Belegen und Auslagen, eigene Einträge), dienen nur der Funktion der App.
   Gründe für Required-Reason-APIs:
   - CA92.1: UserDefaults nur für Einstellungen dieser App (Kalender, Hinweise, Ansicht).
+  - 1C8F.1: UserDefaults der App-Gruppe, die nur App und eigene Widgets teilen (Stand der Widgets).
   - C617.1: Änderungszeit von Dateien im eigenen Container (Speicher.swift: Reihenfolge der
     Entwürfe).
 -->
@@ -74,6 +75,7 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
+				<string>1C8F.1</string>
 			</array>
 		</dict>
 		<dict>
