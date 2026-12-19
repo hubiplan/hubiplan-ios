@@ -21,8 +21,7 @@ public enum Reiterfuehrung {
         return tab == "konto" ? "start" : nil
     }
 
-    /// Der fünfte Reiter wechselt (Rechte entzogen, andere Wahl): nicht auf einem Reiter bleiben,
-    /// den es in der Leiste nicht mehr gibt.
+    /// Nicht auf einem Reiter bleiben, den es in der Leiste nicht (mehr) gibt.
     public static func leistenKorrektur(tab: String, nurVerwaltung: Bool, leiste: [String]) -> String? {
         if nurVerwaltung || leiste.contains(tab) { return nil }
         return "start"
