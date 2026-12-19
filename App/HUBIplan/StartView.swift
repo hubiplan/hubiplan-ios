@@ -175,7 +175,7 @@ struct StartView: View {
                     } else if model.loading {
                         Platzhalter(zeilen: 1)
                     } else {
-                        Text(tr("Keine Termine in den nächsten Monaten.")).foregroundStyle(.secondary)
+                        Leerzustand(symbol: .termine, text: tr("Keine Termine in den nächsten Monaten."))
                     }
                     Button(tr("Alle Termine")) { tab = "termine" }
                 } header: {

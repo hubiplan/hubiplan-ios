@@ -74,7 +74,7 @@ private struct MitteilungenListe: View {
                 }
             }
             if model.circulars.isEmpty && !model.loading && model.error == nil {
-                Text(tr("Noch keine Mitteilungen.")).foregroundStyle(.secondary)
+                Leerzustand(symbol: .mitteilung, text: tr("Noch keine Mitteilungen."))
             }
             ForEach(model.circulars) { item in
                 NavigationLink(value: item.id) {

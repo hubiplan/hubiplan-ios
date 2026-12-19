@@ -48,10 +48,10 @@
   }
  },
  "radius": {
-  "blatt": 12,
-  "gross": 8,
-  "klein": 4,
-  "normal": 6
+  "blatt": 28,
+  "gross": 20,
+  "klein": 8,
+  "normal": 12
  },
  "schrift": {
   "familie": "Inter",

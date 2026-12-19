@@ -221,7 +221,7 @@ struct TermineView: View {
                     Text(tr("Für dieses Konto gibt es in der App nichts: Es hat weder Zugang zum Mitgliederbereich noch etwas zu verwalten. Bitte wende dich an deinen Verein."))
                         .foregroundStyle(.secondary)
                 } else if model.events.isEmpty && !model.loading && model.error == nil {
-                    Text(tr("Keine Termine in den nächsten Monaten.")).foregroundStyle(.secondary)
+                    Leerzustand(symbol: .termine, text: tr("Keine Termine in den nächsten Monaten."))
                 }
                 if model.offerHints {
                     HinweisAngebot()

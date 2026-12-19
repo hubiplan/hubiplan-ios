@@ -81,7 +81,7 @@ struct AufgabenView: View {
             }
             .pickerStyle(.segmented)
             if shown.isEmpty && !model.loading {
-                Text(tr("Keine Aufgaben in dieser Ansicht.")).foregroundStyle(.secondary)
+                Leerzustand(symbol: .aufgaben, text: tr("Keine Aufgaben in dieser Ansicht."))
             }
             ForEach(shown) { todo in
                 NavigationLink(value: todo.id) {

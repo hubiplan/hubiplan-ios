@@ -257,7 +257,7 @@ struct SymbolKopf: View {
         SymbolBild(symbol, groesse: 20)
             .foregroundStyle(.tint)
             .frame(width: seite, height: seite)
-            .background(RoundedRectangle(cornerRadius: Design.radiusGross).fill(.tint.opacity(Design.getoent)))
+            .background(RoundedRectangle(cornerRadius: Design.radius).fill(.tint.opacity(Design.getoent)))
     }
 }
 
@@ -397,7 +397,7 @@ struct Platzhalter: View {
         VStack(alignment: .leading, spacing: Design.Abstand.mittel) {
             ForEach(0..<zeilen, id: \.self) { nummer in
                 HStack(spacing: Design.Abstand.mittel) {
-                    RoundedRectangle(cornerRadius: Design.radiusGross).fill(Color.hubiPlatzhalter)
+                    RoundedRectangle(cornerRadius: Design.radius).fill(Color.hubiPlatzhalter)
                         .frame(width: Design.symbolKopf, height: Design.symbolKopf)
                     VStack(alignment: .leading, spacing: Design.Abstand.klein) {
                         RoundedRectangle(cornerRadius: Design.radiusKlein).fill(Color.hubiPlatzhalter)

@@ -1,15 +1,15 @@
 import Foundation
 
-/// Design „Frisch“ (wie die Weboberfläche von HUBIplan und die Android-App): Zustände als
-/// Abzeichen in den Zustandsfarben der Weboberfläche, ruhige Rundungen und ein Datumskästchen
-/// vor Terminen. Die Werte folgen `frontend/src/theme/theme.css` in HUBIplan.
+/// Design „Frisch“ (wie die Android-App): Zustände als Abzeichen in den Zustandsfarben der
+/// Weboberfläche und ein Datumskästchen vor Terminen. Farben folgen `frontend/src/theme/theme.css`
+/// in HUBIplan; die Formen sind seit der Oberfläche „Heute und Verein“ runder als im Browser.
 public enum Design {
-    /// Rundungen in Punkten wie in der Weboberfläche (`--radius` 6, `--radius-lg` 8).
-    public static let radiusKlein = 4.0
-    public static let radius = 6.0
-    public static let radiusGross = 8.0
+    /// Rundungen in Punkten (`werte.json`: radius): Abzeichen und Felder, Kästchen, Karten.
+    public static let radiusKlein = 8.0
+    public static let radius = 12.0
+    public static let radiusGross = 20.0
     /// Blätter und Dialoge
-    public static let radiusBlatt = 12.0
+    public static let radiusBlatt = 28.0
 
     /// Abstände wie in der Android-App (`Abstand`) und der Werte-Datei `Gestaltung/werte.json`.
     public enum Abstand {
