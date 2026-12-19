@@ -224,7 +224,7 @@ struct TermineView: View {
         let offen = model.events.filter(\.responseMissing)
         // Ist alles beantwortet, zeigt die Liste wieder alle Termine
         let gefiltert = nurOffene && !offen.isEmpty
-        ListeDetail(path: $path, leer: tr("Termin auswählen")) { auswahl in
+        ListeDetail(path: $path, leer: tr("Termin auswählen"), blatt: true) { auswahl in
             HubiListe(selection: auswahl) {
                 if model.offlineSince != nil {
                     OfflineStand()

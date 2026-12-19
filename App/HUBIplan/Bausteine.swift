@@ -480,10 +480,14 @@ struct ListeDetail<Wert: Hashable, Liste: View, Detail: View>: View {
     @Binding var path: [Wert]
     /// Hinweis rechts, solange nichts gewählt ist
     let leer: String
+    /// Auf dem iPhone öffnet das Detail als Blatt über der Liste (V10), statt sie zu ersetzen.
+    var blatt = false
     @ViewBuilder var liste: (Binding<Wert?>?) -> Liste
     @ViewBuilder var detail: (Wert) -> Detail
     /// Die Liste bleibt auch im Hochformat neben dem Detail stehen, statt sich einzuklappen.
     @State private var spalten: NavigationSplitViewVisibility = .all
+    /// Rastpunkt des Blatts: zuerst ganz hoch, herunterziehen lässt es halb stehen
+    @State private var hoehe: PresentationDetent = .large
 
     var body: some View {
         if Zweispaltig.gilt(breit: breite == .regular) {
@@ -507,6 +511,21 @@ struct ListeDetail<Wert: Hashable, Liste: View, Detail: View>: View {
                 }
             }
             .navigationSplitViewStyle(.balanced)
+        } else if Zweispaltig.alsBlatt(breit: breite == .regular, blatt: blatt) {
+            // Die Liste schiebt nichts auf den Stapel: die Auswahl öffnet das Blatt
+            NavigationStack(path: Binding(get: { [] }, set: { path = Zweispaltig.pfad($0.first) })) {
+                liste(nil)
+            }
+            .sheet(isPresented: Binding(get: { !path.isEmpty }, set: { if !$0 { path = [] } })) {
+                if let wert = Zweispaltig.auswahl(path) {
+                    NavigationStack {
+                        detail(wert).id(wert)
+                    }
+                    .presentationDetents([.medium, .large], selection: $hoehe)
+                    .presentationDragIndicator(.visible)
+                    .onDisappear { hoehe = .large }
+                }
+            }
         } else {
             NavigationStack(path: $path) {
                 liste(nil).navigationDestination(for: Wert.self) { detail($0) }
