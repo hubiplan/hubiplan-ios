@@ -29,6 +29,8 @@ struct HubiplanApp: App {
             .environment(\.knopfSchrift, Color.vereinKnopfSchrift(model.vereinsTheme))
             // Eigene Wahl unter „Mein Konto“; nil folgt dem Gerät
             .preferredColorScheme(darstellung == Darstellung.hell ? .light : darstellung == Darstellung.dunkel ? .dark : nil)
+            // „Große Ansicht“ (V8): eine Stufe größer als das Gerät, Zeilen mindestens 56 Punkte
+            .modifier(GrosseAnsichtAnwenden())
             .environmentObject(model)
             .task { Hinweise.shared.attach(model) }
             .onOpenURL { url in

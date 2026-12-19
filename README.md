@@ -74,7 +74,8 @@ mit der HUBIplan-Instanz des eigenen Vereins, nie mit einem fremden Dienst.
 - **„Neues“** fasst Mitteilungen, Pinnwand und Umfragen zusammen (`Neues.teile`); **„Ich“** zeigt
   den Ausweis und „Mein Bereich“ in vier Gruppen: Geld, Mitmachen, Verein, Meine Daten
   (`IchGruppe.gruppen`). Unter „Mein Konto › Einstellungen“ lässt sich die Darstellung wählen: wie
-  das Gerät, hell oder dunkel.
+  das Gerät, hell oder dunkel. „Große Ansicht“ stellt „Dynamischer Text“ eine Stufe über das Gerät
+  (höchstens xxxLarge) und Zeilen auf mindestens 56 Punkte (`GrosseAnsicht`, wie Android).
 - **Verwaltung als Arbeitsplatz** (`VerwaltungStart.swift`): oben „Ausweis prüfen“ und „Neu“
   (Quittung, Buchung, Termin, Aufgabe je nach Rechten), darunter „Zu erledigen“ mit Zähler, die
   Kacheln und die Bereiche in denselben Gruppen und derselben Reihenfolge wie die

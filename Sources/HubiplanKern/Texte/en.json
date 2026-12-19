@@ -1652,5 +1652,7 @@
   "Dein nächster Termin mit Zusagen und Absagen": "Your next event with accept and decline",
   "Öffnet deinen Mitgliedsausweis": "Opens your membership card",
   "Für „{titel}“ zusagen?": "Accept “{titel}”?",
-  "Für „{titel}“ absagen?": "Decline “{titel}”?"
+  "Für „{titel}“ absagen?": "Decline “{titel}”?",
+  "Große Ansicht": "Large view",
+  "Größere Schrift und Knöpfe in der App, zusätzlich zur Schriftgröße des Geräts.": "Larger text and buttons in the app, on top of the device's text size."
 }

@@ -55,6 +55,10 @@
  },
  "schrift": {
   "familie": "Inter",
+  "grosseAnsicht": {
+   "text": 17,
+   "ziel": 56
+  },
   "stufen": {
    "klein": {
     "gewicht": 400,
