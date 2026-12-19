@@ -93,6 +93,21 @@ public enum Startseite {
     public static func offeneRueckmeldungen(_ termine: [Occurrence], ohne: Occurrence? = nil) -> Int {
         termine.filter { $0.responseMissing && $0.key != ohne?.key }.count
     }
+
+    /// Gruß oben auf „Start“ (moderner Look, wie Android `startGruss`): mit Vorname, sonst „Hallo“.
+    public static func gruss(vorname: String) -> String {
+        let name = vorname.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? tr("Hallo") : tr("Hallo {name}", ["name": name])
+    }
+
+    /// Datum über dem Gruß, ausgeschrieben („Samstag, 19. Dezember“; englisch „Saturday, 19 December“).
+    public static func datum(_ tag: Date, englisch: Bool = Texte.language == "en", timeZone: TimeZone = .current) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: englisch ? "en_GB" : "de_DE")
+        f.timeZone = timeZone
+        f.dateFormat = englisch ? "EEEE, d MMMM" : "EEEE, d. MMMM"
+        return f.string(from: tag)
+    }
 }
 
 struct EventList: Decodable {

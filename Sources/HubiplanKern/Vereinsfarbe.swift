@@ -40,8 +40,8 @@ public enum Vereinsfarbe {
 
     /// Flächen, auf denen die Farbe als Schrift stehen kann: Grund und Karte der Gestaltung und
     /// die gruppierten Listen von iOS.
-    public static func flaechen(dunkel: Bool) -> [String] {
-        let n = Design.neutral(dunkel: dunkel)
+    public static func flaechen(dunkel: Bool, primaer: String? = nil) -> [String] {
+        let n = Design.neutral(dunkel: dunkel, primaer: primaer)
         return dunkel
             ? [n.grund, n.karte, "#000000", "#1c1c1e", "#2c2c2e"]
             : [n.grund, n.karte, "#ffffff", "#f2f2f7"]
@@ -50,7 +50,8 @@ public enum Vereinsfarbe {
     /// Farbe für die Oberfläche (`.tint`) als `#rrggbb`.
     public static func tint(_ theme: ClubTheme?, dunkel: Bool) -> String {
         let roh = normalisiert(theme?.primary) ?? standard
-        let flaechen = flaechen(dunkel: dunkel)
+        // Auf dem mit der Vereinsfarbe getönten Grund (moderner Look) wie auf dem neutralen
+        let flaechen = flaechen(dunkel: dunkel) + flaechen(dunkel: dunkel, primaer: roh)
         return dunkel
             ? mitKontrast(mischen(roh, "#ffffff", 0.45), flaechen, richtung: "#ffffff")
             : mitKontrast(roh, flaechen, richtung: "#000000")
@@ -73,6 +74,16 @@ public enum Vereinsfarbe {
         if let wunsch = normalisiert(gewuenscht), (Design.kontrast(wunsch, grund) ?? 0) >= mindestKontrast { return wunsch }
         let dunkel = (Design.kontrast(grund, "#1d2421") ?? 0) >= mindestKontrast ? "#1d2421" : "#000000"
         return (Design.kontrast(grund, "#ffffff") ?? 0) >= (Design.kontrast(grund, dunkel) ?? 0) ? "#ffffff" : dunkel
+    }
+
+    /// Fläche in Vereinsfarbe mit lesbarer Schrift (Karte „Als Nächstes“, wie Android `brandFor`):
+    /// im Dunkelmodus helle Vereinsfarben so weit abgedunkelt, bis weiße Schrift lesbar ist; dann
+    /// gilt immer Weiß. Sonst die gewünschte Schrift des Vereins, sofern sie 4,5 : 1 erreicht.
+    public static func flaeche(_ theme: ClubTheme?, dunkel: Bool) -> (flaeche: String, schrift: String) {
+        let roh = normalisiert(theme?.primary) ?? standard
+        let flaeche = dunkel ? mitKontrast(roh, ["#ffffff"], richtung: "#000000") : roh
+        if dunkel && flaeche != roh { return (flaeche, "#ffffff") }
+        return (flaeche, schrift(auf: flaeche, gewuenscht: theme?.onPrimary))
     }
 
     /// `#RRGGBB` (auch ohne `#`) klein geschrieben mit `#`; nil bei ungültiger Angabe.
@@ -100,10 +111,10 @@ public enum Vereinsfarbe {
     }
 
     /// In 5-%-Schritten zu `richtung` mischen, bis der Kontrast auf allen Flächen reicht.
-    static func mitKontrast(_ farbe: String, _ flaechen: [String], richtung: String) -> String {
+    static func mitKontrast(_ farbe: String, _ flaechen: [String], richtung: String, ziel: Double = mindestKontrast) -> String {
         for schritt in 0...20 {
             let c = mischen(farbe, richtung, Double(schritt) * 0.05)
-            if flaechen.allSatisfy({ (Design.kontrast(c, $0) ?? 0) >= mindestKontrast }) { return c }
+            if flaechen.allSatisfy({ (Design.kontrast(c, $0) ?? 0) >= ziel }) { return c }
         }
         return normalisiert(richtung) ?? richtung
     }

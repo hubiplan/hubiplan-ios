@@ -60,7 +60,8 @@ struct VerwaltungView: View {
             }
         }
         .navigationTitle(reiter?.titel ?? tr("Verwaltung"))
-        .navigationBarTitleDisplayMode(.inline)
+        // Moderner Look: große Überschrift wie „Zu tun“ im Android-Arbeitsbereich
+        .navigationBarTitleDisplayMode(.large)
         // Geschlossene Verwaltung: beim Öffnen des Reiters neu lesen
         .task { await model.recheckAdmin() }
         .task {
@@ -393,7 +394,10 @@ private struct VerwaltungStart: View {
             // Arbeitsplatz (Gestaltung „Frisch mobil“): „Ausweis prüfen“ und „Neu“ ganz oben
             if kopf.arbeitsplatz {
                 Section {
-                    HStack(spacing: Design.Abstand.klein) {
+                    // Moderner Look: beide Knöpfe als verbundene Gruppe, außen voll, innen wenig gerundet
+                    let beide = unit.canCheckCards && !unit.neuAktionen.isEmpty
+                    let innen = beide ? Design.radiusKlein : Design.radiusBlatt
+                    HStack(spacing: Design.Abstand.eng) {
                         if unit.canCheckCards {
                             Button {
                                 scanning = true
@@ -407,6 +411,7 @@ private struct VerwaltungStart: View {
                                 .padding(.vertical, 6)
                             }
                             .buttonStyle(.hauptknopf)
+                            .clipShape(UnevenRoundedRectangle(topLeadingRadius: Design.radiusBlatt, bottomLeadingRadius: Design.radiusBlatt, bottomTrailingRadius: innen, topTrailingRadius: innen))
                         }
                         if !unit.neuAktionen.isEmpty {
                             Menu {
@@ -422,6 +427,7 @@ private struct VerwaltungStart: View {
                                 .padding(.vertical, 6)
                             }
                             .buttonStyle(.bordered)
+                            .clipShape(UnevenRoundedRectangle(topLeadingRadius: innen, bottomLeadingRadius: innen, bottomTrailingRadius: Design.radiusBlatt, topTrailingRadius: Design.radiusBlatt))
                         }
                     }
                     .listRowBackground(Color.clear)
@@ -471,7 +477,7 @@ private struct VerwaltungStart: View {
                             }
                         }
                     } header: {
-                        Text(eintrag.titel)
+                        AbschnittKopf(eintrag.titel)
                     }
                 }
             } else {
@@ -544,6 +550,8 @@ private struct VerwaltungStart: View {
         }
         .refreshable { await load() }
         .task(id: unit.key) { await load() }
+        // Zeilen als eigene Flächen mit kleiner Fuge statt Trennlinien (moderner Look)
+        .listRowSpacing(Design.gruppeFuge)
         // Kurzer Titel, Erklärung darunter (UX-Audit 16.11., IOS-23)
         .confirmationDialog(tr("Verwaltung sperren?"), isPresented: $confirmLock, titleVisibility: .visible) {
             Button(tr("Verwaltung sperren"), role: .destructive) { Task { await model.lockAdmin() } }
