@@ -65,6 +65,25 @@ final class VerwaltungNachschlagenTests: XCTestCase {
         XCTAssertTrue(empty.isEmpty)
     }
 
+    /// Gleiche Fälle wie hubiplan tests/test_kontakt_speichern.py und Android VisitenkarteTest.
+    func testKontaktSpeichern() async throws {
+        XCTAssertEqual(Visitenkarte.dateiname("Getränke Beispiel GmbH"), "getr-nke-beispiel-gmbh.vcf")
+        XCTAssertEqual(Visitenkarte.dateiname(""), "kontakt.vcf")
+        XCTAssertEqual(Visitenkarte.dateiname("   "), "kontakt.vcf")
+        XCTAssertEqual(Visitenkarte.dateiname("Max_Muster 2"), "max_muster-2.vcf")
+        let karte = "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Getränke Beispiel GmbH\r\nEND:VCARD\r\n"
+        let net = FakeTransport([.success(HttpResponse(status: 200, body: Data(karte.utf8))), FakeTransport.json(404, "{}")])
+        let client = verwaltung(net)
+        let data = await client.partnerVcard(id: 7)
+        XCTAssertEqual(net.seen[0].url, "https://verein.example.de/api/app/v1/admin/u/4/billing/partners/7/vcard/")
+        XCTAssertEqual(data.map { String(decoding: $0, as: UTF8.self) }, karte)
+        let missing = await client.partnerVcard(id: 8)
+        XCTAssertNil(missing)
+        let none = await client.partnerVcard(id: 0)
+        XCTAssertNil(none)
+        XCTAssertEqual(net.seen.count, 2)
+    }
+
     func testQualifikationen() async throws {
         let net = FakeTransport([
             FakeTransport.json(200, #"[{"id":1,"member":2,"first_name":"Max","last_name":"Mustermann","kind_name":"Erste Hilfe","valid_until":"2026-11-02","status":"expired"},{"id":2,"member":1,"first_name":"Erika","last_name":"Musterfrau","kind_name":"Schießleiter","valid_until":"2026-12-24","status":"expiring"},{"id":3,"member":4,"last_name":"Beispiel","kind_name":"Jugendleiter-Card","status":"valid"}]"#),
