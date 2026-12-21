@@ -1665,5 +1665,8 @@
   "Kasse öffnen": "Open till",
   "Läuft gerade": "Happening now",
   "Termin öffnen": "Open event",
-  "Was heute ansteht": "Happening today"
+  "Was heute ansteht": "Happening today",
+  "Kontakt speichern": "Save contact",
+  "Der Kontakt ließ sich nicht laden.": "The contact could not be loaded.",
+  "Welchen Kontakt speichern?": "Which contact do you want to save?"
 }

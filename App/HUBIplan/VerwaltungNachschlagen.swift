@@ -1,3 +1,5 @@
+import Contacts
+import ContactsUI
 import HubiplanKern
 import SwiftUI
 
@@ -42,7 +44,7 @@ struct GeschaeftspartnerView: View {
                         }
                         ForEach(rows) { partner in
                             NavigationLink {
-                                GeschaeftspartnerAkte(partner: partner)
+                                GeschaeftspartnerAkte(unit: unit, partner: partner)
                             } label: {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(partner.name)
@@ -68,7 +70,7 @@ struct GeschaeftspartnerView: View {
                 if !Task.isCancelled { await load() }
             }
             .navigationDestination(item: $shown) { id in
-                if let partner = rows?.first(where: { $0.id == id }) { GeschaeftspartnerAkte(partner: partner) }
+                if let partner = rows?.first(where: { $0.id == id }) { GeschaeftspartnerAkte(unit: unit, partner: partner) }
             }
         }
         .navigationTitle(tr("Geschäftspartner"))
@@ -89,7 +91,13 @@ struct GeschaeftspartnerView: View {
 
 /// Akte eines Geschäftspartners (nur lesen).
 private struct GeschaeftspartnerAkte: View {
+    @EnvironmentObject private var model: AppModel
+    let unit: AdminUnit
     let partner: PartnerItem
+    @State private var karten: [KontaktKarte] = []
+    @State private var auswahl = false
+    @State private var neu: KontaktKarte?
+    @State private var laedt = false
 
     var body: some View {
         VerwaltungSchutz {
@@ -97,6 +105,10 @@ private struct GeschaeftspartnerAkte: View {
                 Section {
                     Text(partner.name).font(.hubi(.title3).weight(.semibold))
                     if !partner.headline.isEmpty { Text(partner.headline).foregroundStyle(Color.secondary) }
+                    // „Kontakt speichern“ (Konzept CardDAV/CalDAV, V1): Karte vom Server, gespeichert
+                    // wird erst im Kontaktformular des Systems
+                    Button(tr("Kontakt speichern")) { Task { await kontaktLaden() } }
+                        .disabled(laedt)
                 }
                 let details = partner.details
                 if !details.phone.isEmpty || !details.email.isEmpty || !details.address.isEmpty {
@@ -126,6 +138,66 @@ private struct GeschaeftspartnerAkte: View {
             }
             .navigationTitle(tr("Partnerakte"))
             .navigationBarTitleDisplayMode(.inline)
+            .confirmationDialog(tr("Welchen Kontakt speichern?"), isPresented: $auswahl, titleVisibility: .visible) {
+                ForEach(karten) { karte in
+                    Button(karte.name) { neu = karte }
+                }
+            }
+            .sheet(item: $neu) { karte in
+                KontaktFormular(contact: karte.contact) { neu = nil }
+                    .ignoresSafeArea()
+            }
+        }
+    }
+
+    private func kontaktLaden() async {
+        guard !laedt else { return }
+        laedt = true
+        defer { laedt = false }
+        guard let loaded = await model.verwaltung(unit, { await $0.partnerVcard(id: partner.id) }) else { return }
+        guard let data = loaded, let list = try? CNContactVCardSerialization.contacts(with: data), !list.isEmpty else {
+            model.adminError = tr("Der Kontakt ließ sich nicht laden.")
+            return
+        }
+        karten = list.enumerated().map { KontaktKarte(id: $0.offset, contact: $0.element) }
+        if karten.count == 1 { neu = karten[0] } else { auswahl = true }
+    }
+}
+
+/// Eine Karte aus der vCard-Datei (Partner oder einer seiner Ansprechpartner).
+private struct KontaktKarte: Identifiable {
+    let id: Int
+    let contact: CNContact
+
+    var name: String {
+        CNContactFormatter.string(from: contact, style: .fullName) ?? contact.organizationName
+    }
+}
+
+/// Formular „Neuer Kontakt“ des Systems, mit der Karte vorausgefüllt. Es läuft außerhalb der
+/// App: Die App braucht dafür keinen Zugriff auf die Kontakte und sieht sie nicht.
+private struct KontaktFormular: UIViewControllerRepresentable {
+    let contact: CNContact
+    let fertig: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(fertig: fertig) }
+
+    func makeUIViewController(context: Context) -> UINavigationController {
+        let form = CNContactViewController(forNewContact: contact)
+        form.contactStore = CNContactStore()
+        form.delegate = context.coordinator
+        return UINavigationController(rootViewController: form)
+    }
+
+    func updateUIViewController(_ controller: UINavigationController, context: Context) {}
+
+    final class Coordinator: NSObject, CNContactViewControllerDelegate {
+        let fertig: () -> Void
+
+        init(fertig: @escaping () -> Void) { self.fertig = fertig }
+
+        func contactViewController(_ viewController: CNContactViewController, didCompleteWith contact: CNContact?) {
+            fertig()
         }
     }
 }

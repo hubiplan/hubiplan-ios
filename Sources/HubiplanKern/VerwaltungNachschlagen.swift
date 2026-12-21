@@ -313,6 +313,12 @@ extension AdminClient {
         return list.rows
     }
 
+    /// „Kontakt speichern“: Partner und Ansprechpartner als vCard; nil, wenn sie nicht zu laden ist.
+    public func partnerVcard(id: Int) async -> Data? {
+        guard id > 0 else { return nil }
+        return await api.image(base + "billing/partners/\(id)/vcard/")
+    }
+
     /// Nachweise der Mitglieder; `soonOnly`: nur die, die bald ablaufen oder abgelaufen sind.
     public func qualifications(soonOnly: Bool) async throws -> [QualificationRow] {
         let list: Listed<QualificationRow> = try await api.expect("GET", base + (soonOnly ? "qualifications/?stand=bald" : "qualifications/"))
@@ -335,5 +341,29 @@ public enum Postverweis {
     public static func mailto(_ email: String) -> String {
         let adresse = email.trimmingCharacters(in: .whitespacesAndNewlines)
         return "mailto:" + (adresse.addingPercentEncoding(withAllowedCharacters: erlaubt) ?? "")
+    }
+}
+
+/// „Kontakt speichern“ (Konzept CardDAV/CalDAV, V1): Die Karte (vCard 3.0) kommt vom Server,
+/// die App zeigt sie im Kontaktformular des Systems, gespeichert wird erst nach „Fertig“.
+public enum Visitenkarte {
+    /// Dateiname wie auf dem Server (hubiplan core/vcard.py) und in der Android-App.
+    public static func dateiname(_ name: String) -> String {
+        let allowed = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-")
+        var base = ""
+        var replacing = false
+        for char in name {
+            if allowed.contains(char) {
+                base.append(char)
+                replacing = false
+            } else if !replacing {
+                // eine Folge anderer Zeichen wird zu einem „-“
+                base.append("-")
+                replacing = true
+            }
+        }
+        while base.hasPrefix("-") { base.removeFirst() }
+        while base.hasSuffix("-") { base.removeLast() }
+        return (base.isEmpty ? "kontakt" : base.lowercased()) + ".vcf"
     }
 }
