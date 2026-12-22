@@ -92,6 +92,7 @@ public struct AdminUnit: Decodable, Equatable, Sendable {
         if showsApplications { list.append(.applications) }
         if !isDepartment, showsMembers { list.append(.occasions) }
         if showsQualifications { list.append(.qualifications) }
+        if showsStaff { list.append(.staff) }
         // Vereinsleben
         if showsMeetings { list.append(.meetings) }
         if showsBookings { list.append(.bookings) }
@@ -113,7 +114,7 @@ public struct AdminUnit: Decodable, Equatable, Sendable {
 
 public enum AdminSection: String, Sendable, CaseIterable {
     case tasks, todos, members, events, finance, billing, occasions, competitions, partners, qualifications, obligations
-    case applications, bookings, meetings
+    case applications, bookings, meetings, staff
 }
 
 /// Untereinheit mit Rollen nur dort (z. B. Zugführung).

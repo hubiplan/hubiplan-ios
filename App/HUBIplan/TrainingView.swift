@@ -263,8 +263,10 @@ private struct SchiessterminMelden: View {
 }
 
 /// Trainings leiten: Trainings der letzten 60 und nächsten 30 Tage, Übungsabend für heute anlegen.
-private struct TrainingLeitenView: View {
+struct TrainingLeitenView: View {
     @EnvironmentObject private var model: AppModel
+    /// „Meine Leitung“; nil im Mitgliederbereich
+    var leitung: LeadingEntry?
     @State private var list: ManageTrainings?
     @State private var error: String?
     @State private var busy = false
@@ -286,7 +288,7 @@ private struct TrainingLeitenView: View {
                     }
                     ForEach(l.sessions) { s in
                         NavigationLink {
-                            TrainingLeitungView(sessionId: s.id)
+                            TrainingLeitungView(leitung: leitung, sessionId: s.id)
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(s.title).font(.hubi(.headline))
@@ -303,14 +305,14 @@ private struct TrainingLeitenView: View {
         }
         .navigationTitle(tr("Trainings leiten"))
         .navigationDestination(isPresented: Binding(get: { opened != nil }, set: { if !$0 { opened = nil } })) {
-            if let opened { TrainingLeitungView(sessionId: opened) }
+            if let opened { TrainingLeitungView(leitung: leitung, sessionId: opened) }
         }
         .task { await reload() }
         .refreshable { await reload() }
     }
 
     private func reload() async {
-        switch await model.portalCall({ api, id in try await api.manageTrainings(accessId: id) }) {
+        switch await model.leitungCall(leitung, { api, base in try await api.manageTrainings(base: base) }) {
         case let .success(fresh)?:
             list = fresh
             error = nil
@@ -327,8 +329,8 @@ private struct TrainingLeitenView: View {
         let key = UUID().uuidString
         let title = tr("Übungsabend")
         Task {
-            let result = await model.portalCall { api, id in
-                try await api.createTraining(accessId: id, department: target.department, date: isoTag(Date()), title: title, kind: "practice", key: key)
+            let result = await model.leitungCall(leitung) { api, base in
+                try await api.createTraining(base: base, department: target.department, date: isoTag(Date()), title: title, kind: "practice", key: key)
             }
             switch result {
             case let .success(made)?:
@@ -347,6 +349,7 @@ private struct TrainingLeitenView: View {
 /// Ein Training leiten: Anwesende abhaken, Einchecken öffnen und den QR-Code zeigen.
 private struct TrainingLeitungView: View {
     @EnvironmentObject private var model: AppModel
+    var leitung: LeadingEntry?
     let sessionId: Int
     @State private var detail: TrainingDetail?
     @State private var code: TrainingCode?
@@ -376,10 +379,10 @@ private struct TrainingLeitungView: View {
                                     .accessibilityLabel(tr("QR-Code zum Einchecken"))
                                 Button(tr("Code groß zeigen")) { big = true }
                             }
-                            Button(tr("Einchecken schließen")) { change { api, id in try await api.openTrainingCheckin(accessId: id, sessionId: sessionId, open: false) } }
+                            Button(tr("Einchecken schließen")) { change { api, base in try await api.openTrainingCheckin(base: base, sessionId: sessionId, open: false) } }
                                 .disabled(busy)
                         } else {
-                            Button(tr("Einchecken öffnen")) { change { api, id in try await api.openTrainingCheckin(accessId: id, sessionId: sessionId, open: true) } }
+                            Button(tr("Einchecken öffnen")) { change { api, base in try await api.openTrainingCheckin(base: base, sessionId: sessionId, open: true) } }
                                 .buttonStyle(.hauptknopf)
                                 .disabled(busy)
                         }
@@ -389,7 +392,7 @@ private struct TrainingLeitungView: View {
                     ForEach(d.attendance) { row in
                         Toggle(isOn: Binding(
                             get: { row.present },
-                            set: { on in change { api, id in try await api.setTrainingPresent(accessId: id, sessionId: sessionId, membership: row.membership, present: on) } }
+                            set: { on in change { api, base in try await api.setTrainingPresent(base: base, sessionId: sessionId, membership: row.membership, present: on) } }
                         )) {
                             Text(row.name + (row.source == "code" ? " · " + tr("per QR-Code") : ""))
                         }
@@ -411,7 +414,7 @@ private struct TrainingLeitungView: View {
                 return
             }
             while !Task.isCancelled {
-                if case let .success(next)? = await model.portalCall({ api, id in try await api.trainingCode(accessId: id, sessionId: sessionId) }) {
+                if case let .success(next)? = await model.leitungCall(leitung, { api, base in try await api.trainingCode(base: base, sessionId: sessionId) }) {
                     if next.count != detail?.presentCount { await reload() }
                     code = next
                     try? await Task.sleep(for: .seconds(min(5, next.refreshIn)))
@@ -428,7 +431,7 @@ private struct TrainingLeitungView: View {
     }
 
     private func reload() async {
-        switch await model.portalCall({ api, id in try await api.manageTraining(accessId: id, sessionId: sessionId) }) {
+        switch await model.leitungCall(leitung, { api, base in try await api.manageTraining(base: base, sessionId: sessionId) }) {
         case let .success(fresh)?:
             detail = fresh
             error = nil
@@ -439,12 +442,12 @@ private struct TrainingLeitungView: View {
         }
     }
 
-    private func change(_ work: @escaping (Api, Int) async throws -> TrainingDetail) {
+    private func change(_ work: @escaping (Api, String) async throws -> TrainingDetail) {
         guard !busy else { return }
         busy = true
         error = nil
         Task {
-            switch await model.portalCall(work) {
+            switch await model.leitungCall(leitung, work) {
             case let .success(fresh)?:
                 detail = fresh
             case let .failure(failure)?:

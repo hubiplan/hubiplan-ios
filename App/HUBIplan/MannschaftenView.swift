@@ -7,11 +7,16 @@ import SwiftUI
 /// und den Kader pflegen geht im Browser.
 struct MannschaftenView: View {
     @EnvironmentObject private var model: AppModel
+    /// „Meine Leitung“; nil im Mitgliederbereich
+    var leitung: LeadingEntry?
     @State private var data: MyTeams?
     @State private var failure: String?
     @State private var notice: String?
     @State private var busy = false
     @State private var notes: [Int: String] = [:]
+
+    /// Mitarbeitende leiten die Mannschaft, stehen aber nicht im Kader und antworten nicht
+    private var mitarbeitend: Bool { leitung?.isStaff == true }
 
     var body: some View {
         HubiListe {
@@ -29,11 +34,12 @@ struct MannschaftenView: View {
                     Text(tr("Du antwortest für dein Kind.")).font(.hubi(.footnote)).foregroundStyle(.secondary)
                 }
                 if d.teams.isEmpty {
-                    Text(tr("Du stehst gerade in keinem Kader.")).foregroundStyle(.secondary)
+                    Text(mitarbeitend ? tr("Du leitest gerade keine Mannschaft.") : tr("Du stehst gerade in keinem Kader.")).foregroundStyle(.secondary)
                 }
                 ForEach(d.teams) { team in
                     Section {
-                        ForEach(team.polls) { poll in abfrage(poll) }
+                        // Mitarbeitende werten Abfragen im Browser aus
+                        ForEach(mitarbeitend ? [] : team.polls) { poll in abfrage(poll) }
                         if team.nextMatches.isEmpty {
                             Text(tr("Keine kommenden Spiele.")).foregroundStyle(.secondary)
                         }
@@ -91,7 +97,7 @@ struct MannschaftenView: View {
         defer { busy = false }
         let pollId = p.id
         let optionId = o.id
-        switch await model.portalCall({ api, a in try await api.answerPoll(accessId: a, pollId: pollId, optionId: optionId, answer: value) }) {
+        switch await model.leitungCall(leitung, { api, base in try await api.answerPoll(base: base, pollId: pollId, optionId: optionId, answer: value) }) {
         case .success:
             notice = value.isEmpty ? tr("Antwort zurückgenommen.") : tr("Danke für deine Antwort.")
             await load()
@@ -118,7 +124,7 @@ struct MannschaftenView: View {
             if !m.treffpunkt.isEmpty { Text(m.treffpunkt).font(.hubi(.footnote)).foregroundStyle(.secondary) }
             if !m.note.isEmpty { Text(m.note).font(.hubi(.footnote)) }
             Text(m.summary.text).font(.hubi(.footnote)).foregroundStyle(.secondary)
-            if m.open {
+            if m.open && !mitarbeitend {
                 Text(tr("Zu- oder Absage")).font(.hubi(.subheadline).weight(.semibold))
                 KnopfReihe {
                     ForEach([("yes", tr("Zusage")), ("maybe", tr("Vielleicht")), ("no", tr("Absage"))], id: \.0) { option in
@@ -146,7 +152,7 @@ struct MannschaftenView: View {
             }
             if let v = m.vote, v.sichtbar { wahl(m, v) }
             if team.canManage {
-                NavigationLink(tr("Zu- und Absagen")) { AufstellungView(matchId: m.id, statuses: d) }
+                NavigationLink(tr("Zu- und Absagen")) { AufstellungView(leitung: leitung, matchId: m.id, statuses: d) }
             }
         }
         .buttonStyle(.borderless)
@@ -184,7 +190,7 @@ struct MannschaftenView: View {
         busy = true
         defer { busy = false }
         let id = m.id
-        switch await model.portalCall({ api, a in try await api.voteMatch(accessId: a, id: id, player: player) }) {
+        switch await model.leitungCall(leitung, { api, base in try await api.voteMatch(base: base, id: id, player: player) }) {
         case .success:
             notice = player == nil ? tr("Stimme zurückgenommen.") : tr("Danke für deine Stimme.")
             await load()
@@ -200,7 +206,7 @@ struct MannschaftenView: View {
         defer { busy = false }
         let id = m.id
         let note = answer.isEmpty ? "" : (notes[m.id] ?? m.myReply?.note ?? "")
-        switch await model.portalCall({ api, a in try await api.replyMatch(accessId: a, id: id, answer: answer, note: note) }) {
+        switch await model.leitungCall(leitung, { api, base in try await api.replyMatch(base: base, id: id, answer: answer, note: note) }) {
         case .success:
             notice = answer.isEmpty ? tr("Antwort zurückgenommen.") : tr("Danke für deine Antwort.")
             notes[m.id] = nil
@@ -213,7 +219,7 @@ struct MannschaftenView: View {
     }
 
     private func load() async {
-        switch await model.portalCall({ api, a in try await api.myTeams(accessId: a) }) {
+        switch await model.leitungCall(leitung, { api, base in try await api.myTeams(base: base) }) {
         case .success(let fresh):
             data = fresh
             failure = nil
@@ -228,6 +234,7 @@ struct MannschaftenView: View {
 /// Trainer: alle Antworten, Nominierung antippen (nominiert, Ersatz, nicht dabei), bekanntgeben.
 private struct AufstellungView: View {
     @EnvironmentObject private var model: AppModel
+    var leitung: LeadingEntry?
     let matchId: Int
     let statuses: MyTeams
     @State private var match: TeamMatch?
@@ -297,7 +304,7 @@ private struct AufstellungView: View {
 
     private func load() async {
         let id = matchId
-        await run(nil) { api, a in try await api.teamMatch(accessId: a, id: id) }
+        await run(nil) { api, base in try await api.teamMatch(base: base, id: id) }
     }
 
     private func save(_ m: TeamMatch) async {
@@ -312,18 +319,18 @@ private struct AufstellungView: View {
             )
         }
         let id = matchId
-        await run(tr("Aufstellung gespeichert.")) { api, a in try await api.saveSquad(accessId: a, id: id, squad: rows) }
+        await run(tr("Aufstellung gespeichert.")) { api, base in try await api.saveSquad(base: base, id: id, squad: rows) }
     }
 
     private func publish(_ m: TeamMatch) async {
         let id = matchId
-        await run(tr("Aufstellung bekanntgegeben.")) { api, a in try await api.publishSquad(accessId: a, id: id) }
+        await run(tr("Aufstellung bekanntgegeben.")) { api, base in try await api.publishSquad(base: base, id: id) }
     }
 
-    private func run(_ done: String?, _ work: @escaping @Sendable (Api, Int) async throws -> TeamMatch) async {
+    private func run(_ done: String?, _ work: @escaping @Sendable (Api, String) async throws -> TeamMatch) async {
         busy = true
         defer { busy = false }
-        switch await model.portalCall(work) {
+        switch await model.leitungCall(leitung, work) {
         case .success(let fresh):
             take(fresh)
             failure = nil

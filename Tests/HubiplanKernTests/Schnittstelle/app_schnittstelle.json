@@ -2211,6 +2211,57 @@
    "valid_until": "text"
   }
  ],
+ "/api/app/v1/admin/u/<einheit>/staff/": {
+  "employments": [
+   {
+    "active": "bool",
+    "activity": "text",
+    "awaiting_password": "bool",
+    "email": "text",
+    "ended": "bool",
+    "first_name": "text",
+    "has_mfa": "bool",
+    "id": "zahl",
+    "kind": "text",
+    "kind_label": "text",
+    "last_login": "null|text",
+    "last_name": "text",
+    "name": "text",
+    "person": "null",
+    "phone": "text",
+    "pledged": "bool",
+    "reduced": "bool",
+    "roles": [
+     {
+      "assignment": "zahl",
+      "id": "zahl",
+      "name": "text",
+      "valid_from": "text",
+      "valid_until": "null"
+     }
+    ],
+    "valid_from": "text",
+    "valid_until": "null",
+    "version": "zahl"
+   }
+  ],
+  "kinds": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "roles": [
+   {
+    "id": "zahl",
+    "name": "text",
+    "permissions": [
+     "text"
+    ],
+    "unit": "null|text"
+   }
+  ]
+ },
  "/api/app/v1/admin/u/<einheit>/tasks/": {
   "items": [
    {
@@ -2392,6 +2443,19 @@
    "push": "text",
    "renew_due": "bool"
   },
+  "leading": [
+   {
+    "activity": "text",
+    "areas": [
+     "text"
+    ],
+    "base": "text",
+    "id": "zahl",
+    "kind": "text",
+    "org_id": "zahl",
+    "org_name": "text"
+   }
+  ],
   "portal": [
    {
     "bookings_enabled": "bool",
@@ -2709,6 +2773,473 @@
     "type": "text"
    }
   ]
+ },
+ "/api/leading/<beschaeftigung>/courses/": {
+  "courses": [
+   {
+    "days": "zahl",
+    "event": "zahl",
+    "location": "text",
+    "next_day": "text",
+    "title": "text"
+   }
+  ]
+ },
+ "/api/leading/<beschaeftigung>/courses/<id>/": {
+  "can_edit": "bool",
+  "course": "bool",
+  "date_today": "text",
+  "days": [
+   "text"
+  ],
+  "event": "zahl",
+  "location": "text",
+  "next_day": "text",
+  "participants": [
+   {
+    "attended": [
+     "text"
+    ],
+    "count": "zahl",
+    "id": "zahl",
+    "name": "text"
+   }
+  ],
+  "title": "text",
+  "today": "text"
+ },
+ "/api/leading/<beschaeftigung>/helpers/": {
+  "mine": [
+   {
+    "duty": "text",
+    "ends_at": "text",
+    "id": "zahl",
+    "location": "text",
+    "plan": "text",
+    "starts_at": "text"
+   }
+  ]
+ },
+ "/api/leading/<beschaeftigung>/teams/": {
+  "answers": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "guardian": "bool",
+  "kinds": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "squad_statuses": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "statuses": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "teams": [
+   {
+    "age_group": "text",
+    "ask_days": "zahl",
+    "birth_year_from": "null",
+    "birth_year_to": "null",
+    "can_manage": "bool",
+    "coaches": [
+     "text"
+    ],
+    "department": "null",
+    "feed": {
+     "error": "text",
+     "portal": "text",
+     "set": "bool",
+     "synced_at": "null"
+    },
+    "gender": "text",
+    "gender_label": "text",
+    "id": "zahl",
+    "league": "text",
+    "match_minutes": "zahl",
+    "matches_public": "bool",
+    "members": [
+     {
+      "birth_year": "null|zahl",
+      "employment": "null|zahl",
+      "id": "zahl",
+      "me": "bool",
+      "membership": "zahl",
+      "name": "text",
+      "number": "text",
+      "position": "text",
+      "role": "text",
+      "role_label": "text"
+     }
+    ],
+    "min_players": "null",
+    "name": "text",
+    "next_matches": [
+     {
+      "address": "text",
+      "asked_at": "null",
+      "ends_at": "text",
+      "event": "zahl",
+      "from_feed": "bool",
+      "id": "zahl",
+      "kind": "text",
+      "location": "text",
+      "meeting_at": "text",
+      "meeting_point": "text",
+      "note": "text",
+      "number": "text",
+      "open": "bool",
+      "opponent": "text",
+      "replies": [
+       {
+        "answer": "text",
+        "membership": "zahl",
+        "name": "text",
+        "role": "text"
+       }
+      ],
+      "result": "null",
+      "score_mode": "text",
+      "scorers": [],
+      "squad": [],
+      "squad_sent_at": "null",
+      "starts_at": "text",
+      "status": "text",
+      "summary": {
+       "light": "text",
+       "maybe": "zahl",
+       "min_players": "null",
+       "no": "zahl",
+       "open": "zahl",
+       "players": "zahl",
+       "yes": "zahl"
+      },
+      "team": {
+       "id": "zahl",
+       "name": "text"
+      },
+      "title": "text",
+      "venue": "text",
+      "version": "zahl",
+      "vote": "null"
+     }
+    ],
+    "pass_kind": "null",
+    "player_vote": "bool",
+    "players_count": "zahl",
+    "polls": [],
+    "previous": "null",
+    "roles": [
+     {
+      "label": "text",
+      "value": "text"
+     }
+    ],
+    "score_mode": "text",
+    "score_mode_effective": "text",
+    "season_end": "text",
+    "season_start": "text",
+    "short_name": "text",
+    "sport": "text",
+    "training_groups": [],
+    "trainings": [],
+    "version": "zahl",
+    "vote_matches": [],
+    "website": "bool"
+   }
+  ],
+  "venues": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ]
+ },
+ "/api/leading/<beschaeftigung>/teams/<id>/matches/": {
+  "answers": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "can_manage": "bool",
+  "kinds": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "matches": [
+   {
+    "address": "text",
+    "asked_at": "null",
+    "changes": [],
+    "ends_at": "text",
+    "event": "zahl",
+    "from_feed": "bool",
+    "id": "zahl",
+    "kind": "text",
+    "location": "text",
+    "meeting_at": "text",
+    "meeting_point": "text",
+    "note": "text",
+    "number": "text",
+    "open": "bool",
+    "opponent": "text",
+    "pass_missing": [],
+    "replies": [
+     {
+      "answer": "text",
+      "by": "fehlt|text",
+      "membership": "zahl",
+      "name": "text",
+      "note": "fehlt|text",
+      "role": "text"
+     }
+    ],
+    "result": "null",
+    "score_mode": "text",
+    "scorers": [],
+    "squad": [],
+    "squad_sent_at": "null",
+    "starts_at": "text",
+    "status": "text",
+    "summary": {
+     "light": "text",
+     "maybe": "zahl",
+     "min_players": "null",
+     "no": "zahl",
+     "open": "zahl",
+     "players": "zahl",
+     "yes": "zahl"
+    },
+    "team": {
+     "id": "zahl",
+     "name": "text"
+    },
+    "title": "text",
+    "venue": "text",
+    "version": "zahl",
+    "vote": "null"
+   }
+  ],
+  "squad_statuses": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "statuses": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "venues": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ]
+ },
+ "/api/leading/<beschaeftigung>/teams/<id>/polls/": {
+  "answers": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "availability_answers": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "can_manage": "bool",
+  "kinds": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "polls": [],
+  "squad_statuses": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "statuses": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "venues": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ]
+ },
+ "/api/leading/<beschaeftigung>/teams/matches/<id>/": {
+  "address": "text",
+  "asked_at": "null",
+  "can_manage": "bool",
+  "changes": [],
+  "ends_at": "text",
+  "event": "zahl",
+  "from_feed": "bool",
+  "id": "zahl",
+  "kind": "text",
+  "location": "text",
+  "meeting_at": "text",
+  "meeting_point": "text",
+  "note": "text",
+  "number": "text",
+  "open": "bool",
+  "opponent": "text",
+  "pass_missing": [],
+  "replies": [
+   {
+    "answer": "text",
+    "by": "text",
+    "membership": "zahl",
+    "name": "text",
+    "note": "text",
+    "role": "text"
+   }
+  ],
+  "result": "null",
+  "score_mode": "text",
+  "scorers": [],
+  "squad": [],
+  "squad_sent_at": "null",
+  "starts_at": "text",
+  "status": "text",
+  "summary": {
+   "light": "text",
+   "maybe": "zahl",
+   "min_players": "null",
+   "no": "zahl",
+   "open": "zahl",
+   "players": "zahl",
+   "yes": "zahl"
+  },
+  "team": {
+   "id": "zahl",
+   "name": "text"
+  },
+  "title": "text",
+  "venue": "text",
+  "version": "zahl",
+  "vote": "null"
+ },
+ "/api/leading/<beschaeftigung>/training/manage/": {
+  "disciplines": [
+   {
+    "caliber": "text",
+    "name": "text",
+    "permit_required": "bool",
+    "weapon_class": "text"
+   }
+  ],
+  "groups": [
+   {
+    "department_name": "text",
+    "ends_at": "text",
+    "id": "zahl",
+    "location": "text",
+    "name": "text",
+    "next_date": "text",
+    "starts_at": "text",
+    "weekday": "zahl"
+   }
+  ],
+  "kinds": [
+   {
+    "label": "text",
+    "value": "text"
+   }
+  ],
+  "sessions": [
+   {
+    "caliber": "text",
+    "checkin_open": "bool",
+    "count": "zahl",
+    "date": "text",
+    "department": "null",
+    "department_name": "text",
+    "discipline": "text",
+    "ends_at": "text",
+    "event": "null",
+    "hours": "zahl",
+    "id": "zahl",
+    "kind": "text",
+    "kind_label": "text",
+    "leader": "text",
+    "location": "text",
+    "note": "text",
+    "permit_required": "bool",
+    "shooting": "bool",
+    "starts_at": "text",
+    "title": "text",
+    "version": "zahl",
+    "weapon_class": "text"
+   }
+  ],
+  "shooting_enabled": "bool",
+  "targets": []
+ },
+ "/api/leading/<beschaeftigung>/training/manage/<id>/": {
+  "attendance": [
+   {
+    "first_name": "text",
+    "last_name": "text",
+    "membership": "zahl",
+    "name": "text",
+    "present": "bool",
+    "shooting": "bool",
+    "shooting_open": "bool",
+    "source": "null"
+   }
+  ],
+  "caliber": "text",
+  "can_edit": "bool",
+  "checkin_open": "bool",
+  "checkin_possible": "bool",
+  "count": "zahl",
+  "date": "text",
+  "department": "null",
+  "department_name": "text",
+  "discipline": "text",
+  "ends_at": "text",
+  "event": "null",
+  "hours": "zahl",
+  "id": "zahl",
+  "kind": "text",
+  "kind_label": "text",
+  "leader": "text",
+  "location": "text",
+  "note": "text",
+  "permit_required": "bool",
+  "shooting": "bool",
+  "shooting_enabled": "bool",
+  "starts_at": "text",
+  "title": "text",
+  "version": "zahl",
+  "weapon_class": "text"
  },
  "/api/portal/<zugang>/": {
   "birth_date": "text",
@@ -4187,6 +4718,7 @@
     "members": [
      {
       "birth_year": "fehlt|zahl",
+      "employment": "null",
       "id": "zahl",
       "me": "bool",
       "membership": "zahl",

@@ -76,7 +76,7 @@ extension AdminSection {
         switch self {
         case .tasks: return nil
         case .todos: return "aufgaben"
-        case .members, .applications, .occasions, .qualifications: return "mitglieder"
+        case .members, .applications, .occasions, .qualifications, .staff: return "mitglieder"
         case .bookings: return "belegung"
         case .meetings: return "versammlungen"
         case .events: return "termine"
@@ -93,7 +93,7 @@ extension AdminSection {
         switch self {
         case .tasks: return nil
         case .events, .todos, .obligations: return .planung
-        case .members, .applications, .occasions, .qualifications: return .verein
+        case .members, .applications, .occasions, .qualifications, .staff: return .verein
         case .meetings, .bookings, .competitions: return .vereinsleben
         case .finance, .billing, .partners: return .finanzen
         }
@@ -115,6 +115,7 @@ extension AdminSection {
         case .finance: return tr("Kassenbuch")
         case .billing: return tr("Rechnungen")
         case .partners: return tr("Geschäftspartner")
+        case .staff: return tr("Mitarbeitende")
         }
     }
 
@@ -142,6 +143,7 @@ extension AdminSection {
         case .finance: return tr("Kontostände, Buchungen, Beleg fotografieren")
         case .billing: return tr("Offene und bezahlte Rechnungen, bar kassieren")
         case .partners: return tr("Lieferanten, Sponsoren und Ansprechpartner nachschlagen")
+        case .staff: return tr("Tätigkeit, Telefon und E-Mail nachschlagen")
         }
     }
 
@@ -160,6 +162,7 @@ extension AdminSection {
         case .occasions: return .jubilaeum
         case .competitions: return .wettbewerb
         case .partners: return .partner
+        case .staff: return .ausweis
         case .qualifications: return .qualifikation
         case .obligations: return .frist
         }

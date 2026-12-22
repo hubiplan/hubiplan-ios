@@ -15,6 +15,13 @@ extension AdminUnit {
         !isDepartment && modules.contains("qualifications") && permissions.contains { $0.hasPrefix("members.") }
     }
 
+    /// Bereich „Mitarbeitende“ (nur nachsehen): Modul an und „Rollen und Rechte sehen“, nur in der
+    /// Einheit selbst.
+    public var showsStaff: Bool {
+        !isDepartment && modules.contains("staff")
+            && (permissions.contains("roles.view") || permissions.contains("roles.edit"))
+    }
+
     /// Bereich „Fristen“: Modul an und Recht zum Lesen, nur in der Einheit selbst.
     public var showsObligations: Bool {
         !isDepartment && modules.contains("obligations")
@@ -311,6 +318,12 @@ extension AdminClient {
         let q = queryValue(search.trimmingCharacters(in: .whitespacesAndNewlines))
         let list: Listed<PartnerItem> = try await api.expect("GET", base + "billing/partners/?suche=\(q)")
         return list.rows
+    }
+
+    /// Mitarbeitende der Einheit (nur lesen); laufende zuerst.
+    public func staff() async throws -> [StaffItem] {
+        let list: StaffList = try await api.expect("GET", base + "staff/")
+        return list.employments
     }
 
     /// „Kontakt speichern“: Partner und Ansprechpartner als vCard; nil, wenn sie nicht zu laden ist.

@@ -10,14 +10,14 @@ final class HauptmenueReihenfolgeTests: XCTestCase {
             name: "Verein",
             permissions: [
                 "todos.view", "members.view", "events.view", "finance.view", "billing.view",
-                "results.edit", "partners.view", "obligations.view",
+                "results.edit", "partners.view", "obligations.view", "roles.view",
             ],
-            modules: ["competitions", "qualifications", "obligations"]
+            modules: ["competitions", "qualifications", "obligations", "staff"]
         )
         XCTAssertEqual(unit.sections, [
             .tasks,
             .events, .todos, .obligations,
-            .members, .occasions, .qualifications,
+            .members, .occasions, .qualifications, .staff,
             .competitions,
             .finance, .billing, .partners,
         ])

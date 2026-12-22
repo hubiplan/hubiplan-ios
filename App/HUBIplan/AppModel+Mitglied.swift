@@ -59,6 +59,30 @@ extension AppModel {
         }
     }
 
+    /// Aufruf für Training, Kurse, Mannschaften und Dienste: mit `leitung` unter deren Adresse
+    /// („Meine Leitung“, auch ohne Zugang zum Mitgliederbereich), sonst im Mitgliederbereich.
+    func leitungCall<T: Sendable>(_ leitung: LeadingEntry?, _ work: @escaping (Api, String) async throws -> T) async -> Result<T, ApiError>? {
+        guard let leitung else {
+            return await portalCall { api, id in try await work(api, PortalAccess.base(id)) }
+        }
+        guard let session else { return nil }
+        let epoch = self.epoch
+        do {
+            let value = try await work(session.api(), leitung.base)
+            return epoch == self.epoch ? .success(value) : nil
+        } catch let failure as ApiError {
+            guard epoch == self.epoch else { return nil }
+            if failure.mustReconnect {
+                await disconnect(revoked: true)
+                linkError = failure.text
+                return nil
+            }
+            return .failure(failure)
+        } catch {
+            return epoch == self.epoch ? .failure(ApiError(status: 0, code: "offline")) : nil
+        }
+    }
+
     func liveCall(_ work: @escaping (Api, Int) async throws -> MeetingLive) async -> Result<MeetingLive, ApiError>? {
         await portalCall(work)
     }

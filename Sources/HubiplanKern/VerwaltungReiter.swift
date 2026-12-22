@@ -102,6 +102,7 @@ extension AdminSection {
         case .occasions: return tr("Jubiläen")
         case .partners: return tr("Partner")
         case .qualifications: return tr("Nachweise")
+        case .staff: return tr("Personal")
         default: return titel
         }
     }
