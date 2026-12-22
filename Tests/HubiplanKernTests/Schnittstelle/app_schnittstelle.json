@@ -2242,7 +2242,9 @@
     ],
     "valid_from": "text",
     "valid_until": "null",
-    "version": "zahl"
+    "version": "zahl",
+    "website_consent": "bool",
+    "website_consent_on": "null"
    }
   ],
   "kinds": [
