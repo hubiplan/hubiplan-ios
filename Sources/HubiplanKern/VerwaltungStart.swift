@@ -143,7 +143,7 @@ extension AdminSection {
         case .finance: return tr("Kontostände, Buchungen, Beleg fotografieren")
         case .billing: return tr("Offene und bezahlte Rechnungen, bar kassieren")
         case .partners: return tr("Lieferanten, Sponsoren und Ansprechpartner nachschlagen")
-        case .staff: return tr("Tätigkeit, Telefon und E-Mail nachschlagen")
+        case .staff: return tr("Tätigkeit, Rufnummer und E-Mail nachschlagen")
         }
     }
 
