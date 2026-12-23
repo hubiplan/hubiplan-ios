@@ -578,32 +578,32 @@ extension Api {
         try await portalSend("DELETE", "/api/portal/\(accessId)/training/shooting/\(entryId)/")
     }
 
-    public func manageTrainings(accessId: Int) async throws -> ManageTrainings {
-        try await expect("GET", "/api/portal/\(accessId)/training/manage/")
+    public func manageTrainings(base: String) async throws -> ManageTrainings {
+        try await expect("GET", "\(base)training/manage/")
     }
 
-    public func manageTraining(accessId: Int, sessionId: Int) async throws -> TrainingDetail {
-        try await expect("GET", "/api/portal/\(accessId)/training/manage/\(sessionId)/")
+    public func manageTraining(base: String, sessionId: Int) async throws -> TrainingDetail {
+        try await expect("GET", "\(base)training/manage/\(sessionId)/")
     }
 
     /// Training anlegen (Verein oder Untereinheit); `key` verhindert Doppelte.
-    public func createTraining(accessId: Int, department: Int?, date: String, title: String, kind: String, key: String) async throws -> TrainingDetail {
+    public func createTraining(base: String, department: Int?, date: String, title: String, kind: String, key: String) async throws -> TrainingDetail {
         var body: [String: Any] = ["date": date, "title": title, "kind": kind]
         body["department"] = department.map { $0 as Any } ?? NSNull()
-        return try await portalSend("POST", "/api/portal/\(accessId)/training/manage/", json: body, key: key)
+        return try await portalSend("POST", "\(base)training/manage/", json: body, key: key)
     }
 
-    public func setTrainingPresent(accessId: Int, sessionId: Int, membership: Int, present: Bool) async throws -> TrainingDetail {
-        try await portalSend("POST", "/api/portal/\(accessId)/training/manage/\(sessionId)/attendance/",
+    public func setTrainingPresent(base: String, sessionId: Int, membership: Int, present: Bool) async throws -> TrainingDetail {
+        try await portalSend("POST", "\(base)training/manage/\(sessionId)/attendance/",
                              json: ["membership": membership, "present": present])
     }
 
-    public func trainingCode(accessId: Int, sessionId: Int) async throws -> TrainingCode {
-        try await expect("GET", "/api/portal/\(accessId)/training/manage/\(sessionId)/checkin/")
+    public func trainingCode(base: String, sessionId: Int) async throws -> TrainingCode {
+        try await expect("GET", "\(base)training/manage/\(sessionId)/checkin/")
     }
 
-    public func openTrainingCheckin(accessId: Int, sessionId: Int, open: Bool) async throws -> TrainingDetail {
-        try await portalSend("POST", "/api/portal/\(accessId)/training/manage/\(sessionId)/checkin/", json: ["open": open])
+    public func openTrainingCheckin(base: String, sessionId: Int, open: Bool) async throws -> TrainingDetail {
+        try await portalSend("POST", "\(base)training/manage/\(sessionId)/checkin/", json: ["open": open])
     }
 }
 

@@ -16,13 +16,18 @@ on:
         type: choice
         options: [standard, neuestes]
         default: standard
+      rechner:
+        description: "macOS-Fassung des Runners (Ausweichweg, wenn GitHub für eine keinen Rechner frei hat)"
+        type: choice
+        options: [macos-15, macos-26]
+        default: macos-15
 
 permissions:
   contents: read
 
 jobs:
   bauen:
-    runs-on: macos-15
+    runs-on: ${{ inputs.rechner }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

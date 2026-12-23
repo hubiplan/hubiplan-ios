@@ -147,6 +147,9 @@ struct StartView: View {
             HubiListe {
                 if AppSuche.sucht(anfrage) {
                     StartSuche(anfrage: anfrage, tab: $tab)
+                } else if model.ohneInhalt && !model.leading.isEmpty {
+                    // Mitarbeitende ohne Mitgliedschaft und ohne Rolle: „Start“ zeigt, was sie leiten
+                    LeitungAbschnitte()
                 } else {
                     if model.offlineSince != nil {
                         OfflineStand()

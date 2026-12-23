@@ -363,6 +363,7 @@ private struct VerwaltungStart: View {
         case .finance: KassenbuchView(unit: unit)
         case .billing: RechnungenView(unit: unit)
         case .partners: GeschaeftspartnerView(unit: unit)
+        case .staff: MitarbeitendeView(unit: unit)
         }
     }
 

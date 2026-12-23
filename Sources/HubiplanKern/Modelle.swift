@@ -322,4 +322,16 @@ public struct Me: Decodable, Equatable, Sendable {
     public var user: AppUser
     public var device: DeviceInfo
     public var portal: [PortalAccess]
+    /// Eigene Leitungen, auch für Mitarbeitende ohne `portal` (ältere Server: leer)
+    public var leading: [LeadingEntry]
+
+    enum CodingKeys: String, CodingKey { case user, device, portal, leading }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        user = try c.decode(AppUser.self, forKey: .user)
+        device = try c.decode(DeviceInfo.self, forKey: .device)
+        portal = try c.decode([PortalAccess].self, forKey: .portal)
+        leading = try c.decodeIfPresent([LeadingEntry].self, forKey: .leading) ?? []
+    }
 }

@@ -89,6 +89,89 @@ struct GeschaeftspartnerView: View {
     }
 }
 
+/// Mitarbeitende nachschlagen und anrufen; aufnehmen, ändern und beenden geht im Browser.
+struct MitarbeitendeView: View {
+    @EnvironmentObject private var model: AppModel
+    let unit: AdminUnit
+    @State private var search = ""
+    @State private var rows: [StaffItem]?
+
+    var body: some View {
+        VerwaltungSchutz {
+            HubiListe {
+                VerwaltungMeldung { await load() }
+                if let rows {
+                    let found = rows.filter { $0.matches(search) }
+                    Section {
+                        if found.isEmpty {
+                            Text(tr("Keine Mitarbeitenden gefunden.")).foregroundStyle(.secondary)
+                        }
+                        ForEach(found) { person in
+                            NavigationLink {
+                                MitarbeitendeAkte(person: person)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(person.name)
+                                    if !person.line.isEmpty {
+                                        Text(person.line).font(.hubi(.footnote)).foregroundStyle(Color.secondary)
+                                    }
+                                }
+                            }
+                        }
+                    } header: {
+                        if !found.isEmpty { Text(trn("1 Person", "{n} Personen", found.count)) }
+                    } footer: {
+                        Text(tr("Mitarbeitende aufnehmen, ändern und beenden geht im Browser unter Einstellungen › Mitarbeitende."))
+                    }
+                } else if model.adminError == nil {
+                    Laedt()
+                }
+            }
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Name oder Tätigkeit"))
+            .task { await load() }
+            .refreshable { await load() }
+        }
+        .navigationTitle(tr("Mitarbeitende"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func load() async {
+        guard let result = await model.verwaltung(unit, { try await $0.staff() }) else { return }
+        rows = result
+    }
+}
+
+/// Eine Person mit Tätigkeit, Zeitraum, Rollen und Kontakt (nur lesen).
+private struct MitarbeitendeAkte: View {
+    let person: StaffItem
+
+    var body: some View {
+        VerwaltungSchutz {
+            HubiListe {
+                Section {
+                    Text(person.name).font(.hubi(.title3).weight(.semibold))
+                    Text([person.activity, person.kindLabel].filter { !$0.isEmpty }.joined(separator: " · "))
+                    if !person.period.isEmpty {
+                        Text(person.period).font(.hubi(.footnote)).foregroundStyle(Color.secondary)
+                    }
+                    if !person.roles.isEmpty {
+                        Text(tr("Rollen: {roles}", ["roles": person.roles.map(\.name).joined(separator: ", ")]))
+                            .font(.hubi(.footnote)).foregroundStyle(Color.secondary)
+                    }
+                }
+                if !person.phone.isEmpty || !person.email.isEmpty {
+                    Section(tr("Kontakt")) {
+                        if !person.phone.isEmpty { KontaktVerweis(symbol: "phone", text: person.phone, link: telefonLink(person.phone)) }
+                        if !person.email.isEmpty { KontaktVerweis(symbol: "envelope", text: person.email, link: Postverweis.mailto(person.email)) }
+                    }
+                }
+            }
+        }
+        .navigationTitle(tr("Mitarbeitende"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
 /// Akte eines Geschäftspartners (nur lesen).
 private struct GeschaeftspartnerAkte: View {
     @EnvironmentObject private var model: AppModel

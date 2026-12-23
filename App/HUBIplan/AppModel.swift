@@ -29,6 +29,8 @@ final class AppModel: ObservableObject {
     /// Alte Vorgänge in der Quarantäne (älter als 90 Tage): Rückfrage mit Export (FQ24, APP-04)
     @Published var staleQuarantine = 0
     @Published var accesses: [PortalAccess] = []
+    /// „Meine Leitung“: was das Konto selbst leitet (auch Mitarbeitende ohne Zugang)
+    @Published var leading: [LeadingEntry] = []
     @Published var accessId: Int?
     @Published var events: [Occurrence] = []
     /// „Für dich zu tun“ auf „Start“, vom Server (leer bei älteren HUBIplan-Ständen)
@@ -275,6 +277,7 @@ final class AppModel: ObservableObject {
             session = nil
         }
         accesses = []
+        leading = []
         accessId = nil
         events = []
         rsvpErrors = RueckmeldungsFehler()
@@ -657,6 +660,7 @@ final class AppModel: ObservableObject {
                 self.save()
             }
             self.accesses = me.portal
+            self.leading = me.leading
             self.zugaengeGelesen = true
             self.merkeVerwaltung()
             // Zuletzt gewählten Zugang wieder zeigen (IOS-25), sonst den ersten

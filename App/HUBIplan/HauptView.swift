@@ -580,6 +580,23 @@ struct KontoView: View {
                 } footer: {
                     if let access = model.access { Text(access.signedInAs) }
                 }
+                if !model.leading.isEmpty {
+                    Section {
+                        NavigationLink {
+                            LeitungView()
+                        } label: {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(tr("Meine Leitung"))
+                                    Text(tr("Trainings, Kurse, Mannschaften und Dienste, die du leitest"))
+                                        .font(.hubi(.footnote)).foregroundStyle(.secondary)
+                                }
+                            } icon: {
+                                Image(uiImage: SymbolZeichner.bild(.mitglieder))
+                            }
+                        }
+                    }
+                }
                 Section {
                     ForEach(KontoSeite.allCases) { seite in
                         NavigationLink {

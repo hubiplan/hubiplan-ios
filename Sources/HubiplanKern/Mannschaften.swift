@@ -528,40 +528,40 @@ extension PortalAccess {
 }
 
 extension Api {
-    public func myTeams(accessId: Int) async throws -> MyTeams {
-        try await expect("GET", "/api/portal/\(accessId)/teams/")
+    public func myTeams(base: String) async throws -> MyTeams {
+        try await expect("GET", "\(base)teams/")
     }
 
-    public func teamMatch(accessId: Int, id: Int) async throws -> TeamMatch {
-        try await expect("GET", "/api/portal/\(accessId)/teams/matches/\(id)/")
+    public func teamMatch(base: String, id: Int) async throws -> TeamMatch {
+        try await expect("GET", "\(base)teams/matches/\(id)/")
     }
 
     /// Zu- oder Absage (`answer` yes, no, maybe; leer nimmt die Antwort zurück).
-    public func replyMatch(accessId: Int, id: Int, answer: String, note: String) async throws -> TeamMatch {
-        try await expect("POST", "/api/portal/\(accessId)/teams/matches/\(id)/reply/", json: ["answer": answer, "note": note])
+    public func replyMatch(base: String, id: Int, answer: String, note: String) async throws -> TeamMatch {
+        try await expect("POST", "\(base)teams/matches/\(id)/reply/", json: ["answer": answer, "note": note])
     }
 
     /// Antwort zu einem Termin einer Verfügbarkeitsabfrage (`answer` yes, maybe, no; leer nimmt zurück).
-    public func answerPoll(accessId: Int, pollId: Int, optionId: Int, answer: String) async throws -> TeamPoll {
+    public func answerPoll(base: String, pollId: Int, optionId: Int, answer: String) async throws -> TeamPoll {
         try await expect(
-            "POST", "/api/portal/\(accessId)/teams/polls/\(pollId)/answers/",
+            "POST", "\(base)teams/polls/\(pollId)/answers/",
             json: ["answers": [String(optionId): answer]]
         )
     }
 
     /// Spieler des Spiels wählen (`player` nil nimmt die eigene Stimme zurück).
-    public func voteMatch(accessId: Int, id: Int, player: Int?) async throws -> TeamMatch {
+    public func voteMatch(base: String, id: Int, player: Int?) async throws -> TeamMatch {
         let wahl: Any = player.map { $0 as Any } ?? ""
-        return try await expect("POST", "/api/portal/\(accessId)/teams/matches/\(id)/vote/", json: ["player": wahl])
+        return try await expect("POST", "\(base)teams/matches/\(id)/vote/", json: ["player": wahl])
     }
 
     /// Spieltagskader ersetzen (nur Trainer).
-    public func saveSquad(accessId: Int, id: Int, squad: [MatchSquadRow]) async throws -> TeamMatch {
-        try await expect("PUT", "/api/portal/\(accessId)/teams/matches/\(id)/squad/", json: ["squad": squad.map(\.json)])
+    public func saveSquad(base: String, id: Int, squad: [MatchSquadRow]) async throws -> TeamMatch {
+        try await expect("PUT", "\(base)teams/matches/\(id)/squad/", json: ["squad": squad.map(\.json)])
     }
 
     /// Aufstellung bekanntgeben (nur Trainer).
-    public func publishSquad(accessId: Int, id: Int) async throws -> TeamMatch {
-        try await expect("POST", "/api/portal/\(accessId)/teams/matches/\(id)/squad/publish/", json: [:])
+    public func publishSquad(base: String, id: Int) async throws -> TeamMatch {
+        try await expect("POST", "\(base)teams/matches/\(id)/squad/publish/", json: [:])
     }
 }

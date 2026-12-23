@@ -10,6 +10,7 @@ import XCTest
 /// Gleicher Fall wie `AntwortenTest` in der Android-App. Nur erfundene Daten.
 final class AntwortenTests: XCTestCase {
     private static let p = "/api/portal/<zugang>/"
+    private static let l = "/api/leading/<beschaeftigung>/"
     private static let v = "/api/app/v1/admin/"
     private static let u = "/api/app/v1/admin/u/<einheit>/"
     private static let d = "/api/app/v1/admin/d/<untereinheit>/"
@@ -58,6 +59,14 @@ final class AntwortenTests: XCTestCase {
         p + "training/": lesen(MemberTraining.self),
         p + "training/manage/": lesen(ManageTrainings.self),
         p + "training/manage/<id>/": lesen(TrainingDetail.self),
+        // „Meine Leitung“ von Mitarbeitenden: dieselben Typen wie im Mitgliederbereich
+        l + "training/manage/": lesen(ManageTrainings.self),
+        l + "training/manage/<id>/": lesen(TrainingDetail.self),
+        l + "courses/": lesen(LedCourses.self),
+        l + "courses/<id>/": lesen(LedCourse.self),
+        l + "teams/": lesen(MyTeams.self),
+        l + "teams/matches/<id>/": lesen(TeamMatch.self),
+        l + "helpers/": lesen(LedDuties.self),
         // Verwaltung (Vorstandsschlüssel): Typen, mit denen `Verwaltung` und `Api` lesen
         v: lesen(AdminOverview.self),
         u + "admission/": lesen(ApplicationList.self),
@@ -95,6 +104,7 @@ final class AntwortenTests: XCTestCase {
         u + "members/<id>/honorary-titles/": lesen([AwardItem].self),
         u + "obligations/": lesen(ObligationList.self),
         u + "qualifications/": lesen(Listed<QualificationRow>.self),
+        u + "staff/": lesen(StaffList.self),
         u + "tasks/": lesen(AdminTasks.self),
         u + "todos/": lesen(AdminTodoList.self),
         u + "todos/<id>/": lesen(AdminTodo.self),
@@ -122,6 +132,8 @@ final class AntwortenTests: XCTestCase {
         p + "teams/<id>/matches/",
         // Abfragen einer Mannschaft samt abgeschlossener: nur im Browser (laufende stehen in teams/)
         p + "teams/<id>/polls/",
+        l + "teams/<id>/matches/",
+        l + "teams/<id>/polls/",
         v + "send/",
         u + "competitions/<id>/",
         u + "finance/cash-receipts/",
